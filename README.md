@@ -1,5 +1,7 @@
 # Quantum Research Exhibit
 
+Published reviewer link: **https://pzg8794.github.io/quantum-research-exhibit/** — no account or sign-in required. The finding links to the actual read-only portal. [Verification record](VALIDATION.md).
+
 A static, source-backed research article by Piter Garcia. Open `index.html` directly, or serve this directory with any static server. No install, build, account, CDN, or analytics is needed. The research portal snapshot is maintained separately; this article does not replace its controllers or formulas.
 
 The companion read-only portal snapshot exposes the captured prepared catalogue and captured comparison responses through the existing application controllers. Snapshot coverage means the captured serving results, not every raw archive, native artifact, or model state. Native artifacts remain in their original sources. Publication, browser acceptance, and the companion portal transport belong to the parent task; this article's checks do not assert those outcomes.
