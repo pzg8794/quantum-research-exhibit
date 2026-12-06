@@ -1,0 +1,11 @@
+/* Always-on Fairness accessibility foundation: no optional mode required. */
+:is(.scientific-view,.service-analysis,.fairness-view,.spectrum-fairness) { line-height:1.5; font-variant-numeric:tabular-nums; }
+:is(.scientific-view,.service-analysis,.fairness-view,.spectrum-fairness) :is(h1,h2,h3,h4,p,th,td,summary,label) { overflow-wrap:anywhere; }
+:is(.scientific-view,.service-analysis,.fairness-view,.spectrum-fairness) :is(button,select,summary,[tabindex]):focus-visible { outline:3px solid #285ab0; outline-offset:3px; }
+:is(.scientific-view,.service-analysis,.fairness-view,.spectrum-fairness) :is(button,select) { min-height:36px; }
+:is(.scientific-view,.service-analysis,.fairness-view,.spectrum-fairness) table { font-variant-numeric:tabular-nums; }
+:is(.sci-legend,.sa-legend,.fd-legend,.sf-legend) { flex-wrap:wrap; line-height:1.5; }
+:is(.sci-fairness-tooltip,.fd-catalog-tooltip) { line-height:1.5; }
+@media(prefers-reduced-motion:reduce) {
+ :is(.scientific-view,.service-analysis,.fairness-view,.spectrum-fairness) *, :is(.sci-fairness-tooltip,.fd-catalog-tooltip) { scroll-behavior:auto!important; animation:none!important; transition:none!important; }
+}

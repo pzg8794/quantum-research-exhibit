@@ -1,0 +1,18 @@
+.crisp-recovery{padding:18px;background:#fff;border:1px solid #dce5f4;border-radius:8px;color:#294d7e}
+.crisp-recovery h1{margin-top:0}.crisp-recovery h2{font-size:1.15rem;margin-top:22px}
+.crisp-recovery-filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:16px 0}
+.crisp-recovery-filters label{display:grid;gap:6px;min-width:160px}.crisp-recovery-filters label:last-of-type{flex:1;min-width:240px}
+.crisp-recovery input,.crisp-recovery select{padding:9px;border:1px solid #cedbf1;border-radius:5px;color:inherit;background:#fff}
+.crisp-recovery button{padding:8px 11px;border:1px solid #cedbf1;border-radius:5px;color:inherit;background:#f6f8fd;cursor:pointer}
+.crisp-recovery button[aria-pressed=true]{border-color:#315ff4;background:#eaf0ff}.crisp-recovery button:disabled{opacity:.5;cursor:default}
+.crisp-recovery-table{overflow:auto;border:1px solid #dce5f4;border-radius:5px}
+.crisp-recovery table{width:100%;border-collapse:collapse;text-align:left;font-size:.9rem}
+.crisp-recovery th,.crisp-recovery td{padding:10px;vertical-align:top;border-bottom:1px solid #e4ebf5}
+.crisp-recovery th{background:#f1f5fb}.crisp-recovery td:first-child{min-width:260px;max-width:420px;overflow-wrap:anywhere}
+.crisp-recovery td small{display:block;margin-top:6px;color:#607da6}.crisp-recovery code{font-size:.75rem;overflow-wrap:anywhere}
+.crisp-recovery details{margin:10px 0}.crisp-recovery details p{font-size:.85rem}.crisp-recovery summary{cursor:pointer}
+.crisp-recovery-detail{border-top:2px solid #dce5f4;margin-top:22px;padding-top:4px}
+.crisp-recovery .crisp-actions{margin:12px 0;gap:12px}.crisp-recovery [role=alert]{color:#ad263c}
+.crisp-recovery-subsection{margin:14px 0;border:1px solid #dce5f4;border-radius:6px;padding:12px}
+.crisp-recovery-subsection>summary{font-weight:650;color:#294d7e;cursor:pointer}.crisp-recovery-subsection>.crisp-recovery{margin-top:12px}
+.crisp-recovery-setting-group th{background:#eaf0fa33;border-top:2px solid #c8d7ee}.crisp-recovery td strong,.crisp-recovery td>a{display:block;margin-bottom:7px}

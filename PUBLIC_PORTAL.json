@@ -1,0 +1,21 @@
+{
+  "schema": "quantum-research-public-portal-receipt/v1",
+  "routes": 511,
+  "objects": 481,
+  "compressedBytes": 159965338,
+  "decodedBytes": 1933795346,
+  "manifestSha256": "aed05a123abc830af8f1559e884632221959b26c3314b0c085d81dc8e9264c73",
+  "sourceCommit": "fe020f1b668975099d49e7876baa0231604f944d",
+  "scientificValuesChanged": false,
+  "credentialsIncluded": false,
+  "operationalSnapshotIncluded": false,
+  "illustrativeFixturePathRedactions": [
+    {
+      "path": "example-dataset-data.mjs",
+      "sourceSha256": "6a81e2e35d89ba0ad95f9fd8b110b542f766a093d525c8638e63a42b2216d952",
+      "publicSha256": "c0ac62da46afc11c9164851d7f49a1e155060446c2795280eead15aeb36f55b6",
+      "pathsRedacted": 59
+    }
+  ],
+  "sourceHtmlChange": "Await static read-only transport before original bootstrap; add exhibit navigation and hide unavailable operational links"
+}

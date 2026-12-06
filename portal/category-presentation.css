@@ -1,0 +1,23 @@
+/* Nominal identities only; numerical performance fills remain authoritative. */
+.category-identity { display:inline-flex; align-items:center; gap:5px; max-width:100%; padding:2px 5px; margin:1px 0; border-radius:4px; border-left:2px solid var(--category-edge,#758192); background:var(--category-tint,#f7f8fa); color:var(--category-ink,#203956); font-size:inherit; line-height:1.35; vertical-align:middle; }
+.category-identity .category-icon { flex:none; color:var(--category-color,#758192); font-size:.85em; line-height:1; }
+.category-identity .category-label { overflow-wrap:anywhere; }
+.category-model .category-label,.category-threat .category-label { font-weight:700; }
+.category-overview-disclosure > summary { cursor:pointer; font-size:18px; font-weight:700; color:#203956; line-height:1.4; }
+.category-overview-disclosure > .category-disclosure-body { margin-top:14px; }
+@media(max-width:650px) { .category-overview-disclosure > summary { font-size:16px; } }
+
+.routing-replay-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.routing-replay-tools small{color:#526b87;line-height:1.5}
+.routing-replay-toggle.active{background:#e9f0ff;color:#1959d1;border:1px solid #2865ed}
+.routing-replay-toggle.hidden-replay{background:#edf0f3;color:#5f6976;border:1px solid #b4bdc8}
+.routing-cohort-panel{min-width:0;margin-top:20px}
+.routing-cohort-heading{margin:16px 0}
+.routing-cohort-heading h2{margin-bottom:7px;overflow-wrap:anywhere}
+.routing-cohort-heading p{line-height:1.5;overflow-wrap:anywhere;color:#526b87}
+
+
+/* Owner145: prominent assigned-color swatches and labels in every shared threat legend. */
+.category-threat-legend .category-identity{border:1px solid var(--category-color,#758192);padding:4px 7px;gap:6px;font-size:12px}
+.category-threat-legend .category-label{color:var(--category-color,#758192);font-weight:750}
+.category-threat-legend .category-icon{display:inline-block;width:14px;height:14px;border-radius:50%;background-color:var(--category-color,#758192);font-size:0;line-height:0}

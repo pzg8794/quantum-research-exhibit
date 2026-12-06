@@ -1,0 +1,4 @@
+.crisp-workspace .crisp-table code{display:block;max-width:24rem;overflow-wrap:anywhere;font-size:11px}
+.crisp-workspace .crisp-file-title{overflow-wrap:anywhere;font-size:12px;color:var(--crisp-muted)}
+.crisp-workspace .crisp-toolbar a{font-size:13px}
+.crisp-workspace .crisp-browser[aria-busy=true]{cursor:progress}
