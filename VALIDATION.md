@@ -33,6 +33,12 @@ An anonymous HTTP request to the published site returned 200 without a Google re
 
 The broader existing local-container staging discovery also reports three failures in unchanged staging tests whose expected `stage_local` / `subprocess` attributes are absent. Those tests are separate from this read-only web deployment and are not represented as passing. Local cold source reads were slower than the published snapshot; all seven selected local views ultimately reached Ready without a service restart.
 
+## Reviewer presentation revision — 7 December 2026
+
+The reviewer-facing article now states the research question and the experiment-pipeline and portal contribution, provides a three-step evidence guide, and preserves allocator selection in shareable URLs and on reload. This is a presentation and navigation revision: the scientific finding, all comparison downloads, prepared objects, snapshot transport, and application controllers remain unchanged. The earlier acceptance results above describe the original snapshot; the presentation revision is checked separately with `tests/verify_presentation.mjs` and the original scientific checker.
+
+The revised article passes the original independent source check against all sixteen captured responses and fourteen profile contents: all 36,885 scientific values, 120 supporting rows, sixty matched pairs, and exact means are preserved. Presentation regressions cover both allocator filters, all rows, invalid parameters, shareable URLs, reload, and history navigation. Actual browser review confirms the research overview and Default's sixty-row selection after reload. The existing no-login portal entry independently reaches Ready with the original P6 prepared selection.
+
 ## Preservation and access
 
 The scientific controllers and formulas remain the existing portal implementation. Public deployment adds a hash-verified static transport before its original bootstrap, exhibit navigation, and removal of unavailable operational navigation. Only illustrative fixture filesystem references are anonymized; scientific prepared-response bytes remain unchanged. `PUBLIC_PORTAL.json` records the source binding and fixture redaction hashes.

@@ -6,6 +6,12 @@ A static, source-backed research article by Piter Garcia. Open `index.html` dire
 
 The companion read-only portal snapshot exposes the captured prepared catalogue and captured comparison responses through the existing application controllers. Snapshot coverage means the captured serving results, not every raw archive, native artifact, or model state. Native artifacts remain in their original sources. Publication, browser acceptance, and the companion portal transport belong to the parent task; this article's checks do not assert those outcomes.
 
+## Reviewer guide
+
+The exhibit introduces the research question and Piter Garcia's experiment-pipeline and portal contribution, then leads readers through the measured result, its matched conditions, and its scientific exports. The main portal link opens the same source-bound, read-only prepared selection. The article's allocator filter retains its selection in the URL, including after refresh or sharing; downloads always contain the full supporting evidence.
+
+Presentation updated 7 December 2026. The original finding, numeric exports, comparison catalogue, and companion portal snapshot are preserved. This presentation revision does not update the snapshot's scientific coverage or claim that it reflects live pipeline progress.
+
 ## Evidence
 
 - The selected Hybrid P6 finding contains 120 original scientific profile rows: exact `onlineadaptive` threat/environment, two named models, two allocators, and 30 matched condition cells per model/allocator.
@@ -23,6 +29,12 @@ Run the standalone standard-library checker:
 
 ```sh
 python3 tests/verify_exhibit.py
+```
+
+Check the reviewer navigation and allocator-selection behavior:
+
+```sh
+node tests/verify_presentation.mjs
 ```
 
 For full independent source verification, pass the private capture directory and private build receipt without copying either into this directory:
