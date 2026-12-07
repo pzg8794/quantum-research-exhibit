@@ -2,6 +2,24 @@
 
 ## Research source
 
+### Six-model findings added 7 December 2026
+
+The opening exhibit now uses the full P165 UCB noisy-link adapted testbed prepared product: 7,200 outcomes, six policies including Oracle, 1,200 matched condition cells. Ten increasing horizons span 4,000–22,000 frames. Every cell contains exactly one outcome per policy. The scalar product supplies routing metrics only; route fairness is not invented for those 1,200 cells.
+
+Five saved 10,000-frame policy histories for Default / T / scale 1 / Adaptive / position 4 supply the route-selection and trajectory views. Their final cumulative rewards match the prepared product exactly. Four original policies retain P120 lineage; the Epoch-greedy supplement has its own matched-source proof. No experiment is rerun to generate the exhibit.
+
+- Prepared revision: `sha256:3a2e658fb8c1a118c4a743f2adceb48082ad0cf0eedd928b0979a0537d1c52b3`.
+- Compressed prepared source SHA-256: `d64ff2600a3e4b2f93cd0769fe0146429909f0c99cc7112dc8436488576315e5`.
+- Source delivery commit: `e9bb947c5ef9b9018e57974e28219ed0afd9df00`; catalogue commit: `61c0abee01b1562748e4d8607acf8113d6585c59`.
+- Original playback compressed SHA-256: `9fbb9bd0131a7e98564930cafc84737fb1d51e7064d5a1c9ea358770d056b1c1`.
+- Matched Epoch history compressed SHA-256: `6010cdf788a4b2ef55f6625d4ca34deebfca615aa610f67c7518b1b269a39779`.
+
+The native matched case measures EXP3-NUCB at 59.910331% Oracle attainment / 46.865493% route Jain, iCPursuit at 68.650446% / 83.158545%, and iCEpochGreedy at 75.733347% / 12.987060%. Across all 1,200 conditions, Epoch-greedy has higher reward than iCPursuit in 629 and lower reward in 571. These are descriptive measurements, not an executed combined-policy result or a universal ranking.
+
+New focused checks pass: 7,200 outcome identities, 120 exact filter cohorts, same-condition Oracle normalization, five full-history/scalar joins, all-route Jain including zero-use paths, four view renderers, source integrity and public-data sanitization. Actual preview browser checks exercise all four tabs, filtered 10-condition selections, reward/frame metric, reload persistence, keyboard tab navigation, frame-prefix updates and policy-specific route/network views. The historical snapshot acceptance below remains separately scoped; it is not a claim that the companion portal has been recaptured with the new product.
+
+### Preserved historical comparison
+
 The exhibit uses recorded Hybrid P6 results under the exact `onlineadaptive` threat. Its 120 supporting rows form 60 complete-coordinate model pairs, with 30 pairs per allocator. The original profiles supply every numeric value. Capacities differ between allocator cohorts, so the visible comparison is descriptive rather than an isolated allocator intervention.
 
 The public catalogue exports 14 registered comparison profiles containing 36,885 scientific rows. The companion portal exposes 93 prepared-dataset choices through 511 immutable protocol routes and 481 content-addressed compressed objects. These are captured publications and versions, not 93 independent trials or a live worker monitor.

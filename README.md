@@ -2,17 +2,23 @@
 
 Published reviewer link: **https://pzg8794.github.io/quantum-research-exhibit/** — no account or sign-in required. The finding links to the actual read-only portal. [Verification record](VALIDATION.md).
 
-A static, source-backed research article by Piter Garcia. Open `index.html` directly, or serve this directory with any static server. No install, build, account, CDN, or analytics is needed. The research portal snapshot is maintained separately; this article does not replace its controllers or formulas.
+A static, source-backed research exhibit by Piter Garcia. Serve this directory with any static server for the interactive views. No install, build, account, CDN, or analytics is needed. One same-origin scientific JSON download supplies every new view; there are no worker calls, background polling, or writes. The research portal snapshot is maintained separately; this article does not replace its controllers or formulas.
 
 The companion read-only portal snapshot exposes the captured prepared catalogue and captured comparison responses through the existing application controllers. Snapshot coverage means the captured serving results, not every raw archive, native artifact, or model state. Native artifacts remain in their original sources. Publication, browser acceptance, and the companion portal transport belong to the parent task; this article's checks do not assert those outcomes.
 
 ## Reviewer guide
 
-The exhibit introduces the research question and Piter Garcia's experiment-pipeline and portal contribution, then leads readers through the measured result, its matched conditions, and its scientific exports. The main portal link opens the same source-bound, read-only prepared selection. The article's allocator filter retains its selection in the URL, including after refresh or sharing; downloads always contain the full supporting evidence.
+The exhibit leads with current six-model P165 prepared evidence, including iCPursuit and iCEpochGreedy. Four views show routing versus route-selection Jain, threat-by-policy routing comparisons, recorded learning trajectories, and the original network with route-use counts. Allocation, replay, capacity scale, threat, metric, policy and recorded frame selections persist in shareable URLs. Tables and downloads expose the actual values. The original P6 comparison and its portal link remain in a separate historical section.
 
-Presentation updated 7 December 2026. The original finding, numeric exports, comparison catalogue, and companion portal snapshot are preserved. This presentation revision does not update the snapshot's scientific coverage or claim that it reflects live pipeline progress.
+Updated 7 December 2026. New scientific exports contain 7,200 outcomes (six policies including Oracle, 1,200 fully matched conditions), plus five policy histories for one exactly reconciled 10,000-frame Adaptive case. The four original learner trajectories retain their P120 lineage within the P165 prepared comparison. Route-selection fairness is available for that native case only; it is not inferred from scalar rewards for other cases. The original 14-profile exports and companion portal snapshot are unchanged and are not live worker monitors.
 
 ## Evidence
+
+- `data/latest-findings.json` contains the six-model prepared outcome projection, source revision/content hashes, immutable source/catalogue commits, five original route/cumulative-reward histories, eight candidate paths and original network coordinates. All native final rewards exactly equal the corresponding prepared scalar rows.
+- `data/latest-outcomes.csv` contains all 7,200 outcome rows, including the same-condition Oracle denominators. Normalization is explicit: `oracleAttainment` is percent of the same saved Oracle reward, and `rewardPerFrame` divides by the recorded horizon.
+- Route Jain is recomputed from counts over all eight candidate routes, including zeros. It measures route-use balance, not request-service equity or cross-threat reward balance. No M4 combined-policy result or prospective gain is claimed.
+- Full-cohort paired counts are 629/0/571 (Epoch-greedy higher/equal/lower reward than iCPursuit) and 741/0/459 (iCPursuit versus EXP3). These are dependent condition cells, not independent repeat trials.
+- The original evidence below remains historical and separately source-qualified:
 
 - The selected Hybrid P6 finding contains 120 original scientific profile rows: exact `onlineadaptive` threat/environment, two named models, two allocators, and 30 matched condition cells per model/allocator.
 - These are increasing-horizon condition cells, not independent repeat trials. The article reports only descriptive means and their signed differences.
@@ -35,6 +41,7 @@ Check the reviewer navigation and allocator-selection behavior:
 
 ```sh
 node tests/verify_presentation.mjs
+node tests/verify_latest.mjs
 ```
 
 For full independent source verification, pass the private capture directory and private build receipt without copying either into this directory:
@@ -44,3 +51,5 @@ python3 tests/verify_exhibit.py --capture CAPTURE_DIRECTORY --receipt RECEIPT_FI
 ```
 
 The checker verifies source gzip/response/content hashes and byte sizes, deterministic source identity binding, every scientific value in all 14 exports, CSV round-trips, complete-coordinate matching, exact displayed means, rendered supporting rows, and article-file sanitization. It does not claim a browser, hosted portal, or publication check. Parent-owned `portal/`, `data/prepared/`, `sw.mjs`, and `portal-ready.mjs` are outside this article checker's write-set and file-privacy assurance.
+
+`verify_latest.mjs` independently checks the new 7,200-row matching, 120 allocator/replay/scale/threat filter cohorts, exact history/scalar joins, full-frame Jain, zero-route behavior, all four rendered views and scientific-only exports. `tests/build_latest.py` reproduces both new exports from the three hash-pinned saved source products, passed as explicit CLI arguments; no source credentials or machine paths are stored here.
