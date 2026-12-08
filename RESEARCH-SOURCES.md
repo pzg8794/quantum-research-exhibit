@@ -8,6 +8,9 @@ The consolidated exhibit presents recorded Routing & Fairness and Quantum Kernel
 | --- | --- | --- |
 | Routing P165 | `data/latest-findings.json`, `data/latest-outcomes.csv` | 7,200 outcomes, six policies including Oracle, 1,200 matched condition cells; five saved 10,000-frame policy trajectories in one matched Adaptive case |
 | Historical routing comparisons | `data/comparison-catalog.json` | 14 captured profiles and 36,885 scientific rows; different workloads, retained separately |
+| P170 M1–M3 saved-history replay | `data/mediation-results.json` | Nine full-scope policy/rule means over 1,200 conditions, plus 36 disjoint-batch summaries at original notebook precision |
+| P165/P170 retrospective M4 | `data/mediation-results.json` | All 32 saved assignment evaluations per study; 11/1 mixed assignments meet both fixed-policy targets |
+| Recorded P165 M0–M4 | `data/mediation-histories.json` | Seven 10,000-decision native traces in one matched case, including M4-v1/v2 proposals, masks and cumulative rewards; four v2 pair summaries |
 | Fixed-route quantum-kernel study K1/K2 | `data/kernel-study.json` | 768 latent configurations, three seeds, 12 observation conditions, five estimators, 14,400 held-out predictions |
 | Analytic saved-route replay K3 | `data/saved-route-study.json` | Eight saved routes in one physics component; 32 sensor observations; two noise values and two repeated sensor draws |
 
@@ -18,6 +21,7 @@ The consolidated exhibit presents recorded Routing & Fairness and Quantum Kernel
 ```sh
 python3 tests/verify_research.py
 node tests/verify_latest.mjs
+node tests/verify_mediation.mjs
 ```
 
 The first check validates hashes, all held-out matching keys, disjoint parent splits, exact scientific projection against an optional original source, the displayed benchmark comparisons, recorded route metrics and local link targets. The existing routing checker independently validates the 7,200-row condition matching and recorded histories. Neither starts an experiment or trains a model.
@@ -39,7 +43,7 @@ At full coverage and noise σ=0.05, quantum-kernel MAE is 0.05712, analytic 0.05
 
 K3's noisy 16-observation selection has MAE 0.052549238136393644 and RMSE 0.0608700677862223; the zero-noise selection has zero error. This is analytic observation sensitivity on saved routes, not native learned-kernel generalization. Repeated sensor draws are not independent networks.
 
-The exhibit establishes no kernel-driven routing decision, prospective combined-policy gain, hardware speedup or request-service fairness improvement. Private poster transcriptions and synthetic LAB fixtures are excluded. The read-only portal snapshot remains a separately scoped historical capture, not a live monitor and not a claim of new kernel coverage there.
+The exhibit establishes no kernel-driven routing decision, prospective combined-policy joint gain, hardware speedup or request-service fairness improvement. Unqualified poster transcriptions and synthetic LAB fixtures are excluded. The [mediation source record](MEDIATION-SOURCES.md) distinguishes positive retrospective findings from the recorded native M4 joint-target misses. The read-only portal snapshot remains a separately scoped historical capture, not a live monitor and not a claim of new kernel coverage there.
 
 ## Implementation boundary
 

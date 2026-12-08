@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {assignmentKey,jointPass,prefixMetrics,recordedFrame,replaySelection} from '../mediation-model.mjs';
+
+const root=new URL('../',import.meta.url);
+const read=p=>readFileSync(new URL(p,root));
+const data=JSON.parse(read('data/mediation-results.json'));
+const history=JSON.parse(read('data/mediation-histories.json'));
+const latest=JSON.parse(read('data/latest-findings.json'));
+const html=read('index.html').toString();
+const hash=b=>createHash('sha256').update(b).digest('hex');
+assert.ok(html.includes(`id="mediation-explorer" data-source-sha256="${hash(read('data/mediation-results.json'))}"`));
+assert.equal(hash(read('data/mediation-histories.json')),data.native.history.sha256);
+assert.equal(read('data/mediation-histories.json').length,data.native.history.bytes);
+assert.deepEqual(data.qualifications.replayRules,{'1st':'M2','2nd':'M1','3rd':'M3'});
+assert.equal(data.replay.aggregate.length,9);assert.equal(data.replay.stages.length,36);assert.equal(data.replay.cohortEfficiency.length,216);
+for(const a of data.replay.aggregate){
+  const rows=data.replay.stages.filter(r=>r.model===a.model&&r.strategy===a.strategy);
+  assert.equal(rows.length,4);assert.equal(rows.reduce((n,r)=>n+r.count,0),1200);
+  for(const key of ['beforeJain','afterJain','beforeReward','afterReward','afterOracleAttainment'])assert.ok(Math.abs(rows.reduce((s,r)=>s+r.count*r[key],0)/1200-a[key])<1e-12);
+  assert.ok(a.afterJain>a.beforeJain&&a.afterReward>a.beforeReward);
+}
+assert.equal(replaySelection(data,'3').length,9);
+assert.ok(replaySelection(data,'5','iCPursuitNeuralUCB').every(r=>r.count===240));
+const jain=v=>100*v.reduce((a,b)=>a+b,0)**2/(v.length*v.reduce((a,b)=>a+b*b,0));
+for(const study of data.retrospective){
+  assert.equal(study.conditions,1200);assert.equal(study.evaluated.length,32);
+  assert.equal(new Set(study.evaluated.map(r=>assignmentKey(r,data.threats))).size,32);
+  assert.equal(study.evaluated.filter(r=>new Set(Object.values(r.choice)).size>1&&jointPass(r,study.jointObjective)).length,study.qualifiedMixed);
+  assert.equal(study.qualifiedMixed,study.pipeline===165?11:1);
+  assert.ok(jointPass(study.selection,study.jointObjective));
+  if(study.pipeline===165)for(const a of study.evaluated){
+    const rows=latest.rows.filter(r=>r.model===a.choice[r.threat]);assert.equal(rows.length,1200);
+    const means=data.threats.map(t=>rows.filter(r=>r.threat===t).reduce((s,r)=>s+r.rewardPerFrame,0)/240);
+    assert.ok(Math.abs(a.threatJain-jain(means))<1e-11);
+    assert.ok(Math.abs(a.oracleGapReduction-rows.reduce((s,r)=>s+r.oracleAttainment,0)/1200)<1e-11);
+    assert.ok(Math.abs(a.rewardPerFrame-rows.reduce((s,r)=>s+r.rewardPerFrame,0)/1200)<1e-12);
+  }
+}
+assert.equal(history.frames,10000);assert.equal(history.availability.length,10000);assert.equal(history.traces.length,7);
+assert.deepEqual(data.native.network,latest.native.network);
+assert.deepEqual(history.traces.find(t=>t.id==='M0').route,history.traces.find(t=>t.id==='M1').route);
+assert.deepEqual(recordedFrame(data,history,221),data.native.preview);
+assert.deepEqual(recordedFrame(data,null,221),data.native.preview);
+assert.throws(()=>recordedFrame(data,null,222));assert.throws(()=>recordedFrame(data,history,0));
+assert.equal(data.native.preview.mask,174);
+assert.deepEqual([data.native.preview.routes.M0,data.native.preview.routes.M2,data.native.preview.routes.M4v1,data.native.preview.routes.M4v2],[0,5,3,0]);
+assert.deepEqual([data.native.preview.v1.pursuit,data.native.preview.v1.epoch,data.native.preview.v2.pursuit,data.native.preview.v2.epoch],[7,3,0,2]);
+for(const frames of [1,221,1000,10000]){
+  const computed=prefixMetrics(history,frames);
+  for(const m of computed){assert.equal(m.routeCounts.reduce((s,n)=>s+n,0),frames);assert.ok(Number.isFinite(m.oracleAttainment));assert.ok(m.routeJain>=12.5&&m.routeJain<=100);}
+  if(frames===10000)for(const m of computed){const original=data.native.metrics.find(r=>r.id===m.id);assert.deepEqual(m.routeCounts,original.routeCounts);for(const k of ['routeJain','rewardPerFrame','oracleAttainment'])assert.ok(Math.abs(m[k]-original[k])<1e-12);}
+}
+assert.equal(data.native.v2Pairs.length,4);assert.ok(data.native.v2Pairs.every(p=>p.evaluation.jointPass===false));
+assert.equal(data.qualifications.scientificReruns,0);assert.equal(data.qualifications.prototypeFixturesIncluded,false);
+for(const p of ['data/mediation-results.json','data/mediation-histories.json','mediation-model.mjs','mediation-explorer.mjs','MEDIATION-SOURCES.md']){
+  const text=read(p).toString();assert.ok(!/\/(?:Users|home|Volumes)\/|127\.0\.0\.1|localhost|drive\.google\.com|provider_id|driveFileId|ya29\.|ghp_|PRIVATE KEY/.test(text),p);
+}
+for(const id of ['threats','mediation','m4-analysis','decisions','m4-study','med-metric','native-frame'])assert.ok(html.includes(`id="${id}"`));
+console.log('PASS: exact M1–M3 mapping, 36 saved batches, 9 weighted replay means, 64 M4 assignments, all32 P165 recomputations, 7 native histories, recorded decisions/proposals, 4 v2 joint gates, privacy and prototype sections');

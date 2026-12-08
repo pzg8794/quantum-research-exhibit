@@ -2,8 +2,11 @@
 
 The main public page now consolidates **Routing & Fairness**, **Quantum Kernel** and **Reproducibility**, using the owner-provided v6 visual design. All scientific charts query verified saved experimental observations. The working portal remains separate. See [source and reproduction details](RESEARCH-SOURCES.md); the [prior routing article](routing-20261207.html) is retained byte-for-byte.
 
+Routing & Fairness also restores the v6 mediation, threat-profile and decision-network sections. [Verified M1–M4 sources](MEDIATION-SOURCES.md) support the P170 replay means, all 64 P165/P170 retrospective assignments and seven original native 10,000-decision traces. Interactive controls retain negative results and distinguish retrospective assignment from recorded M4-v1/v2 execution.
+
 ```sh
 python3 tests/verify_research.py
+node tests/verify_mediation.mjs
 ```
 
 Published reviewer link: **https://pzg8794.github.io/quantum-research-exhibit/** — no account or sign-in required. The finding links to the actual read-only portal. [Verification record](VALIDATION.md).
@@ -22,7 +25,7 @@ Updated 7 December 2026. New scientific exports contain 7,200 outcomes (six poli
 
 - `data/latest-findings.json` contains the six-model prepared outcome projection, source revision/content hashes, immutable source/catalogue commits, five original route/cumulative-reward histories, eight candidate paths and original network coordinates. All native final rewards exactly equal the corresponding prepared scalar rows.
 - `data/latest-outcomes.csv` contains all 7,200 outcome rows, including the same-condition Oracle denominators. Normalization is explicit: `oracleAttainment` is percent of the same saved Oracle reward, and `rewardPerFrame` divides by the recorded horizon.
-- Route Jain is recomputed from counts over all eight candidate routes, including zeros. It measures route-use balance, not request-service equity or cross-threat reward balance. No M4 combined-policy result or prospective gain is claimed.
+- Route Jain is recomputed from counts over all eight candidate routes, including zeros. It measures route-use balance, not request-service equity or cross-threat reward balance. The fixed-policy finding retains its original scope; the new mediation section separately presents qualified retrospective M4 assignments and the recorded native combinations, without claiming a prospective joint gain.
 - Full-cohort paired counts are 629/0/571 (Epoch-greedy higher/equal/lower reward than iCPursuit) and 741/0/459 (iCPursuit versus EXP3). These are dependent condition cells, not independent repeat trials.
 - The original evidence below remains historical and separately source-qualified:
 

@@ -1,0 +1,196 @@
+import {policyNames,strategyNames,threatNames,replaySelection,jointPass,assignmentKey,recordedFrame,prefixMetrics} from './mediation-model.mjs';
+
+const root=document.getElementById('mediation-explorer');
+const P='iCPursuitNeuralUCB',E='iCEpochGreedyNeuralUCB';
+const state={policy:'all',stage:'all',metric:'Jain',display:'absolute',study:165,assignment:0,frame:221,version:'v1'};
+const ink={M0:'#72818b',M1:'#b14d05',M2:'#764a83',M3:'#006c60',M4v1:'#7855a0',M4v2:'#3b67ad',Epoch:'#3b67ad'};
+const f=(n,d=2)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const name=m=>policyNames[m]||m.replace('NeuralUCB','-NUCB');
+const signature=r=>Object.values(r.choice).map(v=>v===P?'P':'E').join(' / ');
+const svg=(label,w=760,h=350)=>`<svg class="mediation-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">`;
+let data,history;
+
+function remember(){
+  const url=new URL(location.href);
+  for(const key of ['policy','stage','metric','display','study','assignment','version'])url.searchParams.set('med_'+key,String(state[key]));
+  historyReplace(url);
+}
+function historyReplace(url){window.history.replaceState(window.history.state,'',url);}
+function currentStudy(){return data.retrospective.find(r=>r.pipeline===state.study);}
+function selectedIndex(study){return study.evaluated.findIndex(r=>assignmentKey(r,data.threats)===assignmentKey(study.selection,data.threats));}
+
+function drawThreats(){
+  const order=data.threatProfile.policyOrder,colors=['#aa4c4f','#117e79','#7855a0'];
+  let out=svg('P165: recorded mean reward per frame across five threat regimes.',760,300);
+  const x=i=>90+145*i,y=v=>240-480*v;
+  for(let i=0;i<=4;i++)out+=`<path d="M70,${y(i/10)}H700" stroke="#e1e8eb"/><text x="57" y="${y(i/10)+4}" text-anchor="end">${(i/10).toFixed(1)}</text>`;
+  order.forEach((model,m)=>{
+    const points=data.threats.map((t,i)=>`${x(i)},${y(data.threatProfile.means[t][m])}`).join(' ');
+    out+=`<polyline points="${points}" fill="none" stroke="${colors[m]}" stroke-width="3" stroke-dasharray="${['none','10 5','3 5'][m]}"/>`;
+    data.threats.forEach((t,i)=>{
+      const cx=x(i),cy=y(data.threatProfile.means[t][m]),color=colors[m];
+      const mark=m===0?`<circle cx="${cx}" cy="${cy}" r="4.5" fill="${color}"/>`:m===1?`<rect x="${cx-4.5}" y="${cy-4.5}" width="9" height="9" fill="${color}"/>`:`<path d="M${cx},${cy-6}L${cx-5},${cy+4}L${cx+5},${cy+4}Z" fill="${color}"/>`;
+      out+=`<g><title>${name(model)} · ${threatNames[t]}: ${f(data.threatProfile.means[t][m],6)}</title>${mark}</g>`;
+    });
+  });
+  data.threats.forEach((t,i)=>out+=`<text x="${x(i)}" y="270" text-anchor="middle">${t==='onlineadaptive'?'Online adapt.':threatNames[t]}</text>`);
+  out+='</svg>';
+  out+=`<div class="legend">${order.map((m,i)=>`<span><i class="dot" style="background:${colors[i]}"></i>${name(m)}</span>`).join('')}</div><div class="table-scroll"><table><caption>Recorded mean reward / frame · 240 matched conditions per threat</caption><thead><tr><th>Policy</th>${data.threats.map(t=>`<th>${threatNames[t]}</th>`).join('')}</tr></thead><tbody>${order.map((m,i)=>`<tr><th scope="row">${name(m)}</th>${data.threats.map(t=>`<td>${f(data.threatProfile.means[t][i],3)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  document.getElementById('mediation-threat-chart').innerHTML=out;
+  for(const pipeline of [165,170]){
+    const s=data.retrospective.find(r=>r.pipeline===pipeline),v=s.selection,t=s.jointObjective;
+    document.getElementById('m4-p'+pipeline+'-summary').innerHTML=`<p>${pipeline===165?'Pursuit for four threat regimes; Epoch-greedy for Online Adaptive.':'Pursuit for Adaptive; Epoch-greedy for the other four threats.'}</p><div class="result-pair"><div><b>${f(v.oracleGapReduction)}%</b><span>Oracle attainment</span></div><div><b>${f(v.threatJain)}%</b><span>Threat-reward Jain</span></div></div><p><strong>+${f(v.oracleGapReduction-t.oracleGapReduction)} pp</strong> attainment · <strong>+${f(v.threatJain-t.threatJain)} pp</strong> threat Jain versus the strongest fixed score on each metric.</p><p class="m4-support">${s.conditions.toLocaleString()} matched conditions · ${s.qualifiedMixed} qualifying mixed ${s.qualifiedMixed===1?'assignment':'assignments'} of 30 mixed assignments.</p>`;
+  }
+}
+function drawReplay(){
+  const rows=replaySelection(data,state.stage,state.policy),models=data.replay.models.filter(m=>rows.some(r=>r.model===m));
+  const key=state.metric,count=rows[0].count,delta=state.display==='delta';
+  const groups=models.map(model=>({model,rows:rows.filter(r=>r.model===model).sort((a,b)=>a.strategy.localeCompare(b.strategy))}));
+  const values=rows.flatMap(r=>delta?[r['after'+key]-r['before'+key]]:[r['before'+key],r['after'+key]]);
+  const lo=delta?Math.min(0,...values)*1.2:0,hi=Math.max(...values)*(delta?1.2:1.12)||1;
+  const width=760,height=groups.length*145+64,left=168,right=685,x=v=>left+(v-lo)/(hi-lo)*(right-left);
+  let chart=svg(`P170 saved replay ${state.metric==='Jain'?'route Jain':'reward per frame'}; ${delta?'changes from initial':'initial and M1–M3 means'}.`,width,height);
+  for(let i=0;i<=4;i++){
+    const v=lo+(hi-lo)*i/4,xx=x(v);
+    chart+=`<path d="M${xx},12V${height-37}" stroke="#e1e8eb"/><text x="${xx}" y="${height-13}" text-anchor="middle">${f(v,key==='Jain'?2:5)}</text>`;
+  }
+  groups.forEach((g,index)=>{
+    const base=28+index*145;
+    chart+=`<text x="8" y="${base-8}" class="label">${name(g.model)}</text>`;
+    const items=delta?g.rows.map(r=>({id:r.strategy,value:r['after'+key]-r['before'+key]})):[{id:'M0',value:g.rows[0]['before'+key]},...g.rows.map(r=>({id:r.strategy,value:r['after'+key]}))];
+    items.forEach((r,i)=>{
+      const y=base+i*27;
+      chart+=`<text x="153" y="${y+13}" text-anchor="end">${r.id}</text><rect x="${Math.min(x(0),x(r.value))}" y="${y}" width="${Math.max(.8,Math.abs(x(r.value)-x(0)))}" height="18" rx="2" fill="${ink[r.id]}"/><text x="${x(r.value)+8}" y="${y+13}" class="value">${delta&&r.value>0?'+':''}${f(r.value,key==='Jain'?3:7)}</text>`;
+    });
+  });
+  chart+='</svg>';
+  document.getElementById('mediation-replay-panel').innerHTML=`<p class="mediation-support"><strong>${count.toLocaleString()} conditions per policy/rule</strong> · ${state.stage==='all'?'positions 1–10':`positions ${data.replay.stages.find(r=>r.through===Number(state.stage)).positions.join(', ')}`}</p>${chart}<div class="table-scroll"><table class="mediation-table"><caption>${key==='Jain'?'Route-selection Jain (%)':'Mean reward / frame'} · recorded replay means</caption><thead><tr><th>Policy</th><th>Initial</th><th>M1</th><th>M2</th><th>M3</th></tr></thead><tbody>${groups.map(g=>`<tr><th scope="row">${name(g.model)}</th><td>${f(g.rows[0]['before'+key],key==='Jain'?5:7)}</td>${g.rows.map(r=>`<td>${f(r['after'+key],key==='Jain'?5:7)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="mediation-interpretation">${state.stage==='all'?'All nine full-scope replay means increase in route Jain and reward; the changes are small at the recorded precision.':'This is a disjoint recorded position batch. Zero or negative changes are retained at source precision.'}</p>`;
+}
+function fillAssignments(){
+  const s=currentStudy(),select=document.getElementById('m4-assignment');
+  select.innerHTML=s.evaluated.map((r,i)=>`<option value="${i}">${i+1} · ${signature(r)}${i===selectedIndex(s)?' · source-selected':''}</option>`).join('');
+  select.value=String(state.assignment);
+}
+function drawAssignment(){
+  const s=currentStudy(),selected=s.evaluated[state.assignment],target=s.jointObjective;
+  const x=v=>75+650*v/100,y=v=>330-280*v/100;
+  let plot=svg(`P${state.study}: all 32 recorded policy assignments, Oracle attainment versus threat-reward Jain.`,820,390).replace('role="img"','role="group"');
+  plot+=`<rect x="${x(target.oracleGapReduction)}" y="${y(100)}" width="${x(100)-x(target.oracleGapReduction)}" height="${y(target.threatJain)-y(100)}" fill="#dfeee6"/>`;
+  for(let tick=0;tick<=100;tick+=20)plot+=`<path d="M75,${y(tick)}H725M${x(tick)},50V330" stroke="#e1e8eb"/><text x="63" y="${y(tick)+4}" text-anchor="end">${tick}</text><text x="${x(tick)}" y="351" text-anchor="middle">${tick}</text>`;
+  plot+=`<path d="M${x(target.oracleGapReduction)},50V330M75,${y(target.threatJain)}H725" stroke="#117e79" stroke-dasharray="6 5"/>`;
+  s.evaluated.forEach((r,i)=>{
+    const fixed=new Set(Object.values(r.choice)).size===1,pass=jointPass(r,target),cx=x(r.oracleGapReduction),cy=y(r.threatJain);
+    const color=fixed?'#172c46':pass?'#117e79':'#a1abb4';
+    plot+=`<g role="button" tabindex="0" data-m4-assignment="${i}" aria-label="Assignment ${i+1}: ${f(r.oracleGapReduction)} percent Oracle attainment, ${f(r.threatJain)} percent threat Jain"><title>${signature(r)} · ${pass?'joint target met':'joint target missed'}</title>${fixed?`<rect x="${cx-5}" y="${cy-5}" width="10" height="10" fill="${color}"/>`:`<circle cx="${cx}" cy="${cy}" r="4.5" fill="${color}"/>`}${i===state.assignment?`<circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="#7855a0" stroke-width="3"/>`:''}</g>`;
+  });
+  plot+='<text x="400" y="383" text-anchor="middle">Mean same-condition Oracle attainment (%)</text><text transform="translate(18 205) rotate(-90)" text-anchor="middle">Threat-reward Jain (%)</text></svg>';
+  const passes=jointPass(selected,target);
+  document.getElementById('m4-assignment-controls').innerHTML=data.threats.map(t=>`<label>${threatNames[t]}<select data-choice-threat="${t}" aria-label="M4 policy for ${threatNames[t]}"><option value="${P}" ${selected.choice[t]===P?'selected':''}>Pursuit</option><option value="${E}" ${selected.choice[t]===E?'selected':''}>Epoch-greedy</option></select></label>`).join('');
+  document.getElementById('m4-analysis-panel').innerHTML=`<div class="m4-scatter-grid"><div>${plot}<p class="caption">Squares: fixed policies. Green: mixed assignments meeting both targets. Gray: other recorded mixed assignments. Ring: selected point. Dashed lines: strongest fixed-policy targets.</p></div><div><p class="eyebrow">P${state.study} · ${s.conditions.toLocaleString()} matched conditions</p><h3>${passes?'Both fixed-policy targets met':'Joint target not met'}</h3><div class="m4-score-list"><div><span>Oracle attainment</span><strong>${f(selected.oracleGapReduction)}%</strong><small>Target ${f(target.oracleGapReduction)}%</small></div><div><span>Threat-reward Jain</span><strong>${f(selected.threatJain)}%</strong><small>Target ${f(target.threatJain)}%</small></div><div><span>Reward / frame</span><strong>${f(selected.rewardPerFrame,5)}</strong></div></div><p class="caption">${s.qualifiedMixed} of 30 mixed assignments meet both fixed-policy targets. The source selection is one of the saved evaluations; changing these controls selects another stored assignment.</p></div></div><div class="table-scroll"><table class="mediation-table"><caption>Fixed policies and selected recorded assignment · P${state.study}</caption><thead><tr><th>Assignment</th><th>Oracle attainment</th><th>Threat Jain</th><th>Reward/frame</th></tr></thead><tbody>${[...s.fixed.map((r,i)=>({label:i?'Fixed Epoch-greedy':'Fixed Pursuit',...r})),{label:'Selected assignment',...selected}].map(r=>`<tr><th scope="row">${r.label}</th><td>${f(r.oracleGapReduction,5)}%</td><td>${f(r.threatJain,5)}%</td><td>${f(r.rewardPerFrame,7)}</td></tr>`).join('')}</tbody></table></div><details><summary>Inspect all 32 recorded assignments</summary><div class="table-scroll"><table class="mediation-table"><thead><tr><th>No.</th><th>Policies: None / Stochastic / Markov / Adaptive / Online adaptive</th><th>Attainment</th><th>Threat Jain</th><th>Joint gate</th></tr></thead><tbody>${s.evaluated.map((r,i)=>`<tr><td>${i+1}</td><td><button class="assignment-row" type="button" data-m4-assignment="${i}">${signature(r)}</button></td><td>${f(r.oracleGapReduction,5)}</td><td>${f(r.threatJain,5)}</td><td>${jointPass(r,target)?'Met':'Missed'}</td></tr>`).join('')}</tbody></table></div></details>`;
+  document.getElementById('m4-assignment').value=String(state.assignment);
+}
+
+function networkMap(paths,frame,label){
+  const network=data.native.network,xx=network.nodes.map(n=>n[1]),yy=network.nodes.map(n=>n[2]);
+  const x=v=>30+400*(v-Math.min(...xx))/(Math.max(...xx)-Math.min(...xx)),y=v=>250-220*(v-Math.min(...yy))/(Math.max(...yy)-Math.min(...yy));
+  const nodes=new Map(network.nodes.map(n=>[n[0],[x(n[1]),y(n[2])]]));
+  let out=svg(label,460,285);
+  for(const[a,b]of network.edges){const A=nodes.get(a),B=nodes.get(b);out+=`<path d="M${A.join(',')}L${B.join(',')}" stroke="#c8d4db" stroke-width="1.2"/>`;}
+  const active=new Set();
+  paths.forEach(p=>{
+    const route=network.routes[p.route].nodes;route.forEach(n=>active.add(n));
+    out+=`<polyline points="${route.map(n=>nodes.get(n).join(',')).join(' ')}" fill="none" stroke="${p.color}" stroke-width="${p.dashed?4:5}" stroke-dasharray="${p.dashed?'8 5':'none'}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  });
+  for(const[id,pos]of nodes){const endpoint=id===1||id===14;out+=`<circle cx="${pos[0]}" cy="${pos[1]}" r="${endpoint?11:active.has(id)?8:5}" fill="${endpoint?'#172c46':active.has(id)?'#fff':'#e7edef'}" stroke="#8a9fae"/><text x="${pos[0]}" y="${pos[1]+4}" text-anchor="middle" style="fill:${endpoint?'white':'#172c46'};font-weight:700">${endpoint?(id===1?'S':'D'):id}</text>`;}
+  return out+'</svg>';
+}
+function drawNative(){
+  const current=recordedFrame(data,history,state.frame),version=state.version,selection=current[version],m4=version==='v1'?'M4v1':'M4v2';
+  const status=r=>(current.mask&(1<<r))?'available':'disrupted';
+  const disabled=Array.from({length:8},(_,i)=>i).filter(i=>!(current.mask&(1<<i))).map(i=>'R'+(i+1));
+  const panels=[
+    {label:'M0–M2 · Pursuit',title:'Original, fairness & performance',paths:[{route:current.routes.M0,color:'#b14d05'},{route:current.routes.M2,color:'#764a83',dashed:true}],caption:`M0 + M1: R${current.routes.M0+1} (${status(current.routes.M0)}). M2: R${current.routes.M2+1} (${status(current.routes.M2)}).`},
+    {label:'M3 · Combined objectives',title:'Recorded combined-rule choice',paths:[{route:current.routes.M3,color:'#006c60'}],caption:`M3: R${current.routes.M3+1} (${status(current.routes.M3)}). This frame retains the actual recorded choice.`},
+    {label:`M4-${version} · Combined policies`,title:'Proposed versus applied',paths:[{route:selection.epoch,color:'#3b67ad',dashed:true},{route:selection.pursuit,color:'#117e79',dashed:true},{route:current.routes[m4],color:'#7855a0'}],caption:`Pursuit proposed R${selection.pursuit+1}; Epoch proposed R${selection.epoch+1}; applied R${current.routes[m4]+1} (${status(current.routes[m4])}). Reason: ${selection.reason}.`}
+  ];
+  document.getElementById('native-decision-panel').innerHTML=`<p class="native-disruption"><strong>Recorded decision ${current.frame.toLocaleString()}</strong> · zero-based frame ${current.frame-1} · ${disabled.length?disabled.join(', ')+' disrupted':'all eight routes available'}</p><div class="decision-grid">${panels.map(p=>`<article class="card decision-card"><p class="label">${p.label}</p><h3>${p.title}</h3>${networkMap(p.paths,current,p.title)}<p class="caption">${p.caption}</p></article>`).join('')}</div>`;
+  document.getElementById('native-frame-value').textContent=current.frame.toLocaleString();
+  const metrics=data.native.metrics;
+  document.getElementById('native-final-table').innerHTML=`<div class="table-scroll"><table class="mediation-table"><thead><tr><th>Policy / strategy</th><th>Route Jain</th><th>Reward/frame</th><th>Attainment</th></tr></thead><tbody>${metrics.map(m=>`<tr class="${m.id===m4?'selected-native':''}"><th scope="row">${m.label}</th><td>${f(m.routeJain)}%</td><td>${f(m.rewardPerFrame,5)}</td><td>${f(m.oracleAttainment)}%</td></tr>`).join('')}</tbody></table></div>`;
+  const m=metrics.find(r=>r.id===m4),targetA=Math.max(...metrics.filter(r=>['M0','Epoch'].includes(r.id)).map(r=>r.oracleAttainment)),targetJ=Math.max(...metrics.filter(r=>['M0','Epoch'].includes(r.id)).map(r=>r.routeJain));
+  const pass=m.oracleAttainment+1e-10>=targetA&&m.routeJain+1e-10>=targetJ;
+  document.getElementById('native-joint-result').innerHTML=`<p class="native-gate">M4-${version}: <strong>${pass?'both targets met':'joint target missed'}</strong></p><div class="m4-score-list"><div><span>Recorded Oracle attainment</span><strong>${f(m.oracleAttainment)}%</strong><small>Strongest fixed target ${f(targetA)}%</small></div><div><span>Recorded route Jain</span><strong>${f(m.routeJain)}%</strong><small>Strongest fixed target ${f(targetJ)}%</small></div></div><p class="caption">${version==='v1'?'This original recorded combination falls below the strongest constituent on both objectives.':'Native-feedback v2 exceeds the route-Jain target but falls below the routing target in this case.'} This single-case execution is separate from the retrospective five-threat assignment.</p>`;
+  if(history)drawPrefix(current.frame,m4);
+}
+function drawPrefix(frames,m4){
+  const metrics=prefixMetrics(history,frames);
+  let chart=svg('Original recorded cumulative Oracle attainment trajectories for the single P165 case.',900,330);
+  const ids=['M0','M2','Epoch',m4],colors=['#117e79','#b14d05','#3b67ad','#7855a0'];
+  for(let tick=0;tick<=100;tick+=20)chart+=`<path d="M70,${275-tick*2.3}H830" stroke="#e1e8eb"/><text x="55" y="${279-tick*2.3}" text-anchor="end">${tick}</text>`;
+  ids.forEach((id,j)=>{
+    const t=history.traces.find(r=>r.id===id),points=[];
+    for(let frame=100;frame<=10000;frame+=100)points.push(`${70+760*frame/10000},${275-230*t.cumulativeReward[frame-1]/history.oracleCumulativeReward[frame-1]}`);
+    chart+=`<polyline points="${points.join(' ')}" fill="none" stroke="${colors[j]}" stroke-width="2.5" stroke-dasharray="${j?'7 3':'none'}"/>`;
+  });
+  chart+=`<path d="M${70+760*frames/10000},45V275" stroke="#172c46" stroke-dasharray="3 3"/>`;
+  for(let frame=2000;frame<=10000;frame+=2000)chart+=`<text x="${70+760*frame/10000}" y="298" text-anchor="middle">${frame/1000}k</text>`;
+  chart+='<text x="450" y="326" text-anchor="middle">Recorded decision · cumulative Oracle attainment (%)</text></svg>';
+  document.getElementById('native-prefix-panel').innerHTML=`<article class="card"><h3>Recorded learning trajectories</h3>${chart}<div class="legend">${ids.map((id,j)=>`<span><i class="dot" style="background:${colors[j]}"></i>${history.traces.find(r=>r.id===id).label}</span>`).join('')}</div><p class="caption">Curves sample the original cumulative rewards every 100 recorded decisions. All original values are in the download. Vertical line: the selected decision.</p><div class="table-scroll"><table class="mediation-table"><caption>Exact recorded prefix · ${frames.toLocaleString()} decisions</caption><thead><tr><th>Strategy</th><th>Route Jain</th><th>Reward/frame</th><th>Attainment</th></tr></thead><tbody>${metrics.map(m=>`<tr><th scope="row">${m.label}</th><td>${f(m.routeJain)}%</td><td>${f(m.rewardPerFrame,5)}</td><td>${f(m.oracleAttainment)}%</td></tr>`).join('')}</tbody></table></div></article>`;
+}
+async function checked(path,digest,schema,max){
+  const response=await fetch(new URL(path,import.meta.url));if(!response.ok)throw Error('Saved mediation evidence is unavailable.');
+  const bytes=await response.arrayBuffer();if(bytes.byteLength>max)throw Error('Saved evidence exceeds its bound.');
+  const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  if(actual!==digest)throw Error('Mediation evidence checksum differs.');
+  const value=JSON.parse(new TextDecoder().decode(bytes));if(value.schema!==schema)throw Error('Mediation evidence schema differs.');return value;
+}
+async function loadHistory(){
+  const button=document.getElementById('load-mediation-history');button.disabled=true;
+  document.getElementById('native-history-status').textContent='Reading the saved, hash-verified history…';
+  try{
+    history=await checked(data.native.history.path,data.native.history.sha256,'research-mediation-histories/v1',4000000);
+    if(history.frames!==10000||history.traces.length!==7)throw Error('Saved history scope differs.');
+    document.getElementById('native-frame').disabled=false;button.textContent='Saved history loaded';drawNative();
+    document.getElementById('native-history-status').textContent='Verified saved history loaded · seven original 10,000-decision traces · no experiment dispatched';
+  }catch(error){button.disabled=false;document.getElementById('native-history-status').textContent='Saved history could not load. The verified decision 221 preview remains available.';console.error(error);}
+}
+async function load(){
+  try{
+    data=await checked('./data/mediation-results.json',root.dataset.sourceSha256,'research-mediation-results/v1',150000);
+    if(data.replay.aggregate.length!==9||data.retrospective.length!==2)throw Error('Mediation result scope differs.');
+    const query=new URL(location.href).searchParams;
+    for(const key of ['policy','stage','metric','display','study','version']){
+      const control=document.getElementById(({policy:'med-policy',stage:'med-stage',metric:'med-metric',display:'med-display',study:'m4-study',version:'native-version'})[key]);
+      const value=query.get('med_'+key);
+      if([...control.options].some(o=>o.value===value)){state[key]=key==='study'?Number(value):value;control.value=value;}
+    }
+    state.assignment=selectedIndex(currentStudy());
+    const chosen=Number(query.get('med_assignment'));
+    if(query.has('med_assignment')&&Number.isInteger(chosen)&&chosen>=0&&chosen<32)state.assignment=chosen;
+    drawThreats();drawReplay();fillAssignments();drawAssignment();drawNative();
+    document.getElementById('native-pair-table').innerHTML=`<table class="mediation-table"><thead><tr><th>Constituent pair</th><th>Attainment</th><th>Route Jain</th><th>Routing gate</th><th>Fairness gate</th><th>Joint gate</th></tr></thead><tbody>${data.native.v2Pairs.map(r=>`<tr><th scope="row">${name(r.baseline)} + Epoch-greedy</th><td>${f(r.metrics.attainment)}%</td><td>${f(r.metrics.jain)}%</td><td>${r.evaluation.routingPass?'Met':'Missed'}</td><td>${r.evaluation.fairnessPass?'Met':'Missed'}</td><td>${r.evaluation.jointPass?'Met':'Missed'}</td></tr>`).join('')}</tbody></table>`;
+    for(const key of ['policy','stage','metric','display'])document.getElementById('med-'+key).addEventListener('change',event=>{state[key]=event.target.value;remember();drawReplay();});
+    document.getElementById('m4-study').addEventListener('change',event=>{state.study=Number(event.target.value);state.assignment=selectedIndex(currentStudy());fillAssignments();drawAssignment();remember();});
+    document.getElementById('m4-assignment').addEventListener('change',event=>{state.assignment=Number(event.target.value);drawAssignment();remember();});
+    document.getElementById('m4-recommended').addEventListener('click',()=>{state.assignment=selectedIndex(currentStudy());drawAssignment();remember();});
+    const choose=event=>{const button=event.target.closest('[data-m4-assignment]');if(button){state.assignment=Number(button.dataset.m4Assignment);drawAssignment();remember();}};
+    root.addEventListener('click',choose);root.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)&&event.target.closest('[data-m4-assignment]')){event.preventDefault();choose(event);}});
+    document.getElementById('m4-assignment-controls').addEventListener('change',event=>{const threat=event.target.dataset.choiceThreat;if(!threat)return;const choice={...currentStudy().evaluated[state.assignment].choice,[threat]:event.target.value};state.assignment=currentStudy().evaluated.findIndex(r=>data.threats.every(t=>r.choice[t]===choice[t]));drawAssignment();remember();});
+    document.getElementById('native-version').addEventListener('change',event=>{state.version=event.target.value;remember();drawNative();});
+    document.getElementById('load-mediation-history').addEventListener('click',loadHistory);
+    document.getElementById('native-frame').addEventListener('input',event=>{state.frame=Number(event.target.value);drawNative();});
+    root.querySelectorAll('[disabled]').forEach(control=>{if(control.id!=='native-frame')control.disabled=false;});
+    root.dataset.ready='true';document.getElementById('mediation-status').textContent='Verified mediation results · nine full-scope M1–M3 means · 64 recorded M4 assignments · one original P165 native case';
+    const restoreAnchor=()=>{
+      const id=location.hash.slice(1);
+      if(['threats','mediation','m4-analysis','decisions'].includes(id))document.getElementById(id).scrollIntoView({block:'start',behavior:'instant'});
+    };
+    const earlier=document.getElementById('latest-explorer');
+    if(!earlier||earlier.dataset.ready==='true')restoreAnchor();
+    else{
+      const observer=new MutationObserver(()=>{if(earlier.dataset.ready==='true'){observer.disconnect();restoreAnchor();}});
+      observer.observe(earlier,{attributes:true,attributeFilter:['data-ready']});
+    }
+  }catch(error){document.getElementById('mediation-status').textContent='Mediation evidence could not load. The scientific downloads and source record remain available.';document.getElementById('mediation-status').setAttribute('role','alert');console.error(error);}
+}
+if(root)load();

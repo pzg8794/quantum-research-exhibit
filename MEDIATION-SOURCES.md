@@ -1,0 +1,65 @@
+# M1–M4 mediation — scientific records and reproduction
+
+The public exhibit follows the owner's v6 prototype: threat profiles and a P165 M4 finding, four M1–M4 strategy cards, the P170 before/after replay comparison, the P170 M4 finding, an interactive assignment plot, and three recorded decision-network panels. Every number and highlighted route comes from verified saved scientific records. No prototype fixture, new mediation pass, model fit or simulation is used.
+
+## Download the actual scientific data
+
+- [Mediation results](data/mediation-results.json): nine full-scope and 36 disjoint-batch M1–M3 summaries; 216 recorded cohort-efficiency cells; all 64 P165/P170 M4 assignment evaluations; the recorded native preview and endpoint metrics; source hashes.
+- [Full native histories](data/mediation-histories.json): seven original 10,000-decision route and cumulative-reward traces, the Oracle reference, availability masks, and M4-v1/v2 proposals and selection reasons.
+- [Original P165 outcomes](data/latest-outcomes.csv): the public 7,200-row product used to independently reconstruct all 32 P165 retrospective assignments and the plotted threat means.
+- [Public implementation and checks](https://github.com/pzg8794/quantum-research-exhibit): `mediation-model.mjs`, `mediation-explorer.mjs`, and `tests/verify_mediation.mjs`.
+
+These public exports are sufficient to inspect and recalculate the displayed comparisons without an account. Private account/storage identifiers, native checkpoint bodies, operational plans and filesystem paths are excluded. Original saved scientific sources remain unchanged.
+
+## Three distinct evidence populations
+
+### P170 M1–M3 saved-history replay
+
+Three focal policies each have 1,200 matched conditions per rule. Four hash-verified original notebooks contain disjoint batches for positions 1–3, 4–5, 6–8 and 9–10. The public batch summaries preserve their reported numeric precision. The original six-row comparison table in each notebook was parsed and matched exactly to its registered source; all nine full-scope means reproduce by condition-count weighting.
+
+M1 is native rule `2nd` (fairness-first), M2 is `1st` (performance-first), and M3 is `3rd` (blend with fallback). The mapping is explicit: their numbers are never exchanged to match display order. M1 requires a switched candidate to gain at least five route-Jain percentage points and has no two-percent reward-loss floor. M2 retains at least 98% of a positive baseline reward and strictly improves route Jain. M3 accepts a qualifying replayed switch-union blend or uses the documented higher-reward fallback; a fallback is not guaranteed to satisfy both floors.
+
+The notebook comparison tables report route Jain and reward at finite precision. Cohort-efficiency percentages are recorded to two decimals, and their weighted means retain that source precision. These are recorded summary observations, not newly reconstructed per-condition outcomes. The exhibit does not invent finer-grained allocator/threat replay rows.
+
+### P165 and P170 retrospective M4 assignments
+
+Each study evaluates all 32 ways to assign Pursuit or Epoch-greedy across five threat regimes, using 1,200 saved conditions. Thirty assignments mix the policies; two retain one policy everywhere. A mixed assignment meets the joint gate only when it reaches both the strongest fixed-policy Oracle-attainment score and the strongest fixed-policy threat-reward Jain, using the source tolerance of `1e-10` percentage points.
+
+- **P165:** 11 mixed assignments meet both targets. The source-selected assignment uses Pursuit for four threats and Epoch-greedy for Online Adaptive. It yields `78.50903196671113%` Oracle attainment, `90.87004024404025%` threat-reward Jain and `0.26548924452496614` reward/frame. All 32 assignment scores and the 15 plotted policy/threat means independently reproduce from the unchanged public P165 outcome rows.
+- **P170:** one mixed assignment meets both targets. It uses Pursuit for Adaptive and Epoch-greedy for the other four threats: `57.785996393419495%` Oracle attainment, `78.37689585894009%` threat-reward Jain and `0.16395436695420854` reward/frame.
+
+The source labels Oracle attainment as “Oracle Gap Reduction.” Here it is the mean of each condition's saved policy/Oracle percentage. Threat-reward Jain uses five mean reward/frame values. These retrospective evaluations select among completed outcomes; they do not establish that an online combined policy achieved the same gains.
+
+### P165 recorded native M4-v1/v2
+
+The recorded example is P165, Default, S1T, Adaptive, position 4, seed 21688: one network, one archived availability schedule and 10,000 decisions. It retains route choices that fail or remain disrupted.
+
+The original learner histories retain their P120 lineage within the registered P165 comparison. Epoch-greedy and the combined M4 protocols have their separately matched source records. Source hashes retain that lineage; this registration does not create another independent experiment.
+
+At decision 221 (zero-based frame 220), availability mask 174 marks R1, R5 and R7 disrupted. M0/M1/M3 use R1; M2 uses R6. M4-v1 receives Pursuit's R8 and Epoch's R4 proposals and applies R4 for the recorded `expected-reward-floor` reason. The separately executed v2 protocol receives its own R1/R3 proposals and applies R1 at that frame. The viewer never substitutes fixed-policy advice for the combined protocol's actual proposals.
+
+M4-v1 ends at `71.14747219818113%` Oracle attainment and `27.20748826693393%` route Jain. The focal native-feedback v2 pair ends at `68.32627572651815%` attainment and `83.92663871797696%` route Jain. Its joint targets are `75.73334685249529%` attainment and `83.15854515921468%` route Jain, so it improves the fairness target but misses the routing target. All four source-verified v2 constituent pairs miss their joint gate in this one case. Negative results remain visible.
+
+The assignment plot's threat-reward Jain and the native trace's route-selection Jain are different measurements over different populations. Neither alone establishes request-service equity or a universal policy ranking.
+
+## Integrity and provenance
+
+`sources` in the results export records exact original bytes, SHA-256 values and immutable Git pins for the source registers, poster scientific projections, four completed notebooks, native replay/M4 artifacts and ten v2 decision shards. Important bindings include:
+
+| Original scientific source | SHA-256 |
+| --- | --- |
+| Accepted family/prepared mediation source | `819940a03f706ca34af2666d33cf1040d600c63df4c3f0de51a5923a9713bb08` |
+| P165 recorded M0–M3 playback | `9fbb9bd0131a7e98564930cafc84737fb1d51e7064d5a1c9ea358770d056b1c1` |
+| P165 original M4-v1 | `6010cdf788a4b2ef55f6625d4ca34deebfca615aa610f67c7518b1b269a39779` |
+| P165 focal M4-v2 pair | `e55ce0a31fd04e8ae74257769a046296406acda1fea3a8fbadaf815d2874c305` |
+
+The notebook and poster source register is pinned to `cb29bc8c23434c203f53a404c0731c95f088b91d`; the retained poster scientific record is byte-equal to its object at `955a64de9a71a2582a6fc5098429528bf3dfa3ad`. Source access does not substitute for the direct numerical checks.
+
+## Recalculate from the public export
+
+```sh
+node tests/verify_mediation.mjs
+python3 tests/verify_research.py
+```
+
+The mediation check validates source bindings, weighted replay means, all 32 independent P165 assignment recomputations, both study gates, exact native routes/proposals/availability at decision 221, all seven full-history endpoint metrics, and representative recorded prefixes. The browser independently verifies the downloaded product checksum before enabling controls; full histories are fetched and checked only when requested. No operational portal or scientific worker is contacted.
