@@ -106,7 +106,7 @@ def verify(root, capture, receipt_path):
     assert finding['pipelineId'] == 6 and finding['threat'] == finding['environment'] == 'onlineadaptive'
     assert finding['matchingCoordinates'] == COORDINATES
     profiles = {}
-    owned_files = ['index.html', 'styles.css', 'exhibit.js', 'README.md', 'tests/verify_exhibit.py', 'data/comparison-catalog.json', 'data/finding.json', 'data/finding.csv']
+    owned_files = ['routing-20261207.html', 'styles.css', 'exhibit.js', 'README.md', 'tests/verify_exhibit.py', 'data/comparison-catalog.json', 'data/finding.json', 'data/finding.csv']
     for entry in catalogue['profiles']:
         assert set(entry) == {'pipelineId', 'family', 'label', 'rowCount', 'json', 'csv', 'horizons', 'modes', 'scheduleSizes'}
         pipeline = entry['pipelineId']
@@ -164,7 +164,7 @@ def verify(root, capture, receipt_path):
             expected_pairs[(allocator, coordinates)] = {'allocator': allocator, 'coordinates': dict(zip(COORDINATES, coordinates)), 'rowIds': [first['rowId'], second['rowId']], 'rewards': {MODELS[0]: first['rewardPerFrame'], MODELS[1]: second['rewardPerFrame']}}
     actual_pairs = {(pair['allocator'], tuple(pair['coordinates'][field] for field in COORDINATES)): pair for pair in finding['pairs']}
     assert len(finding['pairs']) == len(actual_pairs) == 60 and actual_pairs == expected_pairs
-    document = (root / 'index.html').read_text()
+    document = (root / 'routing-20261207.html').read_text()
     parser = ArticleParser()
     parser.feed(document)
     assert len(parser.records) == 120

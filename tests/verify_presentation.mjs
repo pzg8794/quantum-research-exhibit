@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
 const root = new URL("../", import.meta.url);
-const markup = readFileSync(new URL("index.html", root), "utf8");
+const markup = readFileSync(new URL("routing-20261207.html", root), "utf8");
 const script = readFileSync(new URL("exhibit.js", root), "utf8");
 const recordsTable = markup.match(/<table[^>]*id="records"[^>]*>([\s\S]*?)<\/table>/)[1];
 const allocators = [...recordsTable.matchAll(/data-allocator="(Default|Dynamic)"/g)].map(match => match[1]);

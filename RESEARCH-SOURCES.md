@@ -1,0 +1,57 @@
+# Public research exhibit — sources and reproduction
+
+The consolidated exhibit presents recorded Routing & Fairness and Quantum Kernel experiments. It uses the supplied v6 visual design, with scientific displays bound to verified saved observations. No illustrative experiment outcomes or prototype fixture histories are included. The working portal stays separate. The earlier routing article remains byte-identical in `routing-20261207.html`.
+
+## Evidence inventory
+
+| Study | Public scientific product | Scope |
+| --- | --- | --- |
+| Routing P165 | `data/latest-findings.json`, `data/latest-outcomes.csv` | 7,200 outcomes, six policies including Oracle, 1,200 matched condition cells; five saved 10,000-frame policy trajectories in one matched Adaptive case |
+| Historical routing comparisons | `data/comparison-catalog.json` | 14 captured profiles and 36,885 scientific rows; different workloads, retained separately |
+| Fixed-route quantum-kernel study K1/K2 | `data/kernel-study.json` | 768 latent configurations, three seeds, 12 observation conditions, five estimators, 14,400 held-out predictions |
+| Analytic saved-route replay K3 | `data/saved-route-study.json` | Eight saved routes in one physics component; 32 sensor observations; two noise values and two repeated sensor draws |
+
+`data/research-source-manifest.json` pins all displayed scientific exports and their original saved-source SHA-256 identities. The public kernel projections preserve every published numeric value, parent split, prediction, diagnostic and timing; they exclude local filesystem paths, storage account identifiers and operational plans. The original private scientific artifacts remain unchanged.
+
+## Recalculate without training
+
+```sh
+python3 tests/verify_research.py
+node tests/verify_latest.mjs
+```
+
+The first check validates hashes, all held-out matching keys, disjoint parent splits, exact scientific projection against an optional original source, the displayed benchmark comparisons, recorded route metrics and local link targets. The existing routing checker independently validates the 7,200-row condition matching and recorded histories. Neither starts an experiment or trains a model.
+
+Serve the repository through a static HTTP server to use browser modules. All public evidence downloads are same-origin. No credentials, analytics, live worker calls, service deployment or account access is needed.
+
+## Scientific definitions
+
+- **Routing performance:** saved reward per recorded frame, or percent of the same-condition saved Oracle reward. Increasing horizons are dependent condition cells, not independent repeat trials.
+- **Route Jain:** `100 * sum(counts)^2 / (K * sum(count^2))`, including unused routes. Route-selection balance is distinct from request-service equity and from balance of rewards across threats.
+- **Kernel MAE/RMSE:** each error is calculated directly from the selected saved held-out predictions and targets. Pooling uses all selected test parents; RMSE is the square root of the pooled mean squared error.
+- **Kernel evaluation:** each of seeds 739, 740 and 741 uses 128 training, 48 validation and 80 test parent configurations. Observation derivatives retain the parent split. Hyperparameters were selected on validation data; the test parents remain held out.
+- **Target:** one purification round gives `F' = F² / (F² + (1-F)²)` on each link; the simulator target is `(1 + 3 * product((4F' - 1) / 3)) / 4`. The public checker independently reconstructs all 768 targets from their retained latent fidelities.
+- **Cost:** recorded local selection + fit + test inference time, averaged across the selected runs. This is not a hardware benchmark or a scaling claim.
+
+## Verified findings and limits
+
+At full coverage and noise σ=0.05, quantum-kernel MAE is 0.05712, analytic 0.05604, RBF 0.05704, ridge 0.06271 and the training mean 0.12013. At σ=0.10, quantum-kernel MAE is 0.08821, analytic 0.11196 and ridge 0.08776. The noiseless complete-observation analytic prediction is exact. The specified six-qubit feature map has a mask-phase collision; no quantum advantage is established.
+
+K3's noisy 16-observation selection has MAE 0.052549238136393644 and RMSE 0.0608700677862223; the zero-noise selection has zero error. This is analytic observation sensitivity on saved routes, not native learned-kernel generalization. Repeated sensor draws are not independent networks.
+
+The exhibit establishes no kernel-driven routing decision, prospective combined-policy gain, hardware speedup or request-service fairness improvement. Private poster transcriptions and synthetic LAB fixtures are excluded. The read-only portal snapshot remains a separately scoped historical capture, not a live monitor and not a claim of new kernel coverage there.
+
+## Implementation boundary
+
+```text
+Unchanged verified public routing exports
+  -> existing latest-model.mjs reducers -> existing latest-explorer.mjs
+     -> independent routing controls, charts, tables and downloads
+Verified K1/K3 source artifacts
+  -> explicit scientific-field public projection (data/*.json)
+     -> kernel-explorer.mjs transient filters/errors
+        -> independent kernel charts, tables and downloads
+Separate portal snapshot -> its existing prepared-data controllers and Explorer
+```
+
+Source storage, analytical settings and presentation remain separate. No raw experiment preparation, persisted analysis results, provider, queue, model fitting, simulation or scientific-controller modification is introduced.

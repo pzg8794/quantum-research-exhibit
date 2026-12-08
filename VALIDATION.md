@@ -1,5 +1,15 @@
 # Published exhibit verification
 
+## Consolidated public exhibit — 8 December 2026
+
+The main page combines Routing & Fairness, Quantum Kernel and Reproducibility using the supplied v6 visual design. The prior article is retained byte-identically as `routing-20261207.html`. Original routing exports, renderer modules, portal snapshot and transport are unchanged. The working portal remains separate.
+
+The new kernel projection was checked against the exact retained original K1 and K3 source hashes. All 14,400 prediction values, 768 parent configurations/splits, 180 timing records, 36 diagnostics and 32 analytic replay observations preserve the source values. Every K1 target independently agrees with the purification/product formula to `2.220446049250313e-16`. The public export excludes private filesystem paths, account/provider identifiers, execution plans and prototype fixture histories.
+
+Local browser acceptance exercised all three section links, the routing threat/cohort selection (10 matched conditions), kernel coverage/noise/metric/seed selections, analytic replay noise/hop/draw selections (one noiseless observation, zero error), shareable kernel state after reload, desktop rendering and a 390-pixel mobile viewport. Both scientific explorers reached their checksum-verified ready state. No relevant browser console errors were observed, and the mobile document width equaled its 390-pixel viewport. The temporary viewport override was restored. These checks query saved data; they do not dispatch simulation, model fitting or mediation.
+
+`tests/verify_research.py`, the existing latest routing checks, historical comparison checker and historical presentation checks pass. The two historical checkers now target the preserved article; their scientific and privacy assertions remain unchanged. Public deployment is verified separately after publication.
+
 ## Research source
 
 ### Six-model findings added 7 December 2026

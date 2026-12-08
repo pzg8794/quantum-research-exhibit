@@ -1,0 +1,33 @@
+{
+  "schema": "research-exhibit-source-manifest/v1",
+  "date": "2026-12-08",
+  "prototypeVisualSha256": "9f136e0eead753ceff8e76386ca744ee8366db8220c4fa312d3f1fc9b5df2b39",
+  "sourceCodeRevision": "3444ebc5fe8d18d7ef037c156301ecb608bc60e6",
+  "data": {
+    "data/latest-findings.json": {
+      "bytes": 2824166,
+      "sha256": "252364771cb74391c9bb002cea5984f8a40f4b8f08bff2fec37df809932d754c"
+    },
+    "data/latest-outcomes.csv": {
+      "bytes": 748617,
+      "sha256": "6c2e0f108ebfd3fd0b450d5c8078e95071bd2ea80915a48eb73d9855a47a540e"
+    },
+    "data/kernel-study.json": {
+      "bytes": 2076046,
+      "sha256": "0196d3b224c547a98bbf0ef1592503f72177f433a29f64b43d94ef11f8223b95"
+    },
+    "data/saved-route-study.json": {
+      "bytes": 4076,
+      "sha256": "3daf4bb9ab791c38a09e7f500e465899c864c6ac705669fb5994f34270b06a4e"
+    },
+    "data/comparison-catalog.json": {
+      "bytes": 3710,
+      "sha256": "f820358e9659635d2661c84b746de65751bb5dc7247c322fc06c80c613423312"
+    }
+  },
+  "rawKernelSourceSha256": "0a7a116a57fc7158962c57fd6b982f85af99fe2b0618d884f143f1458d35f7e3",
+  "rawReplaySourceSha256": "26830bc6c9afc4d5fda22bf8bb49a33e69575cd33761081ce05c7cbf3e16a6a2",
+  "previousExhibitSha256": "bb9f45a9241c6cd0a3aec12a17d2875cdcaab50483079845122324d16e702a57",
+  "privatePrototypeFixturesIncluded": false,
+  "scientificReruns": 0
+}

@@ -1,5 +1,11 @@
 # Quantum Research Exhibit
 
+The main public page now consolidates **Routing & Fairness**, **Quantum Kernel** and **Reproducibility**, using the owner-provided v6 visual design. All scientific charts query verified saved experimental observations. The working portal remains separate. See [source and reproduction details](RESEARCH-SOURCES.md); the [prior routing article](routing-20261207.html) is retained byte-for-byte.
+
+```sh
+python3 tests/verify_research.py
+```
+
 Published reviewer link: **https://pzg8794.github.io/quantum-research-exhibit/** — no account or sign-in required. The finding links to the actual read-only portal. [Verification record](VALIDATION.md).
 
 A static, source-backed research exhibit by Piter Garcia. Serve this directory with any static server for the interactive views. No install, build, account, CDN, or analytics is needed. One same-origin scientific JSON download supplies every new view; there are no worker calls, background polling, or writes. The research portal snapshot is maintained separately; this article does not replace its controllers or formulas.
