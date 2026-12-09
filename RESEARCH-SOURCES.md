@@ -2,6 +2,12 @@
 
 The consolidated exhibit presents recorded Routing & Fairness and Quantum Kernel experiments. It uses the supplied v6 visual design, with scientific displays bound to verified saved observations. No illustrative experiment outcomes or prototype fixture histories are included. The working portal stays separate. The earlier routing article remains byte-identical in `routing-20261207.html`.
 
+## Prototype poster panels
+
+[`data/poster-evidence.json`](data/poster-evidence.json) preserves the exact exhibit values and pinned source digests for the v6 poster panels. The M0 panel shows aggregate reservation counts from the submitted poster's HIGH baseline (four destinations, 1,000 requests); the paths are illustrations. The eight family cards show separate within-roster leaders and link to the prepared source for each card.
+
+The grouped trade-off chart uses 18 matched P159 Default/Markov conditions at 4,000–8,000 frames. The two matrices have different populations: 60 Oracle-attainment conditions per cell at 4,000–22,000 frames and 18 route-Jain conditions per cell at 4,000–8,000 frames. The interactive P165 Adaptive panel retains its own scope. `tests/verify_poster.py` checks the displayed values and can compare the projection with both pinned original JSON files.
+
 ## Evidence inventory
 
 | Study | Public scientific product | Scope |

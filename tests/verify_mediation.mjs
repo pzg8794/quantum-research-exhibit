@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {assignmentKey,jointPass,prefixMetrics,recordedFrame,replaySelection} from '../mediation-model.mjs';
+import {assignmentKey,jointPass,prefixMetrics,recordedFrame,replaySelection,threatRewardDeltas,decisionRouteShares} from '../mediation-model.mjs';
 
 const root=new URL('../',import.meta.url);
 const read=p=>readFileSync(new URL(p,root));
@@ -54,8 +54,15 @@ for(const frames of [1,221,1000,10000]){
 }
 assert.equal(data.native.v2Pairs.length,4);assert.ok(data.native.v2Pairs.every(p=>p.evaluation.jointPass===false));
 assert.equal(data.qualifications.scientificReruns,0);assert.equal(data.qualifications.prototypeFixturesIncluded,false);
+assert.deepEqual(threatRewardDeltas(data).map(row=>[row.threat,Number(row.delta.toFixed(4))]),[
+  ['none',.0158],['stochastic',.0173],['markov',-.0247],['adaptive',-.0584],['onlineadaptive',.048]
+]);
+assert.deepEqual(decisionRouteShares(prefixMetrics(history,10000),1),[
+  {id:'M0',chosen:2348,decisions:10000,percent:23.48},
+  {id:'Epoch',chosen:9810,decisions:10000,percent:98.1}
+]);
 for(const p of ['data/mediation-results.json','data/mediation-histories.json','mediation-model.mjs','mediation-explorer.mjs','MEDIATION-SOURCES.md']){
   const text=read(p).toString();assert.ok(!/\/(?:Users|home|Volumes)\/|127\.0\.0\.1|localhost|drive\.google\.com|provider_id|driveFileId|ya29\.|ghp_|PRIVATE KEY/.test(text),p);
 }
-for(const id of ['threats','mediation','m4-analysis','decisions','m4-study','med-metric','native-frame'])assert.ok(html.includes(`id="${id}"`));
+for(const id of ['threats','mediation','m4-analysis','decisions','m4-study','med-metric','native-frame','mediation-threat-delta','native-route-share'])assert.ok(html.includes(`id="${id}"`));
 console.log('PASS: exact M1–M3 mapping, 36 saved batches, 9 weighted replay means, 64 M4 assignments, all32 P165 recomputations, 7 native histories, recorded decisions/proposals, 4 v2 joint gates, privacy and prototype sections');

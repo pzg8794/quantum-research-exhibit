@@ -1,11 +1,12 @@
-import {policyNames,strategyNames,threatNames,replaySelection,jointPass,assignmentKey,recordedFrame,prefixMetrics} from './mediation-model.mjs';
+import {policyNames,strategyNames,threatNames,replaySelection,jointPass,assignmentKey,recordedFrame,prefixMetrics,threatRewardDeltas,decisionRouteShares} from './mediation-model.mjs?v=20261208-v6';
 
 const root=document.getElementById('mediation-explorer');
 const P='iCPursuitNeuralUCB',E='iCEpochGreedyNeuralUCB';
-const state={policy:'all',stage:'all',metric:'Jain',display:'absolute',study:165,assignment:0,frame:221,version:'v1'};
-const ink={M0:'#72818b',M1:'#b14d05',M2:'#764a83',M3:'#006c60',M4v1:'#7855a0',M4v2:'#3b67ad',Epoch:'#3b67ad'};
+const state={policy:'all',stage:'all',metric:'Jain',display:'delta',study:165,assignment:0,frame:221,version:'v1'};
+const ink={M0:'#72818b',M1:'#00776e',M2:'#2863a5',M3:'#9d590d',M4v1:'#7855a0',M4v2:'#3b67ad',Epoch:'#3b67ad'};
 const f=(n,d=2)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const name=m=>policyNames[m]||m.replace('NeuralUCB','-NUCB');
+const policyColors=['#007b77','#2863a5','#a6530a'];
 const signature=r=>Object.values(r.choice).map(v=>v===P?'P':'E').join(' / ');
 const svg=(label,w=760,h=350)=>`<svg class="mediation-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">`;
 let data,history;
@@ -20,7 +21,7 @@ function currentStudy(){return data.retrospective.find(r=>r.pipeline===state.stu
 function selectedIndex(study){return study.evaluated.findIndex(r=>assignmentKey(r,data.threats)===assignmentKey(study.selection,data.threats));}
 
 function drawThreats(){
-  const order=data.threatProfile.policyOrder,colors=['#aa4c4f','#117e79','#7855a0'];
+  const order=data.threatProfile.policyOrder,colors=policyColors;
   let out=svg('P165: recorded mean reward per frame across five threat regimes.',760,300);
   const x=i=>90+145*i,y=v=>240-480*v;
   for(let i=0;i<=4;i++)out+=`<path d="M70,${y(i/10)}H700" stroke="#e1e8eb"/><text x="57" y="${y(i/10)+4}" text-anchor="end">${(i/10).toFixed(1)}</text>`;
@@ -37,34 +38,43 @@ function drawThreats(){
   out+='</svg>';
   out+=`<div class="legend">${order.map((m,i)=>`<span><i class="dot" style="background:${colors[i]}"></i>${name(m)}</span>`).join('')}</div><div class="table-scroll"><table><caption>Recorded mean reward / frame · 240 matched conditions per threat</caption><thead><tr><th>Policy</th>${data.threats.map(t=>`<th>${threatNames[t]}</th>`).join('')}</tr></thead><tbody>${order.map((m,i)=>`<tr><th scope="row">${name(m)}</th>${data.threats.map(t=>`<td>${f(data.threatProfile.means[t][i],3)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   document.getElementById('mediation-threat-chart').innerHTML=out;
-  for(const pipeline of [165,170]){
-    const s=data.retrospective.find(r=>r.pipeline===pipeline),v=s.selection,t=s.jointObjective;
-    document.getElementById('m4-p'+pipeline+'-summary').innerHTML=`<p>${pipeline===165?'Pursuit for four threat regimes; Epoch-greedy for Online Adaptive.':'Pursuit for Adaptive; Epoch-greedy for the other four threats.'}</p><div class="result-pair"><div><b>${f(v.oracleGapReduction)}%</b><span>Oracle attainment</span></div><div><b>${f(v.threatJain)}%</b><span>Threat-reward Jain</span></div></div><p><strong>+${f(v.oracleGapReduction-t.oracleGapReduction)} pp</strong> attainment · <strong>+${f(v.threatJain-t.threatJain)} pp</strong> threat Jain versus the strongest fixed score on each metric.</p><p class="m4-support">${s.conditions.toLocaleString()} matched conditions · ${s.qualifiedMixed} qualifying mixed ${s.qualifiedMixed===1?'assignment':'assignments'} of 30 mixed assignments.</p>`;
-  }
+  const deltas=threatRewardDeltas(data);
+  document.getElementById('mediation-threat-delta').innerHTML=`<table class="threat-delta"><caption>iCEpochGreedy minus iCPursuit · mean reward / frame</caption><thead><tr><th scope="col">Difference</th>${data.threats.map(threat=>`<th scope="col">${threatNames[threat]}</th>`).join('')}</tr></thead><tbody><tr><th scope="row">Epoch − Pursuit</th>${deltas.map(({delta})=>`<td class="${delta>0?'higher':delta<0?'lower':''}">${delta>0?'+':''}${f(delta,4)}</td>`).join('')}</tr></tbody></table>`;
+  const contrasts=[
+    ['iCEpochGreedy',deltas.filter(({delta})=>delta>0)],
+    ['iCPursuit',deltas.filter(({delta})=>delta<0)],
+    ['Equal mean reward',deltas.filter(({delta})=>delta===0)]
+  ];
+  document.getElementById('threat-contrast-summary').innerHTML=`<dl class="threat-contrasts">${contrasts.filter(([,regimes])=>regimes.length).map(([label,regimes])=>`<div><dt>${label}</dt><dd>${regimes.map(({threat})=>threatNames[threat]).join(' · ')}</dd></div>`).join('')}</dl>`;
 }
 function drawReplay(){
   const rows=replaySelection(data,state.stage,state.policy),models=data.replay.models.filter(m=>rows.some(r=>r.model===m));
   const key=state.metric,count=rows[0].count,delta=state.display==='delta';
   const groups=models.map(model=>({model,rows:rows.filter(r=>r.model===model).sort((a,b)=>a.strategy.localeCompare(b.strategy))}));
   const values=rows.flatMap(r=>delta?[r['after'+key]-r['before'+key]]:[r['before'+key],r['after'+key]]);
-  const lo=delta?Math.min(0,...values)*1.2:0,hi=Math.max(...values)*(delta?1.2:1.12)||1;
-  const width=760,height=groups.length*145+64,left=168,right=685,x=v=>left+(v-lo)/(hi-lo)*(right-left);
-  let chart=svg(`P170 saved replay ${state.metric==='Jain'?'route Jain':'reward per frame'}; ${delta?'changes from initial':'initial and M1–M3 means'}.`,width,height);
+  const lo=delta?Math.min(0,...values)*1.26:0,upper=Math.max(0,...values);
+  const hi=upper>0?upper*(delta?1.26:1.16):lo===0?1:0;
+  const width=760,height=groups.length*132+55,left=160,right=688,x=v=>left+(v-lo)/(hi-lo)*(right-left);
+  const absoluteLabel=key==='Jain'?'Route-selection Jain (%)':'Mean reward per decision frame';
+  const axisLabel=delta?(key==='Jain'?'Change in route-selection Jain (pp)':'Change in reward per decision frame'):absoluteLabel;
+  let chart=svg(`P170 saved replay: ${axisLabel}.`,width,height);
   for(let i=0;i<=4;i++){
     const v=lo+(hi-lo)*i/4,xx=x(v);
-    chart+=`<path d="M${xx},12V${height-37}" stroke="#e1e8eb"/><text x="${xx}" y="${height-13}" text-anchor="middle">${f(v,key==='Jain'?2:5)}</text>`;
+    chart+=`<path d="M${xx},12V${height-47}" stroke="#e1e8eb"/><text x="${xx}" y="${height-29}" text-anchor="middle">${f(v,key==='Jain'?2:5)}</text>`;
   }
+  if(delta)chart+=`<path d="M${x(0)},12V${height-47}" stroke="#8a9fae"/>`;
   groups.forEach((g,index)=>{
-    const base=28+index*145;
+    const base=25+index*132;
     chart+=`<text x="8" y="${base-8}" class="label">${name(g.model)}</text>`;
     const items=delta?g.rows.map(r=>({id:r.strategy,value:r['after'+key]-r['before'+key]})):[{id:'M0',value:g.rows[0]['before'+key]},...g.rows.map(r=>({id:r.strategy,value:r['after'+key]}))];
     items.forEach((r,i)=>{
       const y=base+i*27;
-      chart+=`<text x="153" y="${y+13}" text-anchor="end">${r.id}</text><rect x="${Math.min(x(0),x(r.value))}" y="${y}" width="${Math.max(.8,Math.abs(x(r.value)-x(0)))}" height="18" rx="2" fill="${ink[r.id]}"/><text x="${x(r.value)+8}" y="${y+13}" class="value">${delta&&r.value>0?'+':''}${f(r.value,key==='Jain'?3:7)}</text>`;
+      const labelX=r.value<0?x(r.value)-7:x(r.value)+8;
+      chart+=`<text x="36" y="${y+13}" text-anchor="end">${r.id}</text><rect x="${Math.min(x(0),x(r.value))}" y="${y}" width="${Math.abs(x(r.value)-x(0))}" height="18" rx="2" fill="${ink[r.id]}"/><text x="${labelX}" y="${y+13}" class="value" text-anchor="${r.value<0?'end':'start'}">${delta&&r.value>0?'+':''}${f(r.value,key==='Jain'?3:7)}</text>`;
     });
   });
-  chart+='</svg>';
-  document.getElementById('mediation-replay-panel').innerHTML=`<p class="mediation-support"><strong>${count.toLocaleString()} conditions per policy/rule</strong> · ${state.stage==='all'?'positions 1–10':`positions ${data.replay.stages.find(r=>r.through===Number(state.stage)).positions.join(', ')}`}</p>${chart}<div class="table-scroll"><table class="mediation-table"><caption>${key==='Jain'?'Route-selection Jain (%)':'Mean reward / frame'} · recorded replay means</caption><thead><tr><th>Policy</th><th>Initial</th><th>M1</th><th>M2</th><th>M3</th></tr></thead><tbody>${groups.map(g=>`<tr><th scope="row">${name(g.model)}</th><td>${f(g.rows[0]['before'+key],key==='Jain'?5:7)}</td>${g.rows.map(r=>`<td>${f(r['after'+key],key==='Jain'?5:7)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="mediation-interpretation">${state.stage==='all'?'All nine full-scope replay means increase in route Jain and reward; the changes are small at the recorded precision.':'This is a disjoint recorded position batch. Zero or negative changes are retained at source precision.'}</p>`;
+  chart+=`<text x="${(left+right)/2}" y="${height-6}" text-anchor="middle">${axisLabel}</text></svg>`;
+  document.getElementById('mediation-replay-panel').innerHTML=`<p class="mediation-support"><strong>${count.toLocaleString()} conditions per policy/rule</strong> · ${state.stage==='all'?'positions 1–10':`positions ${data.replay.stages.find(r=>r.through===Number(state.stage)).positions.join(', ')}`}</p><div class="replay-results-grid">${chart}<div class="table-scroll"><table class="mediation-table"><caption>${absoluteLabel} · saved replay means</caption><thead><tr><th scope="col">Policy</th><th scope="col">M0</th><th scope="col">M1</th><th scope="col">M2</th><th scope="col">M3</th></tr></thead><tbody>${groups.map(g=>`<tr><th scope="row">${name(g.model)}</th><td>${f(g.rows[0]['before'+key],key==='Jain'?5:7)}</td>${g.rows.map(r=>`<td>${f(r['after'+key],key==='Jain'?5:7)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div><p class="mediation-interpretation">These estimates are descriptive means over the selected recorded conditions. Positions identify batches of conditions, not independent replicate trials.</p>`;
 }
 function fillAssignments(){
   const s=currentStudy(),select=document.getElementById('m4-assignment');
@@ -86,7 +96,7 @@ function drawAssignment(){
   plot+='<text x="400" y="383" text-anchor="middle">Mean same-condition Oracle attainment (%)</text><text transform="translate(18 205) rotate(-90)" text-anchor="middle">Threat-reward Jain (%)</text></svg>';
   const passes=jointPass(selected,target);
   document.getElementById('m4-assignment-controls').innerHTML=data.threats.map(t=>`<label>${threatNames[t]}<select data-choice-threat="${t}" aria-label="M4 policy for ${threatNames[t]}"><option value="${P}" ${selected.choice[t]===P?'selected':''}>Pursuit</option><option value="${E}" ${selected.choice[t]===E?'selected':''}>Epoch-greedy</option></select></label>`).join('');
-  document.getElementById('m4-analysis-panel').innerHTML=`<div class="m4-scatter-grid"><div>${plot}<p class="caption">Squares: fixed policies. Green: mixed assignments meeting both targets. Gray: other recorded mixed assignments. Ring: selected point. Dashed lines: strongest fixed-policy targets.</p></div><div><p class="eyebrow">P${state.study} · ${s.conditions.toLocaleString()} matched conditions</p><h3>${passes?'Both fixed-policy targets met':'Joint target not met'}</h3><div class="m4-score-list"><div><span>Oracle attainment</span><strong>${f(selected.oracleGapReduction)}%</strong><small>Target ${f(target.oracleGapReduction)}%</small></div><div><span>Threat-reward Jain</span><strong>${f(selected.threatJain)}%</strong><small>Target ${f(target.threatJain)}%</small></div><div><span>Reward / frame</span><strong>${f(selected.rewardPerFrame,5)}</strong></div></div><p class="caption">${s.qualifiedMixed} of 30 mixed assignments meet both fixed-policy targets. The source selection is one of the saved evaluations; changing these controls selects another stored assignment.</p></div></div><div class="table-scroll"><table class="mediation-table"><caption>Fixed policies and selected recorded assignment · P${state.study}</caption><thead><tr><th>Assignment</th><th>Oracle attainment</th><th>Threat Jain</th><th>Reward/frame</th></tr></thead><tbody>${[...s.fixed.map((r,i)=>({label:i?'Fixed Epoch-greedy':'Fixed Pursuit',...r})),{label:'Selected assignment',...selected}].map(r=>`<tr><th scope="row">${r.label}</th><td>${f(r.oracleGapReduction,5)}%</td><td>${f(r.threatJain,5)}%</td><td>${f(r.rewardPerFrame,7)}</td></tr>`).join('')}</tbody></table></div><details><summary>Inspect all 32 recorded assignments</summary><div class="table-scroll"><table class="mediation-table"><thead><tr><th>No.</th><th>Policies: None / Stochastic / Markov / Adaptive / Online adaptive</th><th>Attainment</th><th>Threat Jain</th><th>Joint gate</th></tr></thead><tbody>${s.evaluated.map((r,i)=>`<tr><td>${i+1}</td><td><button class="assignment-row" type="button" data-m4-assignment="${i}">${signature(r)}</button></td><td>${f(r.oracleGapReduction,5)}</td><td>${f(r.threatJain,5)}</td><td>${jointPass(r,target)?'Met':'Missed'}</td></tr>`).join('')}</tbody></table></div></details>`;
+  document.getElementById('m4-analysis-panel').innerHTML=`<div class="m4-scatter-grid"><div>${plot}<p class="caption">Squares: fixed policies. Green: mixed assignments meeting both targets. Gray: other recorded mixed assignments. Ring: selected point. Dashed lines: strongest fixed-policy targets.</p></div><div><p class="eyebrow">P${state.study} · ${s.conditions.toLocaleString()} matched conditions</p><h3>${passes?'Both fixed-policy targets met':'Joint target not met'}</h3><div class="m4-score-list"><div><span>Oracle attainment</span><strong>${f(selected.oracleGapReduction)}%</strong><small>Target ${f(target.oracleGapReduction)}%</small></div><div><span>Threat-reward Jain</span><strong>${f(selected.threatJain)}%</strong><small>Target ${f(target.threatJain)}%</small></div><div><span>Reward / frame</span><strong>${f(selected.rewardPerFrame,5)}</strong></div></div><p class="caption">${s.qualifiedMixed} of 30 mixed assignments meet both fixed-policy targets. The controls select among recorded assignments; they do not fit a policy or compute a new evaluation.</p></div></div><div class="table-scroll"><table class="mediation-table"><caption>Fixed policies and selected recorded assignment · P${state.study}</caption><thead><tr><th>Assignment</th><th>Oracle attainment</th><th>Threat Jain</th><th>Reward/frame</th></tr></thead><tbody>${[...s.fixed.map((r,i)=>({label:i?'Fixed Epoch-greedy':'Fixed Pursuit',...r})),{label:'Selected assignment',...selected}].map(r=>`<tr><th scope="row">${r.label}</th><td>${f(r.oracleGapReduction,5)}%</td><td>${f(r.threatJain,5)}%</td><td>${f(r.rewardPerFrame,7)}</td></tr>`).join('')}</tbody></table></div><details><summary>Inspect all 32 recorded assignments</summary><div class="table-scroll"><table class="mediation-table"><thead><tr><th>No.</th><th>Policies: None / Stochastic / Markov / Adaptive / Online adaptive</th><th>Attainment</th><th>Threat Jain</th><th>Joint gate</th></tr></thead><tbody>${s.evaluated.map((r,i)=>`<tr><td>${i+1}</td><td><button class="assignment-row" type="button" data-m4-assignment="${i}">${signature(r)}</button></td><td>${f(r.oracleGapReduction,5)}</td><td>${f(r.threatJain,5)}</td><td>${jointPass(r,target)?'Met':'Missed'}</td></tr>`).join('')}</tbody></table></div></details>`;
   document.getElementById('m4-assignment').value=String(state.assignment);
 }
 
@@ -108,14 +118,16 @@ function drawNative(){
   const current=recordedFrame(data,history,state.frame),version=state.version,selection=current[version],m4=version==='v1'?'M4v1':'M4v2';
   const status=r=>(current.mask&(1<<r))?'available':'disrupted';
   const disabled=Array.from({length:8},(_,i)=>i).filter(i=>!(current.mask&(1<<i))).map(i=>'R'+(i+1));
+  const pursuitRoutes=[...new Set([current.routes.M0,current.routes.M1,current.routes.M3])];
   const panels=[
-    {label:'M0–M2 · Pursuit',title:'Original, fairness & performance',paths:[{route:current.routes.M0,color:'#b14d05'},{route:current.routes.M2,color:'#764a83',dashed:true}],caption:`M0 + M1: R${current.routes.M0+1} (${status(current.routes.M0)}). M2: R${current.routes.M2+1} (${status(current.routes.M2)}).`},
-    {label:'M3 · Combined objectives',title:'Recorded combined-rule choice',paths:[{route:current.routes.M3,color:'#006c60'}],caption:`M3: R${current.routes.M3+1} (${status(current.routes.M3)}). This frame retains the actual recorded choice.`},
+    {label:'M0 + M1 · M3',title:'Pursuit / Combined Objectives',paths:pursuitRoutes.map(route=>({route,color:status(route)==='disrupted'?'#aa4c4f':'#117e79',dashed:status(route)==='disrupted'})),caption:pursuitRoutes.map(route=>`${['M0','M1','M3'].filter(id=>current.routes[id]===route).join(' + ')}: R${route+1} (${status(route)}).`).join(' ')},
+    {label:'M2 · Performance First',title:status(current.routes.M2)==='available'?'Available Alternative':'Recorded M2 Choice',paths:[{route:current.routes.M2,color:status(current.routes.M2)==='available'?'#117e79':'#aa4c4f',dashed:status(current.routes.M2)==='disrupted'}],caption:`M2: R${current.routes.M2+1} (${status(current.routes.M2)}).`},
     {label:`M4-${version} · Combined policies`,title:'Proposed versus applied',paths:[{route:selection.epoch,color:'#3b67ad',dashed:true},{route:selection.pursuit,color:'#117e79',dashed:true},{route:current.routes[m4],color:'#7855a0'}],caption:`Pursuit proposed R${selection.pursuit+1}; Epoch proposed R${selection.epoch+1}; applied R${current.routes[m4]+1} (${status(current.routes[m4])}). Reason: ${selection.reason}.`}
   ];
   document.getElementById('native-decision-panel').innerHTML=`<p class="native-disruption"><strong>Recorded decision ${current.frame.toLocaleString()}</strong> · zero-based frame ${current.frame-1} · ${disabled.length?disabled.join(', ')+' disrupted':'all eight routes available'}</p><div class="decision-grid">${panels.map(p=>`<article class="card decision-card"><p class="label">${p.label}</p><h3>${p.title}</h3>${networkMap(p.paths,current,p.title)}<p class="caption">${p.caption}</p></article>`).join('')}</div>`;
   document.getElementById('native-frame-value').textContent=current.frame.toLocaleString();
   const metrics=data.native.metrics;
+  document.getElementById('native-route-share').innerHTML=decisionRouteShares(metrics,1).map((row,index)=>`<div><div class="route-share-label"><span>${index===0?'iCPursuit':'iCEpochGreedy'} · R2</span><strong>${f(row.percent,1)}%</strong></div><meter class="${index===0?'pursuit':'epoch'}" min="0" max="100" value="${row.percent}" aria-label="${index===0?'iCPursuit':'iCEpochGreedy'}: R2 share" title="${row.chosen.toLocaleString()} of ${row.decisions.toLocaleString()} decisions">${f(row.percent,1)}%</meter></div>`).join('');
   document.getElementById('native-final-table').innerHTML=`<div class="table-scroll"><table class="mediation-table"><thead><tr><th>Policy / strategy</th><th>Route Jain</th><th>Reward/frame</th><th>Attainment</th></tr></thead><tbody>${metrics.map(m=>`<tr class="${m.id===m4?'selected-native':''}"><th scope="row">${m.label}</th><td>${f(m.routeJain)}%</td><td>${f(m.rewardPerFrame,5)}</td><td>${f(m.oracleAttainment)}%</td></tr>`).join('')}</tbody></table></div>`;
   const m=metrics.find(r=>r.id===m4),targetA=Math.max(...metrics.filter(r=>['M0','Epoch'].includes(r.id)).map(r=>r.oracleAttainment)),targetJ=Math.max(...metrics.filter(r=>['M0','Epoch'].includes(r.id)).map(r=>r.routeJain));
   const pass=m.oracleAttainment+1e-10>=targetA&&m.routeJain+1e-10>=targetJ;

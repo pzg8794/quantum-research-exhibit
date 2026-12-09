@@ -1,0 +1,334 @@
+{
+  "schema": "quantum-exhibit-poster/v1",
+  "sources": {
+    "m0": {
+      "url": "https://github.com/pzg8794/DSCI602-Capstone_Report/blob/955a64de9a71a2582a6fc5098429528bf3dfa3ad/poster/submitted-build/destination_counts.json",
+      "sha256": "31884967ac4e2ac9bec5046c6d1a6b246cff8adfe0a78b16d6b28cca7c33399b"
+    },
+    "poster": {
+      "url": "https://github.com/pzg8794/DSCI602-Capstone_Report/blob/955a64de9a71a2582a6fc5098429528bf3dfa3ad/poster/latex-v3/evidence.json",
+      "sha256": "e5ac28fa1c43773ab9237abb760f2770e6045fe91437711566f36c677a29e8aa"
+    },
+    "workedPrepared": "https://github.com/pzg8794/quantum-pipeline-159/blob/8009e9a5737ea1c38cac9a6b1c22353d06e1b0ae/Pipeline_159-prepared-3f1ebf63c6e327a5.json.gz",
+    "workedFairness": "https://github.com/pzg8794/DSCI602-Capstone_Report/blob/d450f2328c5e2f5357db53e607d662a0119e7359/results/matched-threat-examples.csv"
+  },
+  "access": [
+    {
+      "destination": "A",
+      "offered": {
+        "steady": 128,
+        "bursty": 122
+      },
+      "awarded": {
+        "steady": 89,
+        "bursty": 39
+      }
+    },
+    {
+      "destination": "B",
+      "offered": {
+        "steady": 128,
+        "bursty": 122
+      },
+      "awarded": {
+        "steady": 83,
+        "bursty": 45
+      }
+    },
+    {
+      "destination": "C",
+      "offered": {
+        "steady": 128,
+        "bursty": 122
+      },
+      "awarded": {
+        "steady": 95,
+        "bursty": 33
+      }
+    },
+    {
+      "destination": "D",
+      "offered": {
+        "steady": 128,
+        "bursty": 122
+      },
+      "awarded": {
+        "steady": 88,
+        "bursty": 40
+      }
+    }
+  ],
+  "families": [
+    {
+      "family": "EXP3",
+      "pipeline": 141,
+      "design": "Reward-history route baseline",
+      "model": "EXPNeuralUCB",
+      "conditions": 1200,
+      "percent": 31.063918798840568,
+      "source": "https://github.com/pzg8794/quantum-pipeline-141/blob/ceb488c91c2ffe10db8a88bfd0a113a533523471/prepared-p141-exp3-4000-2000-10-milestone-10-de4223804ad3d28d.json.gz"
+    },
+    {
+      "family": "CMAB",
+      "pipeline": 142,
+      "design": "Observed context",
+      "model": "CEpsilonGreedy",
+      "conditions": 300,
+      "percent": 83.37299559404585,
+      "source": "https://github.com/pzg8794/quantum-pipeline-142/blob/713b12bc517ae85d5c4ab6a29bb1d5acb435045c/prepared-pipeline-142-10-9ab33e2bb49d63d8.json.gz"
+    },
+    {
+      "family": "iCMAB",
+      "pipeline": 143,
+      "design": "Observed plus predictive context",
+      "model": "iCEpsilonGreedy",
+      "conditions": 300,
+      "percent": 82.88308076036823,
+      "source": "https://github.com/pzg8794/quantum-pipeline-143/blob/27b0b19eef96f626529d8696c130ed9dc3baf34d/prepared-pipeline-143-10-dcad2c61f65efbc7.json.gz"
+    },
+    {
+      "family": "Hybrid",
+      "pipeline": 159,
+      "design": "Route selector + within-route NeuralUCB",
+      "model": "iCEpochGreedyNeuralUCB",
+      "conditions": 1200,
+      "percent": 76.10288957287578,
+      "source": "https://github.com/pzg8794/quantum-pipeline-159/blob/02107a6614edcce220e188e57e31d8213647f778/Pipeline_159-prepared-3f1ebf63c6e327a5.json.gz"
+    },
+    {
+      "family": "UCB",
+      "pipeline": 165,
+      "design": "Noisy links; fidelity-scored reward",
+      "model": "iCEpochGreedyNeuralUCB",
+      "conditions": 1200,
+      "percent": 75.64330508748576,
+      "source": "https://github.com/pzg8794/quantum-pipeline-165/blob/61c0abee01b1562748e4d8607acf8113d6585c59/Pipeline_165-prepared-3a2e658fb8c1a118.json.gz"
+    },
+    {
+      "family": "Quantum BGP",
+      "pipeline": 166,
+      "design": "Paths across provider domains",
+      "model": "iCPursuitNeuralUCB",
+      "conditions": 1200,
+      "percent": 76.22492232832333,
+      "source": "https://github.com/pzg8794/quantum-pipeline-166/blob/fde932f7038e6cf8a2be60531b92de13af3225d6/Pipeline_166-prepared-436c167dba914bbc.json.gz"
+    },
+    {
+      "family": "DQN",
+      "pipeline": 164,
+      "design": "Balanced rate/fidelity objective",
+      "model": "iCPursuitNeuralUCB",
+      "conditions": 1200,
+      "percent": 66.77310137861052,
+      "source": "https://github.com/pzg8794/quantum-pipeline-164/blob/deb79d42d35a3ee02f95ca59a0ea0c9209796793/Pipeline_164-prepared-62c7c66f2b62010e.json.gz"
+    },
+    {
+      "family": "QuARC",
+      "pipeline": 167,
+      "design": "Clustered paths; probabilistic fusion",
+      "model": "iCPursuitNeuralUCB",
+      "conditions": 1200,
+      "percent": 42.67420110109153,
+      "source": "https://github.com/pzg8794/quantum-pipeline-167/blob/e55ac3440a0f9952d7aa7e5b07f05725328c9ec6/prep_pipeline_167_complete.json.gz"
+    }
+  ],
+  "tradeoff": {
+    "scope": {
+      "allocator": "Default",
+      "threat": "markov",
+      "frames": [
+        4000,
+        6000,
+        8000
+      ],
+      "conditions": 18,
+      "members": [
+        "Default:T:1",
+        "Default:T:1.5",
+        "Default:T:2",
+        "Default:Tb:1",
+        "Default:Tb:1.5",
+        "Default:Tb:2"
+      ]
+    },
+    "means": {
+      "EXPNeuralUCB": {
+        "rewardPerFrame": 0.4834657826553044,
+        "oracleAttainmentPct": 72.49581820646468,
+        "routeJainPct": 48.16899019960507
+      },
+      "iCPursuitNeuralUCB": {
+        "rewardPerFrame": 0.4994962596265956,
+        "oracleAttainmentPct": 74.68201069313261,
+        "routeJainPct": 44.74929995572664
+      },
+      "iCEpochGreedyNeuralUCB": {
+        "rewardPerFrame": 0.5027169814954835,
+        "oracleAttainmentPct": 79.81332530665682,
+        "routeJainPct": 25.544570676430013
+      }
+    },
+    "cells": [
+      {
+        "allocator": "Default",
+        "threat": "none",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 17.307855761737756,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -15.974574365012568
+      },
+      {
+        "allocator": "Default",
+        "threat": "stochastic",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 20.311924450436152,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -15.246994405099297
+      },
+      {
+        "allocator": "Default",
+        "threat": "markov",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 18.826373973786858,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -19.20472927929663
+      },
+      {
+        "allocator": "Default",
+        "threat": "adaptive",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 13.20605268673065,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -17.070230458425797
+      },
+      {
+        "allocator": "Default",
+        "threat": "onlineadaptive",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 21.992322731762947,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -21.71757071330141
+      },
+      {
+        "allocator": "Dynamic",
+        "threat": "none",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 7.716600159374153,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -2.346250871285143
+      },
+      {
+        "allocator": "Dynamic",
+        "threat": "stochastic",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 10.590026519980015,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -3.8977293826685084
+      },
+      {
+        "allocator": "Dynamic",
+        "threat": "markov",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 10.478519254240965,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -3.103707101699271
+      },
+      {
+        "allocator": "Dynamic",
+        "threat": "adaptive",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 9.120680444554722,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -2.1639693484068125
+      },
+      {
+        "allocator": "Dynamic",
+        "threat": "onlineadaptive",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 12.03136361130423,
+        "jainConditions": 18,
+        "routeJainDeltaPP": 0.00834611994196166
+      },
+      {
+        "allocator": "Random",
+        "threat": "none",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 3.6108284119590337,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -0.9590965679032912
+      },
+      {
+        "allocator": "Random",
+        "threat": "stochastic",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 16.753917222228758,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -6.135283897307467
+      },
+      {
+        "allocator": "Random",
+        "threat": "markov",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 19.781692926690994,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -4.9581264997749805
+      },
+      {
+        "allocator": "Random",
+        "threat": "adaptive",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 7.794926176171245,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -3.973064708793096
+      },
+      {
+        "allocator": "Random",
+        "threat": "onlineadaptive",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 15.109049424130518,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -5.394270299189376
+      },
+      {
+        "allocator": "ThompsonSampling",
+        "threat": "none",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 8.517314539717162,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -1.5956862453114127
+      },
+      {
+        "allocator": "ThompsonSampling",
+        "threat": "stochastic",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 11.131172805586857,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -1.6205560048422747
+      },
+      {
+        "allocator": "ThompsonSampling",
+        "threat": "markov",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 9.976540765963449,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -2.0672780851454853
+      },
+      {
+        "allocator": "ThompsonSampling",
+        "threat": "adaptive",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 4.894948395046185,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -1.665131093512354
+      },
+      {
+        "allocator": "ThompsonSampling",
+        "threat": "onlineadaptive",
+        "attainmentConditions": 60,
+        "attainmentDeltaPP": 12.71204953038179,
+        "jainConditions": 18,
+        "routeJainDeltaPP": -4.371072229129872
+      }
+    ]
+  }
+}

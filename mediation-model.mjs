@@ -14,6 +14,21 @@ export function jointPass(record,targets) {
 export function assignmentKey(record,threats) {
   return threats.map(threat=>record.choice[threat]).join('|');
 }
+export function threatRewardDeltas(data) {
+  const pursuit=data.threatProfile.policyOrder.indexOf('iCPursuitNeuralUCB');
+  const epoch=data.threatProfile.policyOrder.indexOf('iCEpochGreedyNeuralUCB');
+  return data.threats.map(threat=>({
+    threat,delta:data.threatProfile.means[threat][epoch]-data.threatProfile.means[threat][pursuit]
+  }));
+}
+export function decisionRouteShares(metrics,route) {
+  return ['M0','Epoch'].map(id=>{
+    const row=metrics.find(metric=>metric.id===id);
+    const decisions=row.routeCounts.reduce((sum,count)=>sum+count,0);
+    const chosen=row.routeCounts[route];
+    return {id,chosen,decisions,percent:100*chosen/decisions};
+  });
+}
 export function recordedFrame(data,history,frame) {
   if(!Number.isInteger(frame)||frame<1||frame>10000)throw Error('Outside the recorded frame range.');
   if(!history){if(frame!==data.native.preview.frame)throw Error('Full saved history is required.');return data.native.preview;}
