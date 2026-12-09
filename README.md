@@ -1,5 +1,7 @@
 # Quantum Research Exhibit
 
+The [Research Portfolio](projects.html) connects four distinct projects. The [original evidence link](index.html#evidence) and its filters remain supported. See [portfolio build and review notes](PROJECT-PAGES.md).
+
 The exhibit moves from the M0 reservation-access example and matched research design to within-family results, the four-view P165 explorer (section 03), and threat sensitivity. The distinct P159 comparison and both allocator × threat matrices remain expandable below section 03. See [source and reproduction details](RESEARCH-SOURCES.md); the [prior routing article](routing-20261207.html) is retained byte-for-byte.
 
 Section 05 presents changes from baseline for M1–M3 alongside absolute replay means. Section 06 is a standalone M4 assignment explorer. [Verified M1–M4 sources](MEDIATION-SOURCES.md) support the P170 replay means, all 64 P165/P170 retrospective assignments and seven original native 10,000-decision traces. The recorded decision diagrams and Quantum Kernel studies remain separate.

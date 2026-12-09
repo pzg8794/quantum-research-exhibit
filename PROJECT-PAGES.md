@@ -1,17 +1,30 @@
-# Dedicated research pages
+# Research Portfolio V1
 
-The December 9 combined exhibit at `index.html#evidence` remains unchanged and remains the existing PhD application link. This additive review branch introduces:
-- `projects.html`: research directory
-- `routing.html`: standalone routing/fairness exhibit, preserving original interactive sections 01–07, both P159 matrices and the companion snapshot link
-- `quantum-kernel.html`: standalone fixed-route kernel study and distinct analytic replay, preserving the existing controls and hash-verified public data
+The [portfolio overview](projects.html) introduces four related studies without pooling their evidence. The [original combined exhibit](index.html#evidence), its anchors, and its selection parameters remain available.
 
-All three pages are generated from the existing public article by `node tools/build-project-pages.mjs`. The original article remains the shared source for the existing scientific section markup; regenerate after author-approved changes. Run `node tools/build-project-pages.mjs --check` for deterministic page parity. The additional hero text uses only values and scope already published in RESEARCH-SOURCES.md. Existing source files, data exports, CSS, portal snapshot and scientific modules remain unchanged. The shared added stylesheet is project-page-scoped.
+| Exhibit | Public evidence boundary |
+| --- | --- |
+| [Threat-Aware Adaptive Quantum-Network Routing](threat-aware-routing.html) | Coauthored manuscript scope and conceptual evaluation architecture; no unpublished results or review material. |
+| [Fairness-Aware Adaptive Routing](routing.html) | Existing public P165 and P159 evidence, P170 replay, M4 assignments and recorded native decisions. Reservation access, route-selection Jain and threat-reward Jain remain separate. |
+| [End-to-End Entanglement Fidelity Estimation With a Quantum Kernel](quantum-kernel.html) | Existing controlled held-out estimates and distinct saved-route analytic sensitivity. No demonstrated quantum advantage, routing gain, or hardware speedup. |
+| [Bioinformatics and Equitable Clinical Decision Support](bioinformatics.html) | Future questions and validation considerations only. No approved study, patient data, clinical results, or changes to current quantum research scope. |
 
-## Acceptance before publication
+## Build and verify
 
-1. Compare branch to the source revision 104c4a9fe522766510de6f1102dc557b344e7329 (Dec 9). Keep index.html and existing data/renderers byte-identical.
-2. Run the page generation check and existing research, poster, latest and mediation verifiers.
-3. Serve the candidate through the normal static preview. Test project directory links, desktop/tablet/mobile, keyboard focus, all four P165 tabs, P159 expand/matrices, M1–M3 controls, both M4 studies, recorded native frame controls, kernel coverage/noise/metric/seed, K3 noise/hop/draw, URL persistence and data download hashes.
-4. Review new pages and navigate between them without sign-in. Preserve the original public #evidence link. Do not deploy, change Pages settings, or merge until the owner approves and the existing publisher coordinates.
+```sh
+node tools/build-project-pages.mjs
+node tools/build-project-pages.mjs --check
+python3 -B tests/verify_portfolio.py
+python3 -B tests/verify_research.py
+python3 -B tests/verify_poster.py
+node tests/verify_latest.mjs
+node tests/verify_mediation.mjs
+node tests/verify_presentation.mjs
+python3 -B tests/verify_exhibit.py
+```
 
-The CSCI739 course repository and advisor-review materials remain private. The kernel page uses only the already-published scientific projection. GA coauthored manuscript and future clinical validation are not included as new public pages: separate contribution/permission boundaries remain. No prospective kernel-assisted routing or service equity outcome is claimed.
+The static generator owns the common shell; page modules own each exhibit’s content. The fairness page reuses the original article’s scientific markup and renderers. The kernel page uses the existing held-out and analytic replay renderer and same-origin source exports. The prototype’s static result transcriptions do not generate measurements. Data, source manifests and the historical portal snapshot are not rebuilt by this command.
+
+Serve the project with a static HTTP server. Verify the five page URLs, keyboard navigation, narrow and desktop layouts, source downloads, filter persistence, both M4 populations, and the original application link before promoting.
+
+The pre-portfolio release is `104c4a9fe522766510de6f1102dc557b344e7329`. Preview acceptance is not authorization to deploy. Use the existing GitHub Pages workflow only after the owner approves; preserve the prior release as the rollback point.

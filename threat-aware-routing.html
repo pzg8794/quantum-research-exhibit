@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threat-Aware Adaptive Quantum-Network Routing — Piter Garcia</title>
+<meta name="description" content="Three public research questions about adaptive quantum-network routing, disruption, and resource allocation. No manuscript results.">
+<meta property="og:title" content="Threat-Aware Adaptive Quantum-Network Routing — Piter Garcia">
+<meta property="og:description" content="Three public research questions about adaptive quantum-network routing, disruption, and resource allocation. No manuscript results.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://pzg8794.github.io/quantum-research-exhibit/threat-aware-routing.html">
+<link rel="stylesheet" href="portfolio-v1.css">
+<link rel="stylesheet" href="portfolio-navigation.css">
+
+</head>
+<body class="project-page threat-aware-routing"><a class="skip" href="#main">Skip to content</a>
+<div class="draftbar"><div class="wrap"><span>RESEARCH PORTFOLIO · PITER GARCIA</span><span>Read-only exhibits · No sign-in</span></div></div>
+<header class="mast"><div class="wrap"><a class="brand" href="projects.html"><span class="monogram" aria-hidden="true">PG</span><span><strong>Piter Garcia</strong><small>Research portfolio</small></span></a><nav class="nav" aria-label="Research projects"><a href="projects.html">Overview</a><a href="threat-aware-routing.html" aria-current="page">Threat-Aware Routing</a><a href="routing.html">Fairness and Mediation</a><a href="quantum-kernel.html">Quantum Kernel</a><a href="bioinformatics.html">Bioinformatics</a><a href="index.html#evidence">Original Exhibit</a></nav></div></header>
+<nav class="portfolio-sections wrap" aria-label="On this page"><a href="#questions">Research Questions</a><a href="#approach">Research Approach</a><a href="#connections">Research Continuation</a></nav>
+<main id="main"><div style="--accent:#2863a5;--tint:#e9eff6">
+<section class="hero"><div class="wrap"><div class="hero-copy"><p class="eyebrow">Graduate Assistant Research / Quantum Networks</p><h1>Threat-Aware<br><span>Adaptive Quantum-<br>Network Routing.</span></h1><p class="lead">How do classical and context-aware bandits perform as disruptions evolve, and how do allocator and replay-capacity choices interact with routing efficiency and robustness?</p><div class="identity"><strong>Piter Garcia</strong><span>Rochester Institute of Technology</span></div><div class="actions"><a class="btn primary" href="#questions">Explore the questions ↓</a><a class="btn" href="routing.html">See the fairness extension</a></div></div><div class="hero-visual"><p class="eyebrow">Conceptual network scenario</p><h3>Disruption Changes the Available Decisions</h3><p>Routes compete for limited quantum resources. Link uncertainty and changing threats may alter which action offers the best expected utility.</p>
+<svg class="visual-svg" viewBox="0 0 400 132" role="img" aria-label="Conceptual disrupted network and selected route" xmlns="http://www.w3.org/2000/svg">
+<line x1="30" y1="66" x2="124" y2="27" stroke="#9bb0bd" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="30" y1="66" x2="124" y2="66" stroke="#9bb0bd" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="30" y1="66" x2="124" y2="105" stroke="#9bb0bd" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="124" y1="27" x2="240" y2="27" stroke="#9bb0bd" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="124" y1="27" x2="240" y2="66" stroke="#9bb0bd" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="124" y1="66" x2="240" y2="27" stroke="#9bb0bd" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="124" y1="66" x2="240" y2="66" stroke="#9bb0bd" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="124" y1="66" x2="240" y2="105" stroke="#9bb0bd" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="124" y1="105" x2="240" y2="66" stroke="#9bb0bd" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="124" y1="105" x2="240" y2="105" stroke="#9bb0bd" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="240" y1="27" x2="350" y2="66" stroke="#9bb0bd" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="240" y1="66" x2="350" y2="66" stroke="#9bb0bd" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="240" y1="105" x2="350" y2="66" stroke="#9bb0bd" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="30" y1="66" x2="124" y2="27" stroke="#a5caec" stroke-width="3" stroke-linecap="round"/>
+<line x1="124" y1="27" x2="240" y2="27" stroke="#a5caec" stroke-width="3" stroke-linecap="round"/>
+<line x1="240" y1="27" x2="350" y2="66" stroke="#a5caec" stroke-width="3" stroke-linecap="round"/>
+<line x1="124" y1="66" x2="240" y2="66" stroke="#ffb0aa" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 4"/>
+<text x="181" y="57" text-anchor="middle" fill="#ffb0aa" font-size="10">Disrupted</text>
+<circle cx="30" cy="66" r="12" fill="#fff" stroke="#60798d" stroke-width="1.5"/>
+<text x="30" y="70" text-anchor="middle" fill="#172c46" font-weight="750">S</text>
+<circle cx="124" cy="27" r="12" fill="#fff" stroke="#60798d" stroke-width="1.5"/>
+<text x="124" y="31" text-anchor="middle" fill="#172c46" font-weight="750">1</text>
+<circle cx="124" cy="66" r="12" fill="#fff" stroke="#60798d" stroke-width="1.5"/>
+<text x="124" y="70" text-anchor="middle" fill="#172c46" font-weight="750">2</text>
+<circle cx="124" cy="105" r="12" fill="#fff" stroke="#60798d" stroke-width="1.5"/>
+<text x="124" y="109" text-anchor="middle" fill="#172c46" font-weight="750">3</text>
+<circle cx="240" cy="27" r="12" fill="#fff" stroke="#60798d" stroke-width="1.5"/>
+<text x="240" y="31" text-anchor="middle" fill="#172c46" font-weight="750">A</text>
+<circle cx="240" cy="66" r="12" fill="#fff" stroke="#60798d" stroke-width="1.5"/>
+<text x="240" y="70" text-anchor="middle" fill="#172c46" font-weight="750">B</text>
+<circle cx="240" cy="105" r="12" fill="#fff" stroke="#60798d" stroke-width="1.5"/>
+<text x="240" y="109" text-anchor="middle" fill="#172c46" font-weight="750">C</text>
+<circle cx="350" cy="66" r="12" fill="#fff" stroke="#60798d" stroke-width="1.5"/>
+<text x="350" y="70" text-anchor="middle" fill="#172c46" font-weight="750">D</text>
+</svg><div class="steps dark-steps"><div class="step"><span>01</span><b>Select a path</b><p>Learn from context.</p></div><div class="step"><span>02</span><b>Allocate resources</b><p>Respect constraints.</p></div><div class="step"><span>03</span><b>Observe reward</b><p>Adapt to disruption.</p></div></div><p class="caption">Schematic research motivation only · no measured attack or policy outcome.</p></div><div class="hero-band"><h3>A distinct manuscript scope.</h3><p>The original research focuses on adaptive routing and qubit allocation under disruption. Fairness mediation and fidelity estimation are separate extensions of this research program, not additional validated findings of the manuscript.</p></div></div>
+</section><div class="strip"><div class="wrap"><div class="stat"><strong>Policy</strong><b>Decision-making</b><small>Classical and context-aware bandits</small></div><div class="stat"><strong>Threat</strong><b>Disruption</b><small>From stochastic to adaptive conditions</small></div><div class="stat"><strong>Allocator</strong><b>Resource strategy</b><small>Qubit/resource allocation</small></div><div class="stat"><strong>Replay</strong><b>Capacity semantics</b><small>Preserve matched settings</small></div></div></div>
+<section class="section" id="questions" style="--section-color:#2863a5"><div class="wrap"><div class="section-head"><div><p class="eyebrow"><span class="num">01</span>Research Questions</p><h2>Three Complementary<br>Routing Questions</h2></div><p>A scope-only preview of the coauthored threat-aware routing manuscript. Detailed findings remain reserved for the authorized manuscript release.</p></div><div class="grid3">
+<article class="card"><p class="eyebrow">RQ1 · Policy</p><h3>Policy Performance</h3><p>How do classical and context-aware bandit policies perform in stochastic quantum-network conditions?</p></article>
+<article class="card"><p class="eyebrow">RQ2 · Threats</p><h3>Threat Progression</h3><p>How does performance change as disruptions become structured, adaptive or adversarial?</p></article>
+<article class="card"><p class="eyebrow">RQ3 · Interactions</p><h3>Policy, Allocator and Capacity</h3><p>How do routing policy, resource-allocation strategy and replay-capacity semantics interact with efficiency and stability?</p></article></div></div>
+</section>
+<section class="section" id="approach" style="--section-color:#117e79"><div class="wrap"><div class="section-head"><div><p class="eyebrow"><span class="num">02</span>Research Approach</p><h2>From Network Context<br>to Adaptive Decisions</h2></div><p>The following is a high-level conceptual evaluation spine, not an exact algorithm specification or an unpublished result.</p></div><div class="grid2">
+<article class="card"><h3>Decision and Evaluation Pipeline</h3><div class="roadmap-list"><div class="roadmap-item"><b>01</b><div><h4>Network State and Context</h4><p>Define routes, resource constraints and the observed environment.</p></div></div><div class="roadmap-item"><b>02</b><div><h4>Policy and Allocator</h4><p>Choose an action and allocate resources using the declared strategy.</p></div></div><div class="roadmap-item"><b>03</b><div><h4>Observe and Adapt</h4><p>Record outcomes and update the decision process.</p></div></div><div class="roadmap-item"><b>04</b><div><h4>Matched Comparisons</h4><p>Compare performance across explicitly matched evaluation settings.</p></div></div></div></article>
+<article class="card"><h3>What the Evaluation Should Distinguish</h3><p>Policy performance, disruption effects, resource allocation, replay semantics and stability are separate analytical dimensions. Experimental configurations and source populations must be qualified before interpreting a comparison.</p><div class="callout"><strong>Publication boundary:</strong> this overview does not include unpublished tables, manuscript text, reviewer material, or coauthor-only results.</div></article></div></div>
+</section>
+<section class="section" id="connections" style="--section-color:#7855a0"><div class="wrap"><div class="section-head"><div><p class="eyebrow"><span class="num">03</span>Research Continuation</p><h2>How the Projects Connect</h2></div><p>These are contribution boundaries, not claims of a completed integrated intervention.</p></div><div class="grid2">
+<article class="card"><p class="eyebrow">Fairness-aware extension</p><h3>From Routing Utility to Distribution</h3><p>Evaluate mediation and the distribution of route selections and service outcomes while preserving the threat-aware experimental foundation.</p><a class="btn" href="routing.html">Explore the capstone exhibit →</a></article>
+<article class="card"><p class="eyebrow">Quantum-learning extension</p><h3>From Observed Context to Fidelity Estimates</h3><p>Study fidelity estimation when link information is noisy or incomplete. This separate estimator study does not establish a routing improvement.</p><a class="btn" href="quantum-kernel.html">Explore the kernel study →</a></article></div><div class="link-band"><div><h3>Manuscript Scope</h3><p>This overview shares research questions and a conceptual approach, not manuscript findings.</p></div><a class="btn" href="projects.html">Back to portfolio</a></div></div>
+</section>
+</div></main>
+<footer class="footer"><div class="wrap"><div><strong>Piter Garcia</strong>Adaptive decision-making · Reliable and equitable intelligent systems</div><div><a href="projects.html">All research projects</a> · <a href="index.html#evidence">Original combined exhibit</a></div></div></footer>
+</body>
+</html>

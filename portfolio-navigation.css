@@ -1,0 +1,10 @@
+.project-page :focus-visible{outline:3px solid #2863a5;outline-offset:4px}
+.project-page .mast .nav{flex-wrap:wrap;overflow:visible;gap:7px 16px}
+.project-page .mast .nav a[aria-current=page]{color:#0c655e;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.project-page .portfolio-sections{display:flex;flex-wrap:wrap;gap:7px 20px;padding-block:11px;border-bottom:1px solid var(--line);font-size:13px}
+.project-page .portfolio-sections a{color:var(--navy);font-weight:650;text-underline-offset:3px}
+.project-page.portfolio-kernel{--accent:#7855a0;--tint:#f1ebf6}
+.project-page.threat-aware-routing{--accent:#2863a5;--tint:#e8eff6}
+.project-page.bioinformatics{--accent:#7b6b31;--tint:#f3f0d9}
+@media(max-width:760px){.project-page .mast .wrap{align-items:flex-start;flex-direction:column;gap:7px}.project-page .mast .nav{min-width:0}.project-page .portfolio-sections{gap:7px 14px}}
+@media(prefers-reduced-motion:reduce){html:has(.project-page){scroll-behavior:auto}}
