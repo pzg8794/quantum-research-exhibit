@@ -3,6 +3,7 @@ import {buildHome} from './portfolio/home.mjs';
 import {buildFairness} from './portfolio/fairness.mjs';
 import {buildKernel} from './portfolio/kernel.mjs';
 import {buildScopePages} from './portfolio/scope-pages.mjs';
+import {buildPublicProgress} from './portfolio/public-progress.mjs';
 
 const base = 'https://pzg8794.github.io/quantum-research-exhibit/';
 const root = new URL('../', import.meta.url);
@@ -28,7 +29,7 @@ function stylesheetList(theme, additions, production) {
   return [...new Set([...layout, ...custom, 'portfolio-navigation.css'])];
 }
 
-function renderPage({name, title, description, kind, theme, body, sections = [], scripts = [], styles = []}, production) {
+function renderPage({name, title, description, kind, theme, body, sections = [], scripts = [], styles = [], contentSecurityPolicy}, production) {
   const stylesheetTags = stylesheetList(theme, styles, production)
     .map(href => `<link rel="stylesheet" href="${escape(href)}">`).join('\n');
   const scriptTags = scripts.map(href => `<script type="module" src="${escape(href)}"></script>`).join('\n');
@@ -39,7 +40,7 @@ function renderPage({name, title, description, kind, theme, body, sections = [],
   return `<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8">${contentSecurityPolicy?`\n<meta http-equiv="Content-Security-Policy" content="${escape(contentSecurityPolicy)}">`:''}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)} — Piter Garcia</title>
 <meta name="description" content="${escape(description)}">
@@ -63,13 +64,19 @@ ${sectionNav}
 
 const source = readFileSync(new URL('index.html', root), 'utf8');
 const production = [...source.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map(([, href]) => href);
-const definitions = [buildHome(), buildFairness(source), buildKernel(source), ...buildScopePages()];
+const home = buildHome();
+home.sections.push(['#research-command-center','Research Infrastructure']);
+home.body += `<section class="section" id="research-command-center"><div class="wrap"><div class="link-band">
+  <div><h2>Research Command Center</h2><p>Inspect timestamped, verified saved-experiment progress. No sign-in or live worker controls.</p></div>
+  <a class="btn" href="research-command-center.html">Explore saved progress →</a>
+</div></div></section>`;
+const definitions = [home, buildFairness(source), buildKernel(source), ...buildScopePages()];
 if (definitions.length !== pages.length || new Set(definitions.map(page => page.name)).size !== pages.length ||
     pages.some(([name]) => !definitions.some(page => page.name === name))) {
   throw new Error('The portfolio must contain the overview and all four project pages exactly once.');
 }
 const check = process.argv.includes('--check');
-for (const page of definitions) {
+for (const page of [...definitions, buildPublicProgress()]) {
   const target = new URL(page.name, root);
   const body = renderPage(page, production).replace(/[ \t]+$/gm, '');
   if (check) {
@@ -78,4 +85,4 @@ for (const page of definitions) {
     writeFileSync(target, body);
   }
 }
-console.log(check ? 'Project page generation parity: 5/5' : 'Generated five project pages');
+console.log(check ? 'Portfolio and progress page generation parity: 6/6' : 'Generated five portfolio pages and read-only progress');

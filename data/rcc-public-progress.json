@@ -1,0 +1,60 @@
+{
+  "schema": "rcc-public-saved-progress/v2",
+  "source": "RCC verified saved checkpoints",
+  "capturedAt": "2026-12-09T21:14:40.236010+00:00",
+  "staleAfterSeconds": 172800,
+  "rows": [
+    {
+      "publicId": "p165-ucb-3-run",
+      "label": "P165 UCB",
+      "runs": 3,
+      "evidence": "index.html#evidence",
+      "expected": 360,
+      "scope": "milestone",
+      "savedExperiments": {
+        "completed": 360,
+        "expected": 360
+      },
+      "verifiedAt": "2026-12-07T10:08:53+00:00"
+    },
+    {
+      "publicId": "p165-ucb-5-run",
+      "label": "P165 UCB",
+      "runs": 5,
+      "evidence": "index.html#evidence",
+      "expected": 600,
+      "scope": "milestone",
+      "savedExperiments": {
+        "completed": 600,
+        "expected": 600
+      },
+      "verifiedAt": "2026-12-07T10:08:53+00:00"
+    },
+    {
+      "publicId": "p165-ucb-8-run",
+      "label": "P165 UCB",
+      "runs": 8,
+      "evidence": "index.html#evidence",
+      "expected": 960,
+      "scope": "milestone",
+      "savedExperiments": {
+        "completed": 960,
+        "expected": 960
+      },
+      "verifiedAt": "2026-12-07T10:08:53+00:00"
+    },
+    {
+      "publicId": "p165-ucb-10-run",
+      "label": "P165 UCB",
+      "runs": 10,
+      "evidence": "index.html#evidence",
+      "expected": 1200,
+      "scope": "full",
+      "savedExperiments": {
+        "completed": 1200,
+        "expected": 1200
+      },
+      "verifiedAt": "2026-12-07T10:08:53+00:00"
+    }
+  ]
+}

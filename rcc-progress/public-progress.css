@@ -1,0 +1,11 @@
+.public-progress-toolbar{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.75rem}
+.public-progress-toolbar h2{margin:0}
+.public-progress .pipeline-workflows-table.public-progress-table{min-width:0}
+.public-progress .public-progress-table td,.public-progress .public-progress-table th{padding:.65rem .5rem}
+.public-progress .workflow-progress-complete{--workflow-hue:120}
+.public-progress .workflow-progress-partial{--workflow-hue:55}
+.public-progress .workflow-progress-pending{--workflow-hue:0}
+.public-progress .public-progress-time{display:block;margin-top:.25rem;overflow-wrap:anywhere}
+.public-progress .workflow-pipeline-name{white-space:normal}
+.public-progress .workflow-execution-status{white-space:normal}
+@media(max-width:500px){.public-progress .public-progress-table td,.public-progress .public-progress-table th{padding:.4rem .25rem}}
