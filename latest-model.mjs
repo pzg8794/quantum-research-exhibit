@@ -31,6 +31,17 @@ export function summarize(data,selection) {
   }
   return {rows,cells,conditions:pairs.length,pursuit:comparison('iCPursuitNeuralUCB','EXPNeuralUCB'),epoch:comparison('iCEpochGreedyNeuralUCB','iCPursuitNeuralUCB')};
 }
+export function routeCheckpoint(data, through, allocator='Default', threat='adaptive') {
+  if (![3, 5, 8, 10].includes(through)) throw new RangeError('Invalid recorded checkpoint.');
+  const selection = {allocator, replay:'T', scale:'1', threat,
+    metric:'oracleAttainment'};
+  const cohort = selectRows(data, selection).filter(row => row.position <= through);
+  const {cells, conditions} = summarize({...data, rows:cohort}, selection);
+  if (conditions !== through || cells.length !== data.models.length) {
+    throw new Error('The recorded checkpoint does not contain the complete policy roster.');
+  }
+  return {conditions, cells, lastHorizon:Math.max(...cohort.map(row => row.frames))};
+}
 export function nativePrefix(data,frames) {
   if(!Number.isInteger(frames)||frames<1||frames>10000)throw Error('Invalid recorded frame.');
   return data.native.models.map(model=>{

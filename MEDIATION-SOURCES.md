@@ -1,6 +1,6 @@
 # M1–M4 mediation — scientific records and reproduction
 
-The public exhibit follows the owner's v6 prototype: threat profiles and a P165 M4 finding, four M1–M4 strategy cards, the P170 before/after replay comparison, the P170 M4 finding, an interactive assignment plot, and three recorded decision-network panels. Every number and highlighted route comes from verified saved scientific records. No prototype fixture, new mediation pass, model fit or simulation is used.
+The public exhibit follows the owner's v6 prototype: threat profiles and a P165 M4 finding, four M1–M4 strategy cards, the P170 before/after replay comparison, the P170 M4 finding, an interactive assignment plot, and three recorded decision-network panels. Its experiment results come from verified saved scientific records. Section 07 also includes a labeled, browser-based route-choice example.
 
 ## Download the actual scientific data
 
@@ -41,6 +41,14 @@ At decision 221 (zero-based frame 220), availability mask 174 marks R1, R5 and R
 M4-v1 ends at `71.14747219818113%` Oracle attainment and `27.20748826693393%` route Jain. The focal native-feedback v2 pair ends at `68.32627572651815%` attainment and `83.92663871797696%` route Jain. Its joint targets are `75.73334685249529%` attainment and `83.15854515921468%` route Jain, so it improves the fairness target but misses the routing target. All four source-verified v2 constituent pairs miss their joint gate in this one case. Negative results remain visible.
 
 The assignment plot's threat-reward Jain and the native trace's route-selection Jain are different measurements over different populations. Neither alone establishes request-service equity or a universal policy ranking.
+
+### Recorded checkpoint snapshots and route-choice simulation
+
+The checkpoint selector fixes P165 replay T and scale ×1. The recorded snapshot can be filtered by attack, allocator and policy. Its default is Default allocation under Adaptive disruption. Checkpoints 3, 5, 8 and 10 include positions 1 through the selected position. The snapshot displays equal-position means of paired Oracle attainment and reward per frame for five learners. Route-selection Jain requires ordered route observations, available for the position-4 decision history.
+
+The interactive example starts at the selected recorded decision and uses the next 120 saved availability masks, or the remaining masks at the end of the run. It keeps the archived topology and availability sequence fixed. The shortest rule chooses the available route with the fewest hops. The least-used rule chooses the available route selected fewest times in its own simulated window, breaking ties by hop count. Both rules break remaining ties by route ID and count a decision with no available route as unrouted.
+
+Playback loops by default and resets the counters at the start of each pass. The display computes mean hops over routed decisions and Jain over all eight route counters. The example uses rule-based choices under an archived schedule. The original evaluation below it supplies learned-policy reward, Oracle attainment, and native M0–M4 results.
 
 ## Integrity and provenance
 

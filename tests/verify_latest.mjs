@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {runInNewContext} from 'node:vm';
-import {labels,colors,threatLabels,selectRows,summarize,nativePrefix,jain,threats} from '../latest-model.mjs';
+import {labels,colors,threatLabels,selectRows,summarize,nativePrefix,jain,threats,routeCheckpoint} from '../latest-model.mjs';
 
 const root=new URL('../',import.meta.url);
 const raw=readFileSync(new URL('data/latest-findings.json',root));
@@ -65,6 +65,32 @@ for(const name of ['latest-explorer.mjs','latest-model.mjs','data/latest-finding
 assert.ok(!/WebSocket|localStorage|sessionStorage|setInterval/.test(readFileSync(new URL('latest-explorer.mjs',root),'utf8')));
 for(const view of ['tradeoff','threats','learning','routes'])assert.ok(html.includes(`id="tab-${view}"`));
 assert.equal(new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1])).size,[...html.matchAll(/\bid="([^"]+)"/g)].length);
+for (const [through,horizon] of [[3,8000],[5,12000],[8,18000],[10,22000]]) {
+  const {conditions,cells,lastHorizon}=routeCheckpoint(data,through);
+  assert.equal(conditions,through);
+  assert.equal(lastHorizon,horizon);
+  assert.equal(cells.length,5);
+  for(const cell of cells){
+    const saved=data.rows.filter(row=>row.allocator==='Default'&&row.replay==='T'&&row.scale===1&&
+      row.threat==='adaptive'&&row.position<=through&&row.model===cell.model);
+    assert.equal(saved.length,through);
+    assert.equal(cell.count,through);
+    assert.equal(cell.value,saved.reduce((sum,row)=>sum+row.oracleAttainment,0)/through);
+    assert.equal(cell.rewardPerFrame,saved.reduce((sum,row)=>sum+row.rewardPerFrame,0)/through);
+  }
+}
+for (const [allocator,threat] of [['Dynamic','markov'],['Random','none'],['ThompsonSampling','onlineadaptive']]) {
+  const checkpoint=routeCheckpoint(data,8,allocator,threat);
+  assert.equal(checkpoint.conditions,8);
+  assert.equal(checkpoint.cells.length,5);
+  for (const result of checkpoint.cells) {
+    const rows=data.rows.filter(row=>row.allocator===allocator&&row.threat===threat&&row.replay==='T'&&
+      row.scale===1&&row.position<=8&&row.model===result.model);
+    assert.equal(rows.length,8);
+    assert.equal(result.value,rows.reduce((sum,row)=>sum+row.oracleAttainment,0)/8);
+  }
+}
+assert.throws(()=>routeCheckpoint(data,4),RangeError);
 const elements=new Map();
 const document={getElementById(id){
   if(!elements.has(id))elements.set(id,{innerHTML:'',value:'',setAttribute(){},addEventListener(){},querySelectorAll(){return []}});

@@ -44,3 +44,41 @@ export function prefixMetrics(history,frames) {
     return {id:t.id,label:t.label,routeJain:jain(counts),rewardPerFrame:cumulative/frames,oracleAttainment:100*cumulative/history.oracleCumulativeReward[frames-1],routeCounts:counts};
   });
 }
+
+// The example rules see the current archived mask and their own selection counts.
+export function simulateRouteChoices(availability, routes, start, length = 120) {
+  if (!Number.isInteger(start) || start < 1 || start > availability.length ||
+      !Number.isInteger(length) || length < 1) {
+    throw new RangeError('Invalid simulation window.');
+  }
+
+  const hops = routes.map(route => route.nodes.length - 1);
+  const shortestFirst = hops.map((_, index) => index).sort((a, b) => hops[a] - hops[b] || a - b);
+  const counts = {shortest: hops.map(() => 0), balanced: hops.map(() => 0)};
+  const totals = {shortest: 0, balanced: 0};
+  const window = availability.slice(start - 1, start + length - 1);
+  // Produce one snapshot per decision so step and playback show identical outcomes.
+  let unrouted = 0;
+  return window.map((mask, index) => {
+    const available = shortestFirst.filter(route => mask & (1 << route));
+    const shortest = available[0] ?? null;
+    const balanced = available.reduce((best, route) =>
+      best === null || counts.balanced[route] < counts.balanced[best] ? route : best, null);
+    const decisions = index + 1;
+    if (shortest === null) unrouted += 1;
+    const summarize = (rule, route) => {
+      if (route !== null) {
+        counts[rule][route] += 1;
+        totals[rule] += hops[route];
+      }
+      return {
+        route,
+        counts: [...counts[rule]],
+        meanHops: decisions > unrouted ? totals[rule] / (decisions - unrouted) : null,
+        routeJain: jain(counts[rule])
+      };
+    };
+    return {frame: start + index, mask, unrouted, shortest: summarize('shortest', shortest),
+      balanced: summarize('balanced', balanced)};
+  });
+}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {assignmentKey,jointPass,prefixMetrics,recordedFrame,replaySelection,threatRewardDeltas,decisionRouteShares} from '../mediation-model.mjs';
+import {assignmentKey,jointPass,prefixMetrics,recordedFrame,replaySelection,threatRewardDeltas,decisionRouteShares,simulateRouteChoices} from '../mediation-model.mjs';
 
 const root=new URL('../',import.meta.url);
 const read=p=>readFileSync(new URL(p,root));
@@ -61,6 +61,31 @@ assert.deepEqual(decisionRouteShares(prefixMetrics(history,10000),1),[
   {id:'M0',chosen:2348,decisions:10000,percent:23.48},
   {id:'Epoch',chosen:9810,decisions:10000,percent:98.1}
 ]);
+const example = simulateRouteChoices([7, 7, 0, 4], [
+  {nodes: [1, 8, 14]}, {nodes: [1, 2, 7, 14]}, {nodes: [1, 14]}
+], 1);
+assert.deepEqual(example.map(frame => [frame.shortest.route, frame.balanced.route]), [
+  [2, 2], [2, 0], [null, null], [2, 2]
+]);
+assert.equal(example[2].unrouted, 1);
+assert.deepEqual(example[3].balanced.counts, [1, 0, 2]);
+assert.equal(example[3].balanced.meanHops, 4/3);
+assert.equal(example[3].balanced.routeJain, 60);
+for (const frame of simulateRouteChoices(history.availability, data.native.network.routes, 221)) {
+  assert.equal(frame.mask, history.availability[frame.frame - 1]);
+  for (const run of [frame.shortest, frame.balanced]) {
+    assert.ok(run.route === null || frame.mask & (1 << run.route));
+    assert.equal(run.counts.reduce((sum,n)=>sum+n,0) + frame.unrouted, frame.frame - 220);
+  }
+}
+assert.equal(simulateRouteChoices(history.availability, data.native.network.routes, 9999).length, 2);
+assert.throws(()=>simulateRouteChoices(history.availability, data.native.network.routes, 0), RangeError);
+for (const page of [html, read('routing.html').toString()]) {
+  assert.match(page, /id="route-sim-loop"[^>]*checked/);
+  for (const id of ['route-simulation','route-sim-run','route-sim-step','route-sim-reset','route-sim-loop','route-sim-maps']) {
+    assert.ok(page.includes(`id="${id}"`));
+  }
+}
 for(const p of ['data/mediation-results.json','data/mediation-histories.json','mediation-model.mjs','mediation-explorer.mjs','MEDIATION-SOURCES.md']){
   const text=read(p).toString();assert.ok(!/\/(?:Users|home|Volumes)\/|127\.0\.0\.1|localhost|drive\.google\.com|provider_id|driveFileId|ya29\.|ghp_|PRIVATE KEY/.test(text),p);
 }

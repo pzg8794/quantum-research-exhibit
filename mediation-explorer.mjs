@@ -1,4 +1,4 @@
-import {policyNames,strategyNames,threatNames,replaySelection,jointPass,assignmentKey,recordedFrame,prefixMetrics,threatRewardDeltas,decisionRouteShares} from './mediation-model.mjs?v=20261208-v6';
+import {policyNames,strategyNames,threatNames,replaySelection,jointPass,assignmentKey,recordedFrame,prefixMetrics,threatRewardDeltas,decisionRouteShares,simulateRouteChoices} from './mediation-model.mjs?v=20261210-route-sim';
 
 const root=document.getElementById('mediation-explorer');
 const P='iCPursuitNeuralUCB',E='iCEpochGreedyNeuralUCB';
@@ -156,16 +156,133 @@ async function checked(path,digest,schema,max){
   if(actual!==digest)throw Error('Mediation evidence checksum differs.');
   const value=JSON.parse(new TextDecoder().decode(bytes));if(value.schema!==schema)throw Error('Mediation evidence schema differs.');return value;
 }
+let historyRequest;
 async function loadHistory(){
-  const button=document.getElementById('load-mediation-history');button.disabled=true;
-  document.getElementById('native-history-status').textContent='Reading the saved, hash-verified history…';
-  try{
-    history=await checked(data.native.history.path,data.native.history.sha256,'research-mediation-histories/v1',4000000);
-    if(history.frames!==10000||history.traces.length!==7)throw Error('Saved history scope differs.');
-    document.getElementById('native-frame').disabled=false;button.textContent='Saved history loaded';drawNative();
-    document.getElementById('native-history-status').textContent='Verified saved history loaded · seven original 10,000-decision traces · no experiment dispatched';
-  }catch(error){button.disabled=false;document.getElementById('native-history-status').textContent='Saved history could not load. The verified decision 221 preview remains available.';console.error(error);}
+  if(history) return history;
+  if(historyRequest) return historyRequest;
+  const button=document.getElementById('load-mediation-history');
+  const status=document.getElementById('native-history-status');
+  button.disabled=true;
+  status.textContent='Reading the saved, hash-verified history…';
+  historyRequest=(async()=>{
+    try{
+      const verified=await checked(data.native.history.path,data.native.history.sha256,'research-mediation-histories/v1',4000000);
+      if(verified.frames!==data.native.scope.frames||verified.traces.length!==7||
+          verified.availability.length!==verified.frames)throw Error('Saved history scope differs.');
+      history=verified;
+      document.getElementById('native-frame').disabled=false;
+      button.textContent='Saved history loaded';
+      drawNative();
+      status.textContent='Verified saved history loaded · seven original 10,000-decision traces';
+      return history;
+    }catch(error){
+      button.disabled=false;
+      status.textContent='Saved history could not load. The verified decision 221 preview remains available.';
+      console.error(error);
+      return null;
+    }finally{
+      historyRequest=null;
+    }
+  })();
+  return historyRequest;
 }
+
+function setupRouteSimulation(){
+  const byId=id=>document.getElementById('route-sim-'+id);
+  const run=byId('run'), step=byId('step'), reset=byId('reset'), loop=byId('loop');
+  const status=byId('status'), output=byId('output');
+  const rules=[
+    {id:'shortest', title:'Shortest available', color:ink.M2},
+    {id:'balanced', title:'Least-used available', color:ink.M1}
+  ];
+  let snapshots, next=0, cycle=1, timer, loading=false;
+
+  function updateControls(){
+    const complete=snapshots&&next===snapshots.length;
+    run.textContent=timer?'Pause':complete?'Run again':next?'Resume':'Run simulation';
+    run.disabled=loading;
+    step.disabled=loading||Boolean(timer)||Boolean(complete);
+    reset.disabled=loading||!snapshots;
+  }
+
+  function render(snapshot){
+    const unavailable=data.native.network.routes.flatMap((_,i)=>snapshot.mask&(1<<i)?[]:['R'+(i+1)]);
+    byId('frame').textContent=`Decision ${snapshot.frame.toLocaleString()} · simulated step ${next} of ${snapshots.length}${cycle>1?' · loop '+cycle:''} · ${unavailable.length?'Unavailable: '+unavailable.join(', '):'all routes available'} · ${snapshot.unrouted} unrouted`;
+    byId('maps').innerHTML=rules.map(({id,title,color})=>{
+      const {route,counts,meanHops,routeJain}=snapshot[id];
+      const selection=route===null?'No available route':`Selected R${route+1}`;
+      const paths=route===null?[]:[{route,color}];
+      return `<div class="card decision-card"><h3>${title}</h3>${networkMap(paths,snapshot,title+': '+selection)}<p><strong>${selection}</strong> · Mean hops ${meanHops===null?'—':f(meanHops)} · Route Jain ${routeJain===null?'—':f(routeJain,1)+'%'}</p><ul class="route-sim-counts" aria-label="Route selections">${counts.map((count,i)=>`<li>R${i+1} <strong>${count}</strong></li>`).join('')}</ul></div>`;
+    }).join('');
+    output.hidden=false;
+  }
+
+  function pause(message){
+    clearInterval(timer);
+    timer=undefined;
+    status.textContent=message;
+    updateControls();
+  }
+
+  function advance(){
+    if(next===snapshots.length){
+      if(!loop.checked){
+        pause(`Complete · ${next} simulated decisions under the same availability schedule.`);
+        return;
+      }
+      next=0;
+      cycle+=1;
+    }
+    render(snapshots[next++]);
+    if(next===snapshots.length&&(!timer||!loop.checked)){
+      pause(`Complete · ${next} simulated decisions under the same availability schedule.`);
+    }else{
+      updateControls();
+    }
+  }
+
+  async function prepare(){
+    if(snapshots&&next<snapshots.length)return true;
+    const start=state.frame;
+    loading=true;
+    status.textContent='Checking the saved availability schedule…';
+    updateControls();
+    const source=await loadHistory();
+    loading=false;
+    if(source){
+      snapshots=simulateRouteChoices(source.availability,data.native.network.routes,start);
+      next=0;
+      cycle=1;
+    }else{
+      status.textContent='Simulation could not load the saved schedule. Run again to retry.';
+    }
+    updateControls();
+    return Boolean(source);
+  }
+
+  run.addEventListener('click',async()=>{
+    if(timer){pause('Simulation paused.');return;}
+    if(!await prepare())return;
+    status.textContent='Running both rules under the same availability schedule.';
+    timer=setInterval(advance,125);
+    advance();
+  });
+  step.addEventListener('click',async()=>{
+    if(await prepare()){
+      advance();
+      if(next<snapshots.length)status.textContent='Advanced one simulated decision.';
+    }
+  });
+  reset.addEventListener('click',()=>{
+    snapshots=undefined;
+    next=0;
+    output.hidden=true;
+    cycle=1;
+    pause('Ready to start at the selected recorded decision.');
+  });
+  updateControls();
+}
+
 async function load(){
   try{
     data=await checked('./data/mediation-results.json',root.dataset.sourceSha256,'research-mediation-results/v1',150000);
@@ -192,6 +309,7 @@ async function load(){
     document.getElementById('load-mediation-history').addEventListener('click',loadHistory);
     document.getElementById('native-frame').addEventListener('input',event=>{state.frame=Number(event.target.value);drawNative();});
     root.querySelectorAll('[disabled]').forEach(control=>{if(control.id!=='native-frame')control.disabled=false;});
+    setupRouteSimulation();
     root.dataset.ready='true';document.getElementById('mediation-status').textContent='Verified mediation results · nine full-scope M1–M3 means · 64 recorded M4 assignments · one original P165 native case';
     const restoreAnchor=()=>{
       const id=location.hash.slice(1);

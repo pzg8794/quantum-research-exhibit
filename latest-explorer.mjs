@@ -1,4 +1,4 @@
-import {labels,colors,threats,threatLabels,summarize,nativePrefix} from './latest-model.mjs';
+import {labels,colors,threats,threatLabels,summarize,nativePrefix,routeCheckpoint} from './latest-model.mjs?v=20261210-checkpoints';
 
 const root=document.getElementById('latest-explorer');
 const state={view:'tradeoff',allocator:'all',replay:'all',scale:'all',threat:'all',metric:'oracleAttainment',model:'iCPursuitNeuralUCB',frames:10000};
@@ -102,6 +102,35 @@ function render(){
   const policy=document.getElementById('recorded-policy');
   if(policy)policy.addEventListener('change',()=>{state.model=policy.value;writeLocation();render();document.getElementById('recorded-policy').focus();});
 }
+function setupRouteCheckpoint(){
+  const control=document.getElementById('route-checkpoint-count');
+  if(!control)return;
+  const panel=document.getElementById('route-checkpoint-panel');
+  const attack=document.getElementById('route-checkpoint-threat');
+  const allocator=document.getElementById('route-checkpoint-allocator');
+  const policy=document.getElementById('route-checkpoint-policy');
+  const options=(items,selected)=>items.map(([value,label])=>
+    new Option(label,value,false,value===selected));
+  attack.replaceChildren(...options(threats.map((code,i)=>[code,threatLabels[i]]),'adaptive'));
+  allocator.replaceChildren(...options(allowed.allocator.slice(1).map(value=>
+    [value,value==='ThompsonSampling'?'Thompson sampling':value]),'Default'));
+  policy.replaceChildren(...options([['all','All five policies'],...data.models.map(model=>[model,model])],'all'));
+  const draw=()=>{
+    const snapshot=routeCheckpoint(data,Number(control.value),allocator.value,attack.value);
+    const rows=snapshot.cells.filter(row=>policy.value==='all'||row.model===policy.value);
+    panel.innerHTML=`<div class="table-scroll"><table class="mediation-table">
+      <caption>${snapshot.conditions} saved positions per policy · 4,000 to ${snapshot.lastHorizon.toLocaleString()} frames</caption>
+      <thead><tr><th scope="col">Policy</th><th scope="col">Mean Oracle attainment</th><th scope="col">Mean reward per frame</th></tr></thead>
+      <tbody>${rows.map(row=>`<tr><th scope="row">${row.model}</th><td>${format(row.value)}%</td><td>${format(row.rewardPerFrame,5)}</td></tr>`).join('')}</tbody>
+      </table></div>`;
+  };
+  draw();
+  for(const field of [control,attack,allocator,policy]){
+    field.disabled=false;
+    field.addEventListener('change',draw);
+  }
+}
+
 async function load(){
   try{
     const response=await fetch(new URL('./data/latest-findings.json',import.meta.url));
@@ -114,6 +143,7 @@ async function load(){
     if(data.schema!=='quantum-research-latest/v1'||data.rows.length!==7200||data.native.models.length!==5)throw Error('Evidence schema differs.');
     readLocation();render();
     root.dataset.ready='true';
+    setupRouteCheckpoint();
     document.getElementById('latest-status').textContent='Verified source loaded · 7,200 outcomes · 5 recorded policy histories';
     for(const control of root.querySelectorAll('[disabled]'))control.disabled=false;
     const tabs=[...root.querySelectorAll('[data-view]')];
@@ -131,6 +161,8 @@ async function load(){
   }catch(error){
     document.getElementById('latest-status').textContent='Interactive evidence could not load. The measured finding and downloads remain available. Reload to retry.';
     document.getElementById('latest-status').setAttribute('role','alert');
+    const checkpoint=document.getElementById('route-checkpoint-panel');
+    if(checkpoint)checkpoint.textContent='Recorded checkpoint summaries could not load. Reload to retry.';
     console.error(error);
   }
 }
