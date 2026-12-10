@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {routeCheckpointSummary,savedRouteAt} from '../p165-route-checkpoints.mjs';
 import {createHash} from 'node:crypto';
 import {assignmentKey,jointPass,prefixMetrics,recordedFrame,replaySelection,threatRewardDeltas,decisionRouteShares,simulateRouteChoices,recordedPair,replayPrefix} from '../mediation-model.mjs';
 
@@ -135,7 +136,41 @@ for (const page of [html, read('routing.html').toString()]) {
     assert.ok(page.includes(`id="${id}"`));
   }
 }
-for(const p of ['data/mediation-results.json','data/mediation-histories.json','mediation-model.mjs','mediation-explorer.mjs','MEDIATION-SOURCES.md']){
+const recoveredBytes=read('data/p165-route-checkpoints.json');
+const recovered=JSON.parse(recoveredBytes);
+for(const page of [html, read('routing.html').toString()]){
+  assert.ok(page.includes(`id="native-recording" data-source-sha256="${hash(recoveredBytes)}"`));
+}
+assert.equal(recovered.records.length,10);
+const recoveredPolicies=['iCPursuitNeuralUCB','iCEpochGreedyNeuralUCB'];
+for(const row of recovered.records){
+  for(const model of recoveredPolicies){
+    const metrics=row.metrics[model];
+    const prepared=latest.rows.find(r=>r.position===row.position&&r.model===model&&r.allocator==='Default'&&r.replay==='T'&&r.scale===1&&r.threat==='adaptive');
+    assert.equal(metrics.reward,prepared.rewardPerFrame);
+    assert.ok(Math.abs(metrics.attainment-prepared.oracleAttainment)<1e-10);
+    assert.equal(metrics.routeCounts.reduce((sum,n)=>sum+n,0),row.frames);
+    assert.equal(metrics.routeJain,100*row.frames**2/(8*metrics.routeCounts.reduce((sum,n)=>sum+n*n,0)));
+  }
+}
+for(const through of [3,5,8,10]){
+  const view=recovered.playback[through];
+  const summary=routeCheckpointSummary(recovered,through);
+  assert.deepEqual(summary.map(row=>row.count),[through,through,...Array(3).fill(Math.max(0,through-3))]);
+  assert.equal(Boolean(view.availability),through===5);
+  for(const model of recoveredPolicies){
+    assert.equal(view.route[model].length,view.frames);
+    const values=[...view.route[model]].map(Number);
+    assert.deepEqual(Array.from({length:8},(_,index)=>values.filter(route=>route===index).length),recovered.records[through-1].metrics[model].routeCounts);
+    const endpoint=savedRouteAt(view,model,view.frames);
+    assert.equal(endpoint.route,values.at(-1));
+    assert.equal(endpoint.available,view.availability?Boolean(view.availability.at(-1)&(1<<endpoint.route)):null);
+    assert.throws(()=>savedRouteAt(view,model,view.frames+1),RangeError);
+    assert.equal(view.attainment[model].at(-1),recovered.records[through-1].metrics[model].attainment);
+  }
+}
+assert.equal(new Set([3,5,8,10].map(n=>routeCheckpointSummary(recovered,n)[0].r2)).size,4);
+for(const p of ['data/mediation-results.json','data/mediation-histories.json','data/p165-route-checkpoints.json','mediation-model.mjs','mediation-explorer.mjs','MEDIATION-SOURCES.md']){
   const text=read(p).toString();assert.ok(!/\/(?:Users|home|Volumes)\/|127\.0\.0\.1|localhost|drive\.google\.com|provider_id|driveFileId|ya29\.|ghp_|PRIVATE KEY/.test(text),p);
 }
 for(const id of ['threats','mediation','m4-analysis','decisions','m4-study','med-metric','native-frame','mediation-threat-delta','native-route-share'])assert.ok(html.includes(`id="${id}"`));

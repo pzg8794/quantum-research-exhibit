@@ -198,3 +198,5 @@ body{font-size:16px}.draftbar{background:#e8eeed;font-size:12px}.mast .nav{font-
 .checkpoint-chart-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .checkpoint-chart-pair .checkpoint-figure-grid{grid-template-columns:minmax(0,1fr)}
 @media(max-width:620px){.checkpoint-chart-pair,.checkpoint-figure-grid{grid-template-columns:minmax(0,1fr)}}
+
+#native-mediation-label[hidden],#load-mediation-history[hidden],#native-target-caption[hidden]{display:none}

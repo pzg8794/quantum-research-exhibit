@@ -1,17 +1,21 @@
 import {policyNames,strategyNames,threatNames,replayPrefix,jointPass,assignmentKey,recordedFrame,prefixMetrics,threatRewardDeltas,decisionRouteShares,simulateRouteChoices,recordedPair} from './mediation-model.mjs?v=20261210-fast-checkpoints';
 import {mountCheckpoint,checkpoints,fixedCheckpointMarkup} from './checkpoint-cycle.mjs?v=20261210-evidence-plots';
 import {loadLatestEvidence,summarize} from './latest-model.mjs?v=20261210-fast-checkpoints';
+import {routeCheckpointSummary,savedRouteAt} from './p165-route-checkpoints.mjs';
 
 const root=document.getElementById('mediation-explorer');
 const P='iCPursuitNeuralUCB',E='iCEpochGreedyNeuralUCB';
-const state={policy:'all',stage:10,metric:'Jain',display:'delta',study:165,assignment:0,assignmentCheckpoint:10,frame:221,mediation:'M4',version:'v1'};
+const state={policy:'all',stage:10,metric:'Jain',display:'delta',study:165,assignment:0,assignmentCheckpoint:10,routeCheckpoint:10,recording:'checkpoint',frame:221,mediation:'M4',version:'v1'};
 const ink={M0:'#72818b',M1:'#00776e',M2:'#2863a5',M3:'#9d590d',M4v1:'#7855a0',M4v2:'#3b67ad',Epoch:'#3b67ad'};
 const f=(n,d=2)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const name=m=>policyNames[m]||m.replace('NeuralUCB','-NUCB');
 const policyColors=['#007b77','#2863a5','#a6530a'];
 const signature=r=>Object.values(r.choice).map(v=>v===P?'P':'E').join(' / ');
 const svg=(label,w=760,h=350)=>`<svg class="mediation-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">`;
-let data,history,m4Checkpoints;
+let data,history,m4Checkpoints,routeEvidence;
+const recording=()=>routeEvidence&&state.recording==='checkpoint'?routeEvidence.playback[state.routeCheckpoint]:null;
+const isHistorical=()=>!recording();
+const replayPosition=()=>isHistorical()?4:state.routeCheckpoint;
 
 function remember(){
   const url=new URL(location.href);
@@ -139,6 +143,20 @@ function networkMap(paths,label){
   return out+'</svg>';
 }
 function drawNativeFrame(){
+  const view=recording();
+  if(view){
+    const mask=view.availability?.[state.frame-1];
+    const disrupted=data.native.network.routes.flatMap((_,i)=>mask&(1<<i)?[]:['R'+(i+1)]);
+    const cards=[[P,'M0 · iCPursuit','#117e79'],[E,'Fixed reference · Epoch-greedy','#3b67ad']].map(([model,label,color])=>{
+      const choice=savedRouteAt(view,model,state.frame);
+      const selected=`R${choice.route+1}${choice.available===null?'':choice.available?' · available':' · disrupted'}`;
+      return `<article class="card decision-card"><p class="label">Original policy history</p><h3>${label}</h3>${networkMap([{route:choice.route,color:choice.available===false?'#aa4c4f':color,dashed:choice.available===false}],`${label}: ${selected}`)}<p class="caption"><strong>Selected ${selected}</strong></p></article>`;
+    });
+    document.getElementById('native-decision-panel').innerHTML=`<p class="native-disruption"><strong>Position ${state.routeCheckpoint} · Decision ${state.frame.toLocaleString()}</strong> · ${mask===undefined?'Shared availability mask unavailable':disrupted.length?disrupted.join(', ')+' disrupted':'all eight routes available'}</p><div class="grid2 native-pair">${cards.join('')}</div>`;
+    document.getElementById('native-frame').value=state.frame;
+    document.getElementById('native-frame-value').textContent=state.frame.toLocaleString();
+    return;
+  }
   const current=recordedFrame(data,history,state.frame);
   const pair=recordedPair(current,state.mediation,state.version);
   const labels={M0:'M0 · No mediation',M1:'M1 · Fairness-first',M2:'M2 · Performance-first',
@@ -164,14 +182,75 @@ function drawNative(){
   const {mediation,version}=state;
   const m4='M4'+version;
   const selected=mediation==='M4'?m4:mediation;
-  document.getElementById('native-version-label').hidden=mediation!=='M4';
+  const fixed=isHistorical();
+  document.getElementById('native-version-label').hidden=!fixed||mediation!=='M4';
+  document.getElementById('native-mediation-label').hidden=!fixed;
+  document.getElementById('load-mediation-history').hidden=!fixed;
+  const slider=document.getElementById('native-frame');
+  slider.max=recording()?.frames??10000;
+  slider.disabled=fixed&&!history;
+  document.getElementById('native-recording-scope').innerHTML=fixed
+    ?fixedCheckpointMarkup(4,'10,000 saved decisions')
+    :`<p class="checkpoint-readout"><strong>Position ${state.routeCheckpoint} · ${Number(slider.max).toLocaleString()} saved decisions</strong> · Latest run in this checkpoint. Position 4 offers the recorded M0–M4 comparison.</p>`;
   drawNativeFrame();
+  drawNativeResults(selected,m4,fixed);
+}
+
+function drawNativeResults(selected,m4,fixed){
+  const {version}=state;
   const metrics=data.native.metrics;
+  document.getElementById('native-table-title').textContent=fixed?'Fixed and mediated policies · all 10,000 decisions':'Fixed and mediated policies · checkpoint means';
+  document.getElementById('native-route-caption').textContent=fixed?'Share of all 10,000 decisions selecting R2 in this recording.':'Mean of each run’s R2 selection share, with equal weight per run.';
+  document.getElementById('native-target-caption').hidden=!fixed;
+  if(!fixed){
+    drawRecoveredResults();
+    drawRecoveredTrajectories(recording());
+    return;
+  }
+  for(const id of ['native-table-scope','native-route-scope','native-target-scope']){
+    document.getElementById(id).innerHTML=fixedCheckpointMarkup(4,'Full recording');
+  }
   document.getElementById('native-route-share').innerHTML=decisionRouteShares(metrics,1).map((row,index)=>`<div><div class="route-share-label"><span>${index===0?'iCPursuit':'iCEpochGreedy'} · R2</span><strong>${f(row.percent,1)}%</strong></div><meter class="${index===0?'pursuit':'epoch'}" min="0" max="100" value="${row.percent}" aria-label="${index===0?'iCPursuit':'iCEpochGreedy'}: R2 share" title="${row.chosen.toLocaleString()} of ${row.decisions.toLocaleString()} decisions">${f(row.percent,1)}%</meter></div>`).join('');
   document.getElementById('native-final-table').innerHTML=`<div class="table-scroll"><table class="mediation-table"><thead><tr><th>Policy / strategy</th><th>Route Jain</th><th>Reward/frame</th><th>Attainment</th></tr></thead><tbody>${metrics.map(m=>`<tr class="${m.id===selected?'selected-native':''}"><th scope="row">${m.label}</th><td>${f(m.routeJain)}%</td><td>${f(m.rewardPerFrame,5)}</td><td>${f(m.oracleAttainment)}%</td></tr>`).join('')}</tbody></table></div>`;
   const m=metrics.find(r=>r.id===m4),targetA=Math.max(...metrics.filter(r=>['M0','Epoch'].includes(r.id)).map(r=>r.oracleAttainment)),targetJ=Math.max(...metrics.filter(r=>['M0','Epoch'].includes(r.id)).map(r=>r.routeJain));
   const pass=m.oracleAttainment+1e-10>=targetA&&m.routeJain+1e-10>=targetJ;
   document.getElementById('native-joint-result').innerHTML=`<p class="native-gate">M4-${version}: <strong>${pass?'both targets met':'joint target missed'}</strong></p><div class="m4-score-list"><div><span>Recorded Oracle attainment</span><strong>${f(m.oracleAttainment)}%</strong><small>Strongest fixed target ${f(targetA)}%</small></div><div><span>Recorded route Jain</span><strong>${f(m.routeJain)}%</strong><small>Strongest fixed target ${f(targetJ)}%</small></div></div><p class="caption">${version==='v1'?'This original recorded combination falls below the strongest constituent on both objectives.':'Native-feedback v2 exceeds the route-Jain target but falls below the routing target in this case.'} This single-case execution is separate from the retrospective five-threat assignment.</p>`;
+  if(!history){
+    document.getElementById('native-prefix-panel').innerHTML='';
+  }
+}
+
+function drawRecoveredResults(){
+  const count=state.routeCheckpoint;
+  const rows=routeCheckpointSummary(routeEvidence,count);
+  const previous=checkpoints[checkpoints.indexOf(count)-1];
+  const prior=previous?routeCheckpointSummary(routeEvidence,previous):[];
+  const delta=(value,old)=>old===undefined?'':` · ${value>=old?'+':''}${f(value-old)} pp vs ${previous}`;
+  const title={...strategyNames,[P]:'M0 · iCPursuit',[E]:'Fixed · Epoch-greedy'};
+  const scopes={
+    'native-table-scope':`Positions 1–${count} · equal weight per saved run`,
+    'native-route-scope':`Positions 1–${count} · mean per-run selection share`,
+    'native-target-scope':`Positions 1–${count} · strongest fixed-policy mean on each metric`,
+  };
+  for(const [id,scope] of Object.entries(scopes))document.getElementById(id).innerHTML=`<p class="checkpoint-readout"><strong>${count} runs</strong> · ${scope}</p>`;
+  document.getElementById('native-final-table').innerHTML=`<div class="table-scroll"><table class="mediation-table"><thead><tr><th>Policy / strategy</th><th>Coverage</th><th>Route Jain</th><th>Reward/frame</th><th>Oracle attainment</th></tr></thead><tbody>${rows.map(row=>`<tr><th scope="row">${row.id.startsWith('M')?row.id+' · ':''}${title[row.id]}</th><td>${row.count}/${count}${row.count&&row.count<count?` (positions ${row.positions[0]}–${row.positions.at(-1)})`:''}</td>${row.count?`<td>${f(row.mean.routeJain)}%</td><td>${f(row.mean.reward,5)}</td><td>${f(row.mean.attainment)}%</td>`:'<td colspan="3">No matching per-run replay outcomes</td>'}</tr>`).join('')}</tbody></table></div><p class="caption">Saved M1–M3 values use only the listed positions. Compare each to iCPursuit on the same positions.</p>${rows.filter(row=>row.count&&row.id.startsWith('M')).map(row=>`<p class="caption">${row.id} vs matched M0: ${row.mean.routeJain>=row.paired.routeJain?'+':''}${f(row.mean.routeJain-row.paired.routeJain)} pp route Jain · ${row.mean.attainment>=row.paired.attainment?'+':''}${f(row.mean.attainment-row.paired.attainment)} pp Oracle attainment.</p>`).join('')}`;
+  document.getElementById('native-route-share').innerHTML=rows.slice(0,2).map((row,i)=>`<div><div class="route-share-label"><span>${title[row.id]} · R2</span><strong>${f(row.r2,1)}%</strong></div><meter class="${i?'epoch':'pursuit'}" min="0" max="100" value="${row.r2}" aria-label="${title[row.id]} mean R2 share">${f(row.r2,1)}%</meter><p class="caption">${count} saved runs${delta(row.r2,prior[i]?.r2)}</p></div>`).join('');
+  const best=field=>Math.max(...rows.slice(0,2).map(row=>row.mean[field]));
+  document.getElementById('native-joint-result').innerHTML=`<div class="m4-score-list"><div><span>Fixed target · Oracle attainment</span><strong>${f(best('attainment'))}%</strong></div><div><span>Fixed target · route-selection Jain</span><strong>${f(best('routeJain'))}%</strong></div></div><p class="caption">Native M4's executed history is available at Position 4. Select it above to compare the executed result with its matched targets.</p>`;
+}
+
+function drawRecoveredTrajectories(view){
+  const chart=svg(`Position ${state.routeCheckpoint}: recorded cumulative Oracle attainment`,900,330);
+  const series=[P,E].map(id=>view.attainment[id]);
+  const upper=Math.max(100,Math.ceil(Math.max(...series.flat().filter(Number.isFinite))/20)*20);
+  const x=frame=>70+760*frame/view.frames,y=value=>275-230*value/upper;
+  const ticks=Array.from({length:5},(_,i)=>i*upper/4);
+  const lines=series.map((values,index)=>{
+    const points=values.flatMap((value,i)=>Number.isFinite(value)?[`${x((i+1)*100)},${y(value)}`]:[]);
+    return `<polyline points="${points.join(' ')}" fill="none" stroke="${index?'#3b67ad':'#117e79'}" stroke-width="2.5" stroke-dasharray="${index?'7 3':'none'}"/>`;
+  }).join('');
+  const axes=ticks.map(tick=>`<path d="M70,${y(tick)}H830" stroke="#e1e8eb"/><text x="55" y="${y(tick)+4}" text-anchor="end">${tick}</text>`).join('')+ticks.map((_,i)=>`<text x="${x(i*view.frames/4)}" y="298" text-anchor="middle">${i*view.frames/4000}k</text>`).join('');
+  document.getElementById('native-prefix-panel').innerHTML=`<article class="card"><h3>Recorded learning trajectories</h3><p class="checkpoint-readout"><strong>Position ${state.routeCheckpoint}</strong> · ${view.frames.toLocaleString()} recorded decisions</p>${chart}${axes}${lines}<text x="450" y="326" text-anchor="middle">Recorded decision · cumulative Oracle attainment (%)</text></svg><div class="legend"><span><i class="dot"></i>M0 · iCPursuit</span><span><i class="dot blue"></i>Fixed · Epoch-greedy</span></div><p class="caption">Same-condition Oracle denominator at 100-frame intervals. This curve shows the latest position in the checkpoint.</p></article>`;
 }
 function drawPrefix(frames,m4){
   const metrics=prefixMetrics(history,frames);
@@ -250,9 +329,10 @@ function setupRecordedPlayback(){
   const slider=document.getElementById('native-frame');
   const status=document.getElementById('native-history-status');
   let timer, first, last;
-  let visible=false, initialPlayback=true;
+  let visible=false, initialPlayback=true, shouldPlay=false, request=0;
 
   function pause(message){
+    request+=1;
     clearInterval(timer);
     timer=undefined;
     play.textContent='Play comparison';
@@ -260,20 +340,23 @@ function setupRecordedPlayback(){
   }
 
   async function start(){
+    const position=replayPosition();
+    const key=++request;
     play.disabled=true;
-    const source=await loadHistory();
+    const source=recording()??await loadHistory();
+    if(key!==request)return;
     play.disabled=false;
-    if(!source)return;
+    if(!source||position!==replayPosition())return;
     if(first===undefined){
       first=state.frame;
       last=Math.min(first+119,source.frames);
     }
     play.textContent='Pause comparison';
-    status.textContent=`Playing saved decisions ${first.toLocaleString()}–${last.toLocaleString()} under the same availability mask.`;
+    status.textContent=`Position ${position} · Playing saved decisions ${first.toLocaleString()}–${last.toLocaleString()}.`;
     timer=setInterval(()=>{
       if(!visible||document.hidden)return;
       if(state.frame===last){
-        if(!loop.checked){pause('Comparison complete.');first=undefined;return;}
+        if(!loop.checked){shouldPlay=false;pause('Comparison complete.');first=undefined;return;}
         state.frame=first;
       }else{
         state.frame+=1;
@@ -286,21 +369,32 @@ function setupRecordedPlayback(){
     visible=entry.isIntersecting;
     if(!visible||!initialPlayback)return;
     initialPlayback=false;
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)void start();
+    shouldPlay=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(shouldPlay)void start();
   });
   observer.observe(document.getElementById('native-decision-panel'));
   play.addEventListener('click',()=>{
     initialPlayback=false;
-    if(timer)pause('Comparison paused.');
-    else void start();
+    shouldPlay=!timer;
+    if(shouldPlay)void start();
+    else pause('Comparison paused.');
   });
   slider.addEventListener('input',event=>{
     initialPlayback=false;
+    shouldPlay=false;
     if(timer)pause('Comparison paused at the selected decision.');
     first=undefined;
     state.frame=Number(event.target.value);
     drawNativeFrame();
   });
+  return () => {
+    pause('Recording changed.');
+    play.disabled=false;
+    first=undefined;
+    state.frame=221;
+    status.textContent=`Position ${replayPosition()} · Ready at decision ${state.frame}.`;
+    if(shouldPlay)void start();
+  };
 }
 
 function setupRouteSimulation(){
@@ -315,9 +409,10 @@ function setupRouteSimulation(){
 
   function updateControls(){
     const complete=snapshots&&next===snapshots.length;
+    const unavailable=Boolean(recording()&&!recording().availability);
     run.textContent=timer?'Pause':complete?'Run again':next?'Resume':'Run simulation';
-    run.disabled=loading;
-    step.disabled=loading||Boolean(timer)||Boolean(complete);
+    run.disabled=loading||unavailable;
+    step.disabled=loading||unavailable||Boolean(timer)||Boolean(complete);
     reset.disabled=loading||!snapshots;
   }
 
@@ -360,12 +455,14 @@ function setupRouteSimulation(){
   async function prepare(){
     if(snapshots&&next<snapshots.length)return true;
     const start=state.frame;
+    const position=replayPosition();
     loading=true;
     status.textContent='Checking the saved availability schedule…';
     updateControls();
-    const source=await loadHistory();
+    const source=recording()??await loadHistory();
     loading=false;
-    if(source){
+    if(position!==replayPosition()){updateControls();return false;}
+    if(source?.availability){
       snapshots=simulateRouteChoices(source.availability,data.native.network.routes,start);
       next=0;
       cycle=1;
@@ -373,7 +470,7 @@ function setupRouteSimulation(){
       status.textContent='Simulation could not load the saved schedule. Run again to retry.';
     }
     updateControls();
-    return Boolean(source);
+    return Boolean(source?.availability);
   }
 
   run.addEventListener('click',async()=>{
@@ -396,13 +493,34 @@ function setupRouteSimulation(){
     cycle=1;
     pause('Ready to start at the selected recorded decision.');
   });
-  updateControls();
+  function changeRecording(){
+    snapshots=undefined;
+    next=0;
+    output.hidden=true;
+    cycle=1;
+    const view=recording();
+    const message=view&&!view.availability?'Shared availability mask unavailable for this position. Choose 5 runs or the Position 4 comparison.':'Ready to start at the selected recorded decision.';
+    document.getElementById('route-sim-scope').innerHTML=`<p class="checkpoint-readout"><strong>Position ${replayPosition()}</strong> · ${view&&!view.availability?'Shared mask unavailable':'Saved shared availability mask'}</p>`;
+    pause(message);
+  }
+  changeRecording();
+  return changeRecording;
 }
 
 async function load(){
   try{
     data=await checked('./data/mediation-results.json',root.dataset.sourceSha256,'research-mediation-results/v1',150000);
     if(data.replay.aggregate.length!==9||data.retrospective.length!==2)throw Error('Mediation result scope differs.');
+    const recordChooser=document.getElementById('native-recording');
+    try{
+      routeEvidence=await checked('./data/p165-route-checkpoints.json',recordChooser.dataset.sourceSha256,'p165-route-checkpoints/v1',800000);
+      if(routeEvidence.records.length!==10||!checkpoints.every(count=>routeEvidence.playback[count]?.frames===2000*(count+1)))throw Error('Recovered histories differ from the registered checkpoints.');
+    }catch(error){
+      routeEvidence=undefined;
+      recordChooser.value='position4';
+      recordChooser.querySelector('option[value="checkpoint"]').disabled=true;
+      console.error(error);
+    }
     const query=new URL(location.href).searchParams;
     for(const key of ['policy','metric','display','study','mediation','version']){
       const control=document.getElementById(({policy:'med-policy',metric:'med-metric',display:'med-display',study:'m4-study',mediation:'native-mediation',version:'native-version'})[key]);
@@ -433,8 +551,19 @@ async function load(){
       scope.innerHTML=fixedCheckpointMarkup(Number(scope.dataset.recordedPosition),scope.dataset.fixedCheckpoint,true);
     });
     setupM4Checkpoints();
-    setupRecordedPlayback();
-    setupRouteSimulation();
+    const changePlayback=setupRecordedPlayback();
+    const changeSimulation=setupRouteSimulation();
+    const updateRecording=()=>{changePlayback();drawNative();changeSimulation();};
+    recordChooser.addEventListener('change',()=>{state.recording=recordChooser.value;updateRecording();});
+    const decisions=document.getElementById('decisions');
+    const updateCheckpoint=()=>{
+      const count=Number(decisions.dataset.activeCheckpoint);
+      if(!checkpoints.includes(count)||count===state.routeCheckpoint)return;
+      state.routeCheckpoint=count;
+      if(state.recording==='checkpoint'&&routeEvidence)updateRecording();
+    };
+    new MutationObserver(updateCheckpoint).observe(decisions,{attributes:true,attributeFilter:['data-active-checkpoint']});
+    updateCheckpoint();
     root.dataset.ready='true';document.getElementById('mediation-status').textContent='Verified mediation results · nine full-scope M1–M3 means · 64 recorded M4 assignments · one original P165 native case';
     const restoreAnchor=()=>{
       const id=location.hash.slice(1);
