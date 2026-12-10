@@ -97,9 +97,42 @@ const document={getElementById(id){
   return elements.get(id);
 }};
 const executable=readFileSync(new URL('latest-explorer.mjs',root),'utf8').replace(/^import[^\n]+\n/gm,'').split('async function load(){')[0];
-const context={document,labels,colors,threatLabels,summarize,nativePrefix,threats,routeCheckpoint,fixture:data,results:[]};
-runInNewContext(executable+`\ndata=fixture;for(const view of ['tradeoff','threats','learning','routes']){state.view=view;render();results.push({view,html:document.getElementById('latest-panel').innerHTML});}`,context);
-assert.equal(context.results.length,4);
+const checkpoints=[3,5,8,10];
+const context={document,labels,colors,threatLabels,summarize,nativePrefix,threats,routeCheckpoint,checkpoints,fixture:data,results:[],
+  fixedCheckpointMarkup:(position,scope)=>`Position ${position} · ${scope}`};
+runInNewContext(executable+`
+data=fixture;
+for(const view of ['tradeoff','threats','learning','routes']){
+  state.view=view;
+  render();
+  for(const checkpoint of checkpoints){
+    state.checkpoint=checkpoint;
+    drawCheckpointPlot();
+    const html=document.getElementById('latest-checkpoint-plot').innerHTML;
+    const native=document.getElementById('latest-native-plot').innerHTML;
+    results.push({view,checkpoint,html,native});
+  }
+}`,context);
+assert.equal(context.results.length,16);
 assert.ok(context.results.every(row=>row.html.includes('<svg')&&!/undefined|NaN|Infinity/.test(row.html)));
-assert.ok(context.results.find(row=>row.view==='learning').html.includes('polyline'));
+const signed=(value,digits)=>`${value>0?'+':value<0?'−':''}${Math.abs(value).toFixed(digits)}`;
+for(const record of context.results){
+  assert.ok(record.html.includes(`${record.checkpoint} runs`));
+  const previous=checkpoints[checkpoints.indexOf(record.checkpoint)-1];
+  if(!previous)assert.ok(record.html.includes('first checkpoint'));
+  else{
+    assert.ok(record.html.includes(`Δ vs ${previous} runs`));
+    const showReward=record.view==='routes', metric=showReward?'rewardPerFrame':'value';
+    const pursuit='iCPursuitNeuralUCB';
+    const value=through=>record.view==='threats'
+      ?summarize({...data,rows:data.rows.filter(row=>row.position<=through)},selection).cells.find(row=>row.model===pursuit&&row.threat==='adaptive').value
+      :routeCheckpoint(data,through).cells.find(row=>row.model===pursuit)[metric];
+    const digits=showReward?5:2;
+    assert.ok(record.html.includes(signed(Number((value(record.checkpoint)-value(previous)).toFixed(digits)),digits)+(showReward?'':' pp')));
+  }
+  if(record.view!=='threats'){
+    assert.ok(record.native.includes('Position 4'));
+    assert.equal(record.native,context.results.find(row=>row.view===record.view).native);
+  }
+}
 console.log(`PASS: 7,200 outcomes, ${checked} matched filter cohorts, 5 exact native histories, route Jain, source digest, static controls and public-data sanitization`);

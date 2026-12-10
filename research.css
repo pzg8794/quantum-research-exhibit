@@ -175,3 +175,26 @@ body{font-size:16px}.draftbar{background:#e8eeed;font-size:12px}.mast .nav{font-
 .checkpoint-fixed .checkpoint-scope{color:var(--muted);font-size:12px;margin-left:3px}
 #evidence .heatmap,#mediation-threat-chart svg,#mediation-replay-panel .replay-results-grid>svg,#m4-analysis-panel .m4-scatter-grid svg{border-top:3px solid var(--checkpoint-ink,var(--line));border-radius:6px}
 #m4-analysis-panel .m4-score-list strong{color:var(--checkpoint-ink,var(--navy))}
+
+.checkpoint-fixed .checkpoint-recording{display:inline-flex;align-items:center;min-height:27px;padding:3px 8px;border:1px solid #315c61;border-radius:6px;background:#e4efed;color:#234d52;font-size:12px;font-weight:750}
+.checkpoint-coverage{margin:-4px 0 12px;color:var(--muted);font-size:12px}
+.checkpoint-coverage span{display:none}
+#decisions[data-active-checkpoint="3"] [data-coverage-for="3"],
+#decisions[data-active-checkpoint="5"] [data-coverage-for="5"],
+#decisions[data-active-checkpoint="8"] [data-coverage-for="8"],
+#decisions[data-active-checkpoint="10"] [data-coverage-for="10"]{display:inline}
+.checkpoint-coverage strong{color:var(--checkpoint-ink,var(--navy))}
+.checkpoint-figure{min-width:0;padding:12px 14px 10px;border:1px solid var(--line);border-top:3px solid var(--checkpoint-ink,var(--line));border-radius:8px;background:#fff}
+.checkpoint-figure-grid{display:grid;grid-template-columns:minmax(240px,1fr) minmax(230px,.9fr);align-items:center;gap:10px}
+.checkpoint-figure .chart-wrap svg{display:block;width:100%;max-height:235px;font:11.5px system-ui,sans-serif;fill:var(--muted)}
+.checkpoint-guide{stroke:var(--checkpoint-ink,var(--navy));stroke-width:1.5;stroke-dasharray:3 3}
+.checkpoint-current{fill:var(--checkpoint-ink,var(--navy));font-weight:800}
+.checkpoint-delta-table{white-space:nowrap}
+.checkpoint-delta-table th[scope="row"]{color:var(--policy-color,var(--ink));font-weight:750}
+.checkpoint-delta-table th svg{display:inline-block;width:14px;height:14px;vertical-align:middle;margin-right:4px}
+.checkpoint-delta-table td:last-child{color:var(--checkpoint-ink,var(--navy));font-weight:750}
+#evidence .checkpoint-cell-delta{font-size:12px;font-weight:750}
+#latest-native-plot:not([hidden]){border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
+.checkpoint-chart-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.checkpoint-chart-pair .checkpoint-figure-grid{grid-template-columns:minmax(0,1fr)}
+@media(max-width:620px){.checkpoint-chart-pair,.checkpoint-figure-grid{grid-template-columns:minmax(0,1fr)}}

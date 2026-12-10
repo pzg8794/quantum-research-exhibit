@@ -1,5 +1,5 @@
 import {policyNames,strategyNames,threatNames,replayPrefix,jointPass,assignmentKey,recordedFrame,prefixMetrics,threatRewardDeltas,decisionRouteShares,simulateRouteChoices,recordedPair} from './mediation-model.mjs?v=20261210-fast-checkpoints';
-import {mountCheckpoint,checkpoints,fixedCheckpointMarkup} from './checkpoint-cycle.mjs?v=20261210-fast-checkpoints';
+import {mountCheckpoint,checkpoints,fixedCheckpointMarkup} from './checkpoint-cycle.mjs?v=20261210-evidence-plots';
 import {loadLatestEvidence,summarize} from './latest-model.mjs?v=20261210-fast-checkpoints';
 
 const root=document.getElementById('mediation-explorer');
@@ -186,7 +186,7 @@ function drawPrefix(frames,m4){
   chart+=`<path d="M${70+760*frames/10000},45V275" stroke="#172c46" stroke-dasharray="3 3"/>`;
   for(let frame=2000;frame<=10000;frame+=2000)chart+=`<text x="${70+760*frame/10000}" y="298" text-anchor="middle">${frame/1000}k</text>`;
   chart+='<text x="450" y="326" text-anchor="middle">Recorded decision · cumulative Oracle attainment (%)</text></svg>';
-  document.getElementById('native-prefix-panel').innerHTML=`<article class="card"><h3>Recorded learning trajectories</h3>${fixedCheckpointMarkup("Position 4 · select a recorded decision with the slider")}${chart}<div class="legend">${ids.map((id,j)=>`<span><i class="dot" style="background:${colors[j]}"></i>${history.traces.find(r=>r.id===id).label}</span>`).join('')}</div><p class="caption">Curves sample the original cumulative rewards every 100 recorded decisions. All original values are in the download. Vertical line: the selected decision.</p><div class="table-scroll"><table class="mediation-table"><caption>Exact recorded prefix · ${frames.toLocaleString()} decisions</caption><thead><tr><th>Strategy</th><th>Route Jain</th><th>Reward/frame</th><th>Attainment</th></tr></thead><tbody>${metrics.map(m=>`<tr><th scope="row">${m.label}</th><td>${f(m.routeJain)}%</td><td>${f(m.rewardPerFrame,5)}</td><td>${f(m.oracleAttainment)}%</td></tr>`).join('')}</tbody></table></div></article>`;
+  document.getElementById('native-prefix-panel').innerHTML=`<article class="card"><h3>Recorded learning trajectories</h3>${fixedCheckpointMarkup(4,"Inspect the position-4 prefix with the decision slider",true)}${chart}<div class="legend">${ids.map((id,j)=>`<span><i class="dot" style="background:${colors[j]}"></i>${history.traces.find(r=>r.id===id).label}</span>`).join('')}</div><p class="caption">Curves sample the original cumulative rewards every 100 recorded decisions. All original values are in the download. Vertical line: the selected decision.</p><div class="table-scroll"><table class="mediation-table"><caption>Exact recorded prefix · ${frames.toLocaleString()} decisions</caption><thead><tr><th>Strategy</th><th>Route Jain</th><th>Reward/frame</th><th>Attainment</th></tr></thead><tbody>${metrics.map(m=>`<tr><th scope="row">${m.label}</th><td>${f(m.routeJain)}%</td><td>${f(m.rewardPerFrame,5)}</td><td>${f(m.oracleAttainment)}%</td></tr>`).join('')}</tbody></table></div></article>`;
 }
 async function checked(path,digest,schema,max){
   const response=await fetch(new URL(path,import.meta.url));if(!response.ok)throw Error('Saved mediation evidence is unavailable.');
@@ -207,7 +207,7 @@ async function setupM4Checkpoints(){
       drawAssignment(false);
     });
   }catch(error){
-    control.innerHTML=fixedCheckpointMarkup('10-run full roster · checkpoint archive unavailable');
+    control.textContent='10-run full roster · checkpoint archive unavailable';
     control.hidden=false;
     console.error(error);
   }
@@ -250,6 +250,7 @@ function setupRecordedPlayback(){
   const slider=document.getElementById('native-frame');
   const status=document.getElementById('native-history-status');
   let timer, first, last;
+  let visible=false, initialPlayback=true;
 
   function pause(message){
     clearInterval(timer);
@@ -258,8 +259,7 @@ function setupRecordedPlayback(){
     status.textContent=message;
   }
 
-  play.addEventListener('click',async()=>{
-    if(timer){pause('Comparison paused.');return;}
+  async function start(){
     play.disabled=true;
     const source=await loadHistory();
     play.disabled=false;
@@ -271,6 +271,7 @@ function setupRecordedPlayback(){
     play.textContent='Pause comparison';
     status.textContent=`Playing saved decisions ${first.toLocaleString()}–${last.toLocaleString()} under the same availability mask.`;
     timer=setInterval(()=>{
+      if(!visible||document.hidden)return;
       if(state.frame===last){
         if(!loop.checked){pause('Comparison complete.');first=undefined;return;}
         state.frame=first;
@@ -279,8 +280,22 @@ function setupRecordedPlayback(){
       }
       drawNativeFrame();
     },125);
+  }
+
+  const observer=new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    if(!visible||!initialPlayback)return;
+    initialPlayback=false;
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)void start();
+  });
+  observer.observe(document.getElementById('native-decision-panel'));
+  play.addEventListener('click',()=>{
+    initialPlayback=false;
+    if(timer)pause('Comparison paused.');
+    else void start();
   });
   slider.addEventListener('input',event=>{
+    initialPlayback=false;
     if(timer)pause('Comparison paused at the selected decision.');
     first=undefined;
     state.frame=Number(event.target.value);
@@ -415,7 +430,7 @@ async function load(){
       drawReplay();
     });
     document.querySelectorAll('[data-fixed-checkpoint]').forEach(scope=>{
-      scope.innerHTML=fixedCheckpointMarkup(scope.dataset.fixedCheckpoint);
+      scope.innerHTML=fixedCheckpointMarkup(Number(scope.dataset.recordedPosition),scope.dataset.fixedCheckpoint,true);
     });
     setupM4Checkpoints();
     setupRecordedPlayback();

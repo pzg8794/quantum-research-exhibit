@@ -62,11 +62,14 @@ function runButton(count) {
   return button;
 }
 
-export function fixedCheckpointMarkup(scope) {
+export function fixedCheckpointMarkup(position, scope, showCoverage=false) {
+  const positions = [...checkpoints, position].sort((a,b) => a-b);
   return `<div class="checkpoint-scale checkpoint-fixed" role="group" aria-label="Fixed evidence">
-    <span class="checkpoint-label">Runs</span>${checkpoints.map(count=>
-      `<button type="button" disabled aria-label="${count} runs">${count}</button>`).join('')}
-    <span class="checkpoint-scope">${scope}</span></div>`;
+    <span class="checkpoint-label">Runs</span>${[...new Set(positions)].map(count=>count===position
+      ? `<span class="checkpoint-recording" aria-current="true">Position ${position}</span>`
+      : `<button type="button" disabled aria-label="${count} runs">${count}</button>`).join('')}
+    <span class="checkpoint-scope">${scope}</span></div>${showCoverage?`<p class="checkpoint-coverage">${checkpoints.map(count=>
+      `<span data-coverage-for="${count}"><strong>${count}-run checkpoint</strong> · ${count<position?`Position ${position} is outside this checkpoint.`:`Detailed history available for position ${position} only (1 of ${count} runs).`} ${count}-run result unavailable.</span>`).join('')}</p>`:''}`;
 }
 
 export function mountCheckpoint(container, zone, render) {
