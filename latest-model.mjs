@@ -50,3 +50,21 @@ export function nativePrefix(data,frames) {
     return {model:model.model,counts,routeJain:jain(counts),reward:model.cumulativeReward[frames-1],oracleAttainment:100*model.cumulativeReward[frames-1]/data.native.oracleCumulativeReward[frames-1]};
   });
 }
+
+let publishedEvidence;
+export function loadLatestEvidence(expectedDigest) {
+  publishedEvidence ??= (async () => {
+    const response = await fetch(new URL('./data/latest-findings.json', import.meta.url));
+    if (!response.ok) throw Error('Evidence download failed.');
+    const bytes = await response.arrayBuffer();
+    if (bytes.byteLength > 4000000) throw Error('Evidence exceeds the expected bound.');
+    const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+      value => value.toString(16).padStart(2, '0')).join('');
+    if (digest !== expectedDigest) throw Error('Evidence checksum differs from this exhibit revision.');
+    const data = JSON.parse(new TextDecoder().decode(bytes));
+    if (data.schema !== 'quantum-research-latest/v1' || data.rows.length !== 7200 ||
+        data.native.models.length !== 5) throw Error('Evidence schema differs.');
+    return data;
+  })();
+  return publishedEvidence;
+}

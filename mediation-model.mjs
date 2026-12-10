@@ -8,6 +8,17 @@ export function replaySelection(data,through='all',model='all') {
   const rows=through==='all'?data.replay.aggregate:data.replay.stages.filter(r=>r.through===Number(through));
   return rows.filter(r=>model==='all'||r.model===model);
 }
+export function replayPrefix(data, through, model='all') {
+  if (through === 10) return replaySelection(data, 'all', model);
+  const fields = ['beforeJain','afterJain','beforeReward','afterReward','afterOracleAttainment'];
+  return replaySelection(data,'all',model).map(({model,strategy})=>{
+    const stages = data.replay.stages.filter(row=>row.model===model &&
+      row.strategy===strategy && row.through<=through);
+    const count = stages.reduce((total,row)=>total+row.count,0);
+    const means = fields.map(field=>[field,stages.reduce((total,row)=>total+row[field]*row.count,0)/count]);
+    return {model,strategy,count,...Object.fromEntries(means)};
+  });
+}
 export function jointPass(record,targets) {
   return record.oracleGapReduction+targets.tolerancePp>=targets.oracleGapReduction&&record.threatJain+targets.tolerancePp>=targets.threatJain;
 }

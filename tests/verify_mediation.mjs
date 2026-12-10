@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {assignmentKey,jointPass,prefixMetrics,recordedFrame,replaySelection,threatRewardDeltas,decisionRouteShares,simulateRouteChoices,recordedPair} from '../mediation-model.mjs';
+import {assignmentKey,jointPass,prefixMetrics,recordedFrame,replaySelection,threatRewardDeltas,decisionRouteShares,simulateRouteChoices,recordedPair,replayPrefix} from '../mediation-model.mjs';
 
 const root=new URL('../',import.meta.url);
 const read=p=>readFileSync(new URL(p,root));
@@ -20,6 +20,17 @@ for(const a of data.replay.aggregate){
   assert.equal(rows.length,4);assert.equal(rows.reduce((n,r)=>n+r.count,0),1200);
   for(const key of ['beforeJain','afterJain','beforeReward','afterReward','afterOracleAttainment'])assert.ok(Math.abs(rows.reduce((s,r)=>s+r.count*r[key],0)/1200-a[key])<1e-12);
   assert.ok(a.afterJain>a.beforeJain&&a.afterReward>a.beforeReward);
+}
+for (const through of [3,5,8,10]) {
+  for (const series of replayPrefix(data,through)) {
+    const source=data.replay.stages.filter(row=>row.model===series.model && row.strategy===series.strategy &&
+      row.through<=through);
+    assert.equal(series.count,120*through);
+    for (const metric of ['beforeJain','afterJain','beforeReward','afterReward','afterOracleAttainment']) {
+      const signedMean=source.reduce((sum,row)=>sum+row[metric]*row.count,0)/series.count;
+      assert.ok(Math.abs(series[metric]-signedMean)<1e-12);
+    }
+  }
 }
 assert.equal(replaySelection(data,'3').length,9);
 assert.ok(replaySelection(data,'5','iCPursuitNeuralUCB').every(r=>r.count===240));

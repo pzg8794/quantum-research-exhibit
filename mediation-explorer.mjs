@@ -1,8 +1,10 @@
-import {policyNames,strategyNames,threatNames,replaySelection,jointPass,assignmentKey,recordedFrame,prefixMetrics,threatRewardDeltas,decisionRouteShares,simulateRouteChoices,recordedPair} from './mediation-model.mjs?v=20261210-mediation-pair';
+import {policyNames,strategyNames,threatNames,replayPrefix,jointPass,assignmentKey,recordedFrame,prefixMetrics,threatRewardDeltas,decisionRouteShares,simulateRouteChoices,recordedPair} from './mediation-model.mjs?v=20261210-checkpoint-cycle';
+import {mountCheckpoint,checkpoints} from './checkpoint-cycle.mjs';
+import {loadLatestEvidence,summarize} from './latest-model.mjs?v=20261210-checkpoint-cycle';
 
 const root=document.getElementById('mediation-explorer');
 const P='iCPursuitNeuralUCB',E='iCEpochGreedyNeuralUCB';
-const state={policy:'all',stage:'all',metric:'Jain',display:'delta',study:165,assignment:0,frame:221,mediation:'M4',version:'v1'};
+const state={policy:'all',stage:10,metric:'Jain',display:'delta',study:165,assignment:0,frame:221,mediation:'M4',version:'v1'};
 const ink={M0:'#72818b',M1:'#00776e',M2:'#2863a5',M3:'#9d590d',M4v1:'#7855a0',M4v2:'#3b67ad',Epoch:'#3b67ad'};
 const f=(n,d=2)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const name=m=>policyNames[m]||m.replace('NeuralUCB','-NUCB');
@@ -13,32 +15,34 @@ let data,history;
 
 function remember(){
   const url=new URL(location.href);
-  for(const key of ['policy','stage','metric','display','study','assignment','mediation','version'])url.searchParams.set('med_'+key,String(state[key]));
+  for(const key of ['policy','metric','display','study','assignment','mediation','version'])url.searchParams.set('med_'+key,String(state[key]));
   historyReplace(url);
 }
 function historyReplace(url){window.history.replaceState(window.history.state,'',url);}
 function currentStudy(){return data.retrospective.find(r=>r.pipeline===state.study);}
 function selectedIndex(study){return study.evaluated.findIndex(r=>assignmentKey(r,data.threats)===assignmentKey(study.selection,data.threats));}
 
-function drawThreats(){
-  const order=data.threatProfile.policyOrder,colors=policyColors;
+function drawThreats(profile=data.threatProfile, count=240){
+  const order=profile.policyOrder,colors=policyColors;
+  document.getElementById('p165-threat-scope').textContent=
+    `P165 UCB · Mean reward per frame for three policies across ${count} matched conditions per attack.`;
   let out=svg('P165: recorded mean reward per frame across five threat regimes.',760,300);
-  const x=i=>90+145*i,y=v=>240-480*v;
-  for(let i=0;i<=4;i++)out+=`<path d="M70,${y(i/10)}H700" stroke="#e1e8eb"/><text x="57" y="${y(i/10)+4}" text-anchor="end">${(i/10).toFixed(1)}</text>`;
+  const x=i=>90+145*i,y=v=>240-390*v;
+  for(let i=0;i<=5;i++)out+=`<path d="M70,${y(i/10)}H700" stroke="#e1e8eb"/><text x="57" y="${y(i/10)+4}" text-anchor="end">${(i/10).toFixed(1)}</text>`;
   order.forEach((model,m)=>{
-    const points=data.threats.map((t,i)=>`${x(i)},${y(data.threatProfile.means[t][m])}`).join(' ');
+    const points=data.threats.map((t,i)=>`${x(i)},${y(profile.means[t][m])}`).join(' ');
     out+=`<polyline points="${points}" fill="none" stroke="${colors[m]}" stroke-width="3" stroke-dasharray="${['none','10 5','3 5'][m]}"/>`;
     data.threats.forEach((t,i)=>{
-      const cx=x(i),cy=y(data.threatProfile.means[t][m]),color=colors[m];
+      const cx=x(i),cy=y(profile.means[t][m]),color=colors[m];
       const mark=m===0?`<circle cx="${cx}" cy="${cy}" r="4.5" fill="${color}"/>`:m===1?`<rect x="${cx-4.5}" y="${cy-4.5}" width="9" height="9" fill="${color}"/>`:`<path d="M${cx},${cy-6}L${cx-5},${cy+4}L${cx+5},${cy+4}Z" fill="${color}"/>`;
-      out+=`<g><title>${name(model)} · ${threatNames[t]}: ${f(data.threatProfile.means[t][m],6)}</title>${mark}</g>`;
+      out+=`<g><title>${name(model)} · ${threatNames[t]}: ${f(profile.means[t][m],6)}</title>${mark}</g>`;
     });
   });
   data.threats.forEach((t,i)=>out+=`<text x="${x(i)}" y="270" text-anchor="middle">${t==='onlineadaptive'?'Online adapt.':threatNames[t]}</text>`);
   out+='</svg>';
-  out+=`<div class="legend">${order.map((m,i)=>`<span><i class="dot" style="background:${colors[i]}"></i>${name(m)}</span>`).join('')}</div><div class="table-scroll"><table><caption>Recorded mean reward / frame · 240 matched conditions per threat</caption><thead><tr><th>Policy</th>${data.threats.map(t=>`<th>${threatNames[t]}</th>`).join('')}</tr></thead><tbody>${order.map((m,i)=>`<tr><th scope="row">${name(m)}</th>${data.threats.map(t=>`<td>${f(data.threatProfile.means[t][i],3)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  out+=`<div class="legend">${order.map((m,i)=>`<span><i class="dot" style="background:${colors[i]}"></i>${name(m)}</span>`).join('')}</div><div class="table-scroll"><table><caption>Recorded mean reward / frame · ${count} matched conditions per threat</caption><thead><tr><th>Policy</th>${data.threats.map(t=>`<th>${threatNames[t]}</th>`).join('')}</tr></thead><tbody>${order.map((m,i)=>`<tr><th scope="row">${name(m)}</th>${data.threats.map(t=>`<td>${f(profile.means[t][i],3)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   document.getElementById('mediation-threat-chart').innerHTML=out;
-  const deltas=threatRewardDeltas(data);
+  const deltas=threatRewardDeltas({...data,threatProfile:profile});
   document.getElementById('mediation-threat-delta').innerHTML=`<table class="threat-delta"><caption>iCEpochGreedy minus iCPursuit · mean reward / frame</caption><thead><tr><th scope="col">Difference</th>${data.threats.map(threat=>`<th scope="col">${threatNames[threat]}</th>`).join('')}</tr></thead><tbody><tr><th scope="row">Epoch − Pursuit</th>${deltas.map(({delta})=>`<td class="${delta>0?'higher':delta<0?'lower':''}">${delta>0?'+':''}${f(delta,4)}</td>`).join('')}</tr></tbody></table>`;
   const contrasts=[
     ['iCEpochGreedy',deltas.filter(({delta})=>delta>0)],
@@ -47,11 +51,28 @@ function drawThreats(){
   ];
   document.getElementById('threat-contrast-summary').innerHTML=`<dl class="threat-contrasts">${contrasts.filter(([,regimes])=>regimes.length).map(([label,regimes])=>`<div><dt>${label}</dt><dd>${regimes.map(({threat})=>threatNames[threat]).join(' · ')}</dd></div>`).join('')}</dl>`;
 }
+async function setupThreatCheckpoints(earlier){
+  if(!earlier)return;
+  try{
+    const source=await loadLatestEvidence(earlier.dataset.sourceSha256);
+    const order=data.threatProfile.policyOrder;
+    const profiles=new Map(checkpoints.map(checkpoint=>{
+      const selected={...source,rows:source.rows.filter(row=>row.position<=checkpoint)};
+      const {cells}=summarize(selected,{allocator:'all',replay:'all',scale:'all',threat:'all',
+        metric:'rewardPerFrame'});
+      const means=Object.fromEntries(data.threats.map(threat=>[threat,order.map(model=>
+        cells.find(row=>row.model===model&&row.threat===threat).rewardPerFrame)]));
+      return [checkpoint,{policyOrder:order,means}];
+    }));
+    mountCheckpoint(document.getElementById('threat-checkpoints'),document.getElementById('threats'),
+      checkpoint=>drawThreats(profiles.get(checkpoint),24*checkpoint));
+  }catch(error){console.error(error);}
+}
 function drawReplay(){
-  const rows=replaySelection(data,state.stage,state.policy),models=data.replay.models.filter(m=>rows.some(r=>r.model===m));
+  const rows=replayPrefix(data,state.stage,state.policy),models=data.replay.models.filter(m=>rows.some(r=>r.model===m));
   const key=state.metric,count=rows[0].count,delta=state.display==='delta';
   const groups=models.map(model=>({model,rows:rows.filter(r=>r.model===model).sort((a,b)=>a.strategy.localeCompare(b.strategy))}));
-  const values=rows.flatMap(r=>delta?[r['after'+key]-r['before'+key]]:[r['before'+key],r['after'+key]]);
+  const values=checkpoints.flatMap(n=>replayPrefix(data,n,state.policy)).flatMap(r=>delta?[r['after'+key]-r['before'+key]]:[r['before'+key],r['after'+key]]);
   const lo=delta?Math.min(0,...values)*1.26:0,upper=Math.max(0,...values);
   const hi=upper>0?upper*(delta?1.26:1.16):lo===0?1:0;
   const width=760,height=groups.length*132+55,left=160,right=688,x=v=>left+(v-lo)/(hi-lo)*(right-left);
@@ -74,7 +95,7 @@ function drawReplay(){
     });
   });
   chart+=`<text x="${(left+right)/2}" y="${height-6}" text-anchor="middle">${axisLabel}</text></svg>`;
-  document.getElementById('mediation-replay-panel').innerHTML=`<p class="mediation-support"><strong>${count.toLocaleString()} conditions per policy/rule</strong> · ${state.stage==='all'?'positions 1–10':`positions ${data.replay.stages.find(r=>r.through===Number(state.stage)).positions.join(', ')}`}</p><div class="replay-results-grid">${chart}<div class="table-scroll"><table class="mediation-table"><caption>${absoluteLabel} · saved replay means</caption><thead><tr><th scope="col">Policy</th><th scope="col">M0</th><th scope="col">M1</th><th scope="col">M2</th><th scope="col">M3</th></tr></thead><tbody>${groups.map(g=>`<tr><th scope="row">${name(g.model)}</th><td>${f(g.rows[0]['before'+key],key==='Jain'?5:7)}</td>${g.rows.map(r=>`<td>${f(r['after'+key],key==='Jain'?5:7)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div><p class="mediation-interpretation">These estimates are descriptive means over the selected recorded conditions. Positions identify batches of conditions, not independent replicate trials.</p>`;
+  document.getElementById('mediation-replay-panel').innerHTML=`<p class="mediation-support"><strong>${count.toLocaleString()} conditions per policy/rule</strong> · positions 1–${state.stage}</p><div class="replay-results-grid">${chart}<div class="table-scroll"><table class="mediation-table"><caption>${absoluteLabel} · saved replay means</caption><thead><tr><th scope="col">Policy</th><th scope="col">M0</th><th scope="col">M1</th><th scope="col">M2</th><th scope="col">M3</th></tr></thead><tbody>${groups.map(g=>`<tr><th scope="row">${name(g.model)}</th><td>${f(g.rows[0]['before'+key],key==='Jain'?5:7)}</td>${g.rows.map(r=>`<td>${f(r['after'+key],key==='Jain'?5:7)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div><p class="mediation-interpretation">These estimates are descriptive means over the selected recorded conditions. Positions identify batches of conditions, not independent replicate trials.</p>`;
 }
 function fillAssignments(){
   const s=currentStudy(),select=document.getElementById('m4-assignment');
@@ -347,8 +368,8 @@ async function load(){
     data=await checked('./data/mediation-results.json',root.dataset.sourceSha256,'research-mediation-results/v1',150000);
     if(data.replay.aggregate.length!==9||data.retrospective.length!==2)throw Error('Mediation result scope differs.');
     const query=new URL(location.href).searchParams;
-    for(const key of ['policy','stage','metric','display','study','mediation','version']){
-      const control=document.getElementById(({policy:'med-policy',stage:'med-stage',metric:'med-metric',display:'med-display',study:'m4-study',mediation:'native-mediation',version:'native-version'})[key]);
+    for(const key of ['policy','metric','display','study','mediation','version']){
+      const control=document.getElementById(({policy:'med-policy',metric:'med-metric',display:'med-display',study:'m4-study',mediation:'native-mediation',version:'native-version'})[key]);
       const value=query.get('med_'+key);
       if([...control.options].some(o=>o.value===value)){state[key]=key==='study'?Number(value):value;control.value=value;}
     }
@@ -357,7 +378,7 @@ async function load(){
     if(query.has('med_assignment')&&Number.isInteger(chosen)&&chosen>=0&&chosen<32)state.assignment=chosen;
     drawThreats();drawReplay();fillAssignments();drawAssignment();drawNative();
     document.getElementById('native-pair-table').innerHTML=`<table class="mediation-table"><thead><tr><th>Constituent pair</th><th>Attainment</th><th>Route Jain</th><th>Routing gate</th><th>Fairness gate</th><th>Joint gate</th></tr></thead><tbody>${data.native.v2Pairs.map(r=>`<tr><th scope="row">${name(r.baseline)} + Epoch-greedy</th><td>${f(r.metrics.attainment)}%</td><td>${f(r.metrics.jain)}%</td><td>${r.evaluation.routingPass?'Met':'Missed'}</td><td>${r.evaluation.fairnessPass?'Met':'Missed'}</td><td>${r.evaluation.jointPass?'Met':'Missed'}</td></tr>`).join('')}</tbody></table>`;
-    for(const key of ['policy','stage','metric','display'])document.getElementById('med-'+key).addEventListener('change',event=>{state[key]=event.target.value;remember();drawReplay();});
+    for(const key of ['policy','metric','display'])document.getElementById('med-'+key).addEventListener('change',event=>{state[key]=event.target.value;remember();drawReplay();});
     document.getElementById('m4-study').addEventListener('change',event=>{state.study=Number(event.target.value);state.assignment=selectedIndex(currentStudy());fillAssignments();drawAssignment();remember();});
     document.getElementById('m4-assignment').addEventListener('change',event=>{state.assignment=Number(event.target.value);drawAssignment();remember();});
     document.getElementById('m4-recommended').addEventListener('click',()=>{state.assignment=selectedIndex(currentStudy());drawAssignment();remember();});
@@ -368,6 +389,10 @@ async function load(){
     document.getElementById('native-version').addEventListener('change',event=>{state.version=event.target.value;remember();drawNative();});
     document.getElementById('load-mediation-history').addEventListener('click',loadHistory);
     root.querySelectorAll('[disabled]').forEach(control=>{if(control.id!=='native-frame')control.disabled=false;});
+    mountCheckpoint(document.getElementById('replay-checkpoints'),document.getElementById('mediation'),checkpoint=>{
+      state.stage=checkpoint;
+      drawReplay();
+    });
     setupRecordedPlayback();
     setupRouteSimulation();
     root.dataset.ready='true';document.getElementById('mediation-status').textContent='Verified mediation results · nine full-scope M1–M3 means · 64 recorded M4 assignments · one original P165 native case';
@@ -376,6 +401,7 @@ async function load(){
       if(['threats','mediation','m4-analysis','decisions'].includes(id))document.getElementById(id).scrollIntoView({block:'start',behavior:'instant'});
     };
     const earlier=document.getElementById('latest-explorer');
+    setupThreatCheckpoints(earlier);
     if(!earlier||earlier.dataset.ready==='true')restoreAnchor();
     else{
       const observer=new MutationObserver(()=>{if(earlier.dataset.ready==='true'){observer.disconnect();restoreAnchor();}});

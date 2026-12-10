@@ -96,7 +96,7 @@ const document={getElementById(id){
   if(!elements.has(id))elements.set(id,{innerHTML:'',value:'',setAttribute(){},addEventListener(){},querySelectorAll(){return []}});
   return elements.get(id);
 }};
-const executable=readFileSync(new URL('latest-explorer.mjs',root),'utf8').replace(/^import[^\n]+\n/,'').split('async function load(){')[0];
+const executable=readFileSync(new URL('latest-explorer.mjs',root),'utf8').replace(/^import[^\n]+\n/gm,'').split('async function load(){')[0];
 const context={document,labels,colors,threatLabels,summarize,nativePrefix,threats,fixture:data,results:[]};
 runInNewContext(executable+`\ndata=fixture;for(const view of ['tradeoff','threats','learning','routes']){state.view=view;render();results.push({view,html:document.getElementById('latest-panel').innerHTML});}`,context);
 assert.equal(context.results.length,4);

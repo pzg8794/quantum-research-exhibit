@@ -8,6 +8,12 @@ The consolidated exhibit presents recorded Routing & Fairness and Quantum Kernel
 
 The grouped trade-off chart uses 18 matched P159 Default/Markov conditions at 4,000–8,000 frames. The two matrices have different populations: 60 Oracle-attainment conditions per cell at 4,000–22,000 frames and 18 route-Jain conditions per cell at 4,000–8,000 frames. The interactive P165 Adaptive panel retains its own scope. `tests/verify_poster.py` checks the displayed values and can compare the projection with both pinned original JSON files.
 
+## Cumulative checkpoints
+
+The cycle selects the first 3, 5, 8 or 10 saved run positions. Section 02 uses each family's own pinned prepared roster and averages the matched policy-to-Oracle reward percentages with equal weight per condition. The eight 10-run leaders reproduce the poster values exactly. `data/family-checkpoints.json` contains the leader, mean and condition count for each checkpoint. `tools/build_family_checkpoints.py` regenerates the projection from the eight pinned prepared files listed in the poster evidence. The pinned prepared rosters remain the source of record.
+
+P165 cohort summaries and attack comparisons use cumulative subsets of the public P165 outcome rows. P170 mediation uses condition-count-weighted means of the recorded batches. Fixed-case route playback, full-sweep retrospective assignments and the kernel study keep their original populations. Each checkpoint is a descriptive prefix of increasing horizons.
+
 ## Evidence inventory
 
 | Study | Public scientific product | Scope |

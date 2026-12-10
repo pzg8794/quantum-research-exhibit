@@ -50,6 +50,18 @@ def main():
             assert f"{row['awarded'][group]}/{row['offered'][group]}" in page
     assert 'Illustrative routes · schematic only' in page
 
+    raw = (ROOT / "data/family-checkpoints.json").read_bytes()
+    checkpoints = json.loads(raw)
+    assert checkpoints["schema"] == "quantum-research-family-checkpoints/v1"
+    assert len(checkpoints["families"]) == 8
+    for family, projection in zip(data["families"], checkpoints["families"], strict=True):
+        assert family["pipeline"] == projection["pipeline"]
+        assert set(projection["leaders"]) == {"3", "5", "8", "10"}
+        for position, leader in projection["leaders"].items():
+            assert leader["conditions"] == family["conditions"] * int(position) // 10
+        endpoint = projection["leaders"]["10"]
+        assert endpoint["model"] == family["model"] and endpoint["percent"] == family["percent"]
+    assert sha256(raw).hexdigest() in page
     assert len(data['families']) == len({row['pipeline'] for row in data['families']}) == 8
     for row in data['families']:
         card = re.search(rf'data-family-pipeline="{row["pipeline"]}">(.*?)</article>', page).group(1)
