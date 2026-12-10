@@ -159,3 +159,19 @@ body{font-size:16px}.draftbar{background:#e8eeed;font-size:12px}.mast .nav{font-
 .checkpoint-scale button{min-width:36px;min-height:34px;padding:5px 9px;border:1px solid #aebfca;border-radius:6px;background:var(--white);color:var(--navy);font:inherit;font-size:13px;cursor:pointer}
 .checkpoint-scale button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--white)}
 .checkpoint-scale .checkpoint-play{margin-left:3px;background:var(--exhibit-panel)}
+
+[data-active-checkpoint="3"]{--checkpoint-ink:#245880;--checkpoint-wash:#e6f0f7}
+[data-active-checkpoint="5"]{--checkpoint-ink:#186354;--checkpoint-wash:#e3f0eb}
+[data-active-checkpoint="8"]{--checkpoint-ink:#754d12;--checkpoint-wash:#f6eddc}
+[data-active-checkpoint="10"]{--checkpoint-ink:#634578;--checkpoint-wash:#efe8f4}
+.checkpoint-scale button[aria-pressed="true"]{background:var(--checkpoint-ink,var(--navy));border-color:var(--checkpoint-ink,var(--navy))}
+.checkpoint-readout{margin:10px 0 14px;padding:9px 13px;border-radius:6px;border-left:3px solid var(--checkpoint-ink,var(--line));background:var(--checkpoint-wash,var(--exhibit-panel));color:var(--navy);font-size:14px}
+.checkpoint-readout[hidden]{display:none}
+.checkpoint-readout strong{color:var(--checkpoint-ink,var(--navy))}
+#families .f-result .f-value{color:var(--checkpoint-ink,var(--navy))}
+#route-checkpoint-panel caption,#mediation-threat-chart caption{border-left:3px solid var(--checkpoint-ink,var(--line));background:var(--checkpoint-wash,var(--exhibit-panel))}
+.checkpoint-fixed{margin:6px 0 12px}
+.checkpoint-fixed button:disabled{background:#edf0f2;color:#5c6671;border-color:#d7dce0;min-height:27px;min-width:29px;padding:3px 6px;cursor:default}
+.checkpoint-fixed .checkpoint-scope{color:var(--muted);font-size:12px;margin-left:3px}
+#evidence .heatmap,#mediation-threat-chart svg,#mediation-replay-panel .replay-results-grid>svg,#m4-analysis-panel .m4-scatter-grid svg{border-top:3px solid var(--checkpoint-ink,var(--line));border-radius:6px}
+#m4-analysis-panel .m4-score-list strong{color:var(--checkpoint-ink,var(--navy))}

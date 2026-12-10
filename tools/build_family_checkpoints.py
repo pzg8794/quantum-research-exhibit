@@ -12,7 +12,7 @@ THREATS = {"none", "stochastic", "markov", "adaptive", "onlineadaptive"}
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def checkpoint_leaders(prepared, family):
+def roster_cells(prepared, expected_conditions):
     cells = defaultdict(dict)
     for record in prepared["records"].values():
         dimensions = record["dimensions"]
@@ -29,7 +29,7 @@ def checkpoint_leaders(prepared, family):
 
     coverage = prepared.get("coverage") or prepared["pipeline"]["coverage"]
     assert coverage["complete"] and coverage["observedOutcomes"] == coverage["expectedOutcomes"]
-    assert coverage["observedOutcomes"] == len(prepared["records"]) and len(cells) == family["conditions"]
+    assert coverage["observedOutcomes"] == len(prepared["records"]) and len(cells) == expected_conditions
     assert prepared["definition"]["runCount"] == 10
     contexts = {key[:3] for key in cells}
     assert set(cells) == {(*context, threat, position) for context in contexts
@@ -37,11 +37,16 @@ def checkpoint_leaders(prepared, family):
     roster = set(next(iter(cells.values())))
     assert all(set(scores) == roster and scores["Oracle"] > 0 for scores in cells.values())
 
+    return cells, roster - {"Oracle"}
+
+
+def checkpoint_leaders(prepared, family):
+    cells, learners = roster_cells(prepared, family["conditions"])
     leaders = {}
     for checkpoint in CHECKPOINTS:
         selected = [scores for key, scores in cells.items() if key[-1] <= checkpoint]
         ranks = {model: fmean(100 * row[model] / row["Oracle"] for row in selected)
-                 for model in roster - {"Oracle"}}
+                 for model in learners}
         winner = min(ranks, key=lambda model: (-ranks[model], model))
         leaders[str(checkpoint)] = {"model": winner, "percent": ranks[winner],
                                     "conditions": len(selected)}

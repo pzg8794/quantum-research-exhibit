@@ -1,6 +1,6 @@
 export const checkpoints = Object.freeze([3, 5, 8, 10]);
 
-const INTERVAL_MS = 7000;
+const INTERVAL_MS = 3500;
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const views = new Set();
 let checkpoint = 10;
@@ -24,6 +24,7 @@ function show(next) {
     for (const button of view.buttons) {
       button.setAttribute('aria-pressed', String(Number(button.value) === next));
     }
+    view.zone.dataset.activeCheckpoint = next;
     view.render(next);
   }
 }
@@ -45,17 +46,33 @@ const observer = new IntersectionObserver(entries => {
 document.addEventListener('visibilitychange', syncClock);
 motion.addEventListener('change', event => setPlaying(!event.matches));
 
-export function mountCheckpoint(container, zone, render) {
-  if (!container || !zone) return;
+function runLabel() {
   const label = document.createElement('span');
   label.textContent = 'Runs';
   label.className = 'checkpoint-label';
+  return label;
+}
+
+function runButton(count) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.value = String(count);
+  button.textContent = count;
+  button.setAttribute('aria-label', count + ' runs');
+  return button;
+}
+
+export function fixedCheckpointMarkup(scope) {
+  return `<div class="checkpoint-scale checkpoint-fixed" role="group" aria-label="Fixed evidence">
+    <span class="checkpoint-label">Runs</span>${checkpoints.map(count=>
+      `<button type="button" disabled aria-label="${count} runs">${count}</button>`).join('')}
+    <span class="checkpoint-scope">${scope}</span></div>`;
+}
+
+export function mountCheckpoint(container, zone, render) {
+  if (!container || !zone) return;
   const buttons = checkpoints.map(count => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.value = String(count);
-    button.textContent = count;
-    button.setAttribute('aria-label', count + ' runs');
+    const button = runButton(count);
     button.setAttribute('aria-pressed', String(count === checkpoint));
     button.addEventListener('click', () => {
       setPlaying(false);
@@ -68,9 +85,10 @@ export function mountCheckpoint(container, zone, render) {
   play.className = 'checkpoint-play';
   play.textContent = playing ? 'Pause cycle' : 'Play cycle';
   play.addEventListener('click', () => setPlaying(!playing));
-  container.replaceChildren(label, ...buttons, play);
+  container.replaceChildren(runLabel(), ...buttons, play);
   container.hidden = false;
   views.add({zone, render, buttons, play, visible:false});
   observer.observe(zone);
+  zone.dataset.activeCheckpoint = checkpoint;
   render(checkpoint);
 }

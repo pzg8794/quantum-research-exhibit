@@ -49,6 +49,30 @@ for(const study of data.retrospective){
     assert.ok(Math.abs(a.rewardPerFrame-rows.reduce((s,r)=>s+r.rewardPerFrame,0)/1200)<1e-12);
   }
 }
+const m4Bytes=read('data/m4-checkpoints.json');
+const projected=JSON.parse(m4Bytes);
+assert.equal(projected.schema,'quantum-research-m4-checkpoints/v1');
+assert.ok(html.includes(hash(m4Bytes)));
+for(const [checkpoint,studies] of Object.entries(projected.checkpoints)){
+  assert.deepEqual(studies.map(row=>row.pipeline),[165,170]);
+  for(const study of studies){
+    assert.equal(study.conditions,120*Number(checkpoint));
+    const original=data.retrospective.find(row=>row.pipeline===study.pipeline);
+    assert.deepEqual(study.evaluated.map(row=>row.choice),original.evaluated.map(row=>row.choice));
+    assert.equal(study.qualifiedMixed,study.evaluated.filter(row=>
+      new Set(Object.values(row.choice)).size>1&&jointPass(row,study.jointObjective)).length);
+    assert.equal(study.jointObjective.oracleGapReduction,Math.max(...study.fixed.map(row=>row.oracleGapReduction)));
+    assert.equal(study.jointObjective.threatJain,Math.max(...study.fixed.map(row=>row.threatJain)));
+    if(study.pipeline===165)for(const record of study.evaluated){
+      const rows=latest.rows.filter(row=>row.position<=Number(checkpoint)&&record.choice[row.threat]===row.model);
+      assert.equal(rows.length,study.conditions);
+      const means=data.threats.map(threat=>rows.filter(row=>row.threat===threat)
+        .reduce((sum,row)=>sum+row.rewardPerFrame,0)/(24*Number(checkpoint)));
+      assert.ok(Math.abs(record.threatJain-jain(means))<1e-10);
+      assert.ok(Math.abs(record.oracleGapReduction-rows.reduce((sum,row)=>sum+row.oracleAttainment,0)/rows.length)<1e-10);
+    }
+  }
+}
 assert.equal(history.frames,10000);assert.equal(history.availability.length,10000);assert.equal(history.traces.length,7);
 assert.deepEqual(data.native.network,latest.native.network);
 assert.deepEqual(history.traces.find(t=>t.id==='M0').route,history.traces.find(t=>t.id==='M1').route);

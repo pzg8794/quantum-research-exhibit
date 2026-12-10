@@ -1,4 +1,4 @@
-import {mountCheckpoint} from './checkpoint-cycle.mjs';
+import {mountCheckpoint} from './checkpoint-cycle.mjs?v=20261210-fast-checkpoints';
 
 const root = document.getElementById('families');
 const policies = {

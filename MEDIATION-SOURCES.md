@@ -42,6 +42,8 @@ At decision 221 (zero-based frame 220), availability mask 174 marks R1, R5 and R
 
 M4-v1 ends at `71.14747219818113%` Oracle attainment and `27.20748826693393%` route Jain. The focal native-feedback v2 pair ends at `68.32627572651815%` attainment and `83.92663871797696%` route Jain. Its joint targets are `75.73334685249529%` attainment and `83.15854515921468%` route Jain, so it improves the fairness target but misses the routing target. All four source-verified v2 constituent pairs miss their joint gate in this one case. Negative results remain visible.
 
+The 3-, 5- and 8-run assignment views use the same assignments and gate, recalculated on the first run positions of the pinned P165 and P170 rosters. The 10-run view uses the existing verified full-roster scores. `tools/build_m4_checkpoints.py` reproduces `data/m4-checkpoints.json` and checks all full-roster scores against the earlier public export.
+
 The assignment plot's threat-reward Jain and the native trace's route-selection Jain are different measurements over different populations. Neither alone establishes request-service equity or a universal policy ranking.
 
 ### Recorded checkpoint snapshots and route-choice simulation

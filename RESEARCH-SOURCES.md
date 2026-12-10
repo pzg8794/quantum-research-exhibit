@@ -12,7 +12,7 @@ The grouped trade-off chart uses 18 matched P159 Default/Markov conditions at 4,
 
 The cycle selects the first 3, 5, 8 or 10 saved run positions. Section 02 uses each family's own pinned prepared roster and averages the matched policy-to-Oracle reward percentages with equal weight per condition. The eight 10-run leaders reproduce the poster values exactly. `data/family-checkpoints.json` contains the leader, mean and condition count for each checkpoint. `tools/build_family_checkpoints.py` regenerates the projection from the eight pinned prepared files listed in the poster evidence. The pinned prepared rosters remain the source of record.
 
-P165 cohort summaries and attack comparisons use cumulative subsets of the public P165 outcome rows. P170 mediation uses condition-count-weighted means of the recorded batches. Fixed-case route playback, full-sweep retrospective assignments and the kernel study keep their original populations. Each checkpoint is a descriptive prefix of increasing horizons.
+P165 cohort summaries and attack comparisons use cumulative subsets of the public P165 outcome rows. P170 mediation uses condition-count-weighted means of the recorded batches. Section 06 recalculates the 32 retrospective assignment summaries and their fixed-policy targets for each cumulative prefix. The route networks, route concentration, native M4 targets and learning trajectories use the matched P165 position-4 recording. Their gray checkpoint scales identify that fixed scope. The kernel study retains its original population. Each checkpoint is a descriptive prefix of increasing horizons.
 
 ## Evidence inventory
 
