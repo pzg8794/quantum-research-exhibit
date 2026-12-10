@@ -1,8 +1,8 @@
-import {policyNames,strategyNames,threatNames,replaySelection,jointPass,assignmentKey,recordedFrame,prefixMetrics,threatRewardDeltas,decisionRouteShares,simulateRouteChoices} from './mediation-model.mjs?v=20261210-route-sim';
+import {policyNames,strategyNames,threatNames,replaySelection,jointPass,assignmentKey,recordedFrame,prefixMetrics,threatRewardDeltas,decisionRouteShares,simulateRouteChoices,recordedPair} from './mediation-model.mjs?v=20261210-mediation-pair';
 
 const root=document.getElementById('mediation-explorer');
 const P='iCPursuitNeuralUCB',E='iCEpochGreedyNeuralUCB';
-const state={policy:'all',stage:'all',metric:'Jain',display:'delta',study:165,assignment:0,frame:221,version:'v1'};
+const state={policy:'all',stage:'all',metric:'Jain',display:'delta',study:165,assignment:0,frame:221,mediation:'M4',version:'v1'};
 const ink={M0:'#72818b',M1:'#00776e',M2:'#2863a5',M3:'#9d590d',M4v1:'#7855a0',M4v2:'#3b67ad',Epoch:'#3b67ad'};
 const f=(n,d=2)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const name=m=>policyNames[m]||m.replace('NeuralUCB','-NUCB');
@@ -13,7 +13,7 @@ let data,history;
 
 function remember(){
   const url=new URL(location.href);
-  for(const key of ['policy','stage','metric','display','study','assignment','version'])url.searchParams.set('med_'+key,String(state[key]));
+  for(const key of ['policy','stage','metric','display','study','assignment','mediation','version'])url.searchParams.set('med_'+key,String(state[key]));
   historyReplace(url);
 }
 function historyReplace(url){window.history.replaceState(window.history.state,'',url);}
@@ -100,7 +100,7 @@ function drawAssignment(){
   document.getElementById('m4-assignment').value=String(state.assignment);
 }
 
-function networkMap(paths,frame,label){
+function networkMap(paths,label){
   const network=data.native.network,xx=network.nodes.map(n=>n[1]),yy=network.nodes.map(n=>n[2]);
   const x=v=>30+400*(v-Math.min(...xx))/(Math.max(...xx)-Math.min(...xx)),y=v=>250-220*(v-Math.min(...yy))/(Math.max(...yy)-Math.min(...yy));
   const nodes=new Map(network.nodes.map(n=>[n[0],[x(n[1]),y(n[2])]]));
@@ -114,25 +114,40 @@ function networkMap(paths,frame,label){
   for(const[id,pos]of nodes){const endpoint=id===1||id===14;out+=`<circle cx="${pos[0]}" cy="${pos[1]}" r="${endpoint?11:active.has(id)?8:5}" fill="${endpoint?'#172c46':active.has(id)?'#fff':'#e7edef'}" stroke="#8a9fae"/><text x="${pos[0]}" y="${pos[1]+4}" text-anchor="middle" style="fill:${endpoint?'white':'#172c46'};font-weight:700">${endpoint?(id===1?'S':'D'):id}</text>`;}
   return out+'</svg>';
 }
-function drawNative(){
-  const current=recordedFrame(data,history,state.frame),version=state.version,selection=current[version],m4=version==='v1'?'M4v1':'M4v2';
-  const status=r=>(current.mask&(1<<r))?'available':'disrupted';
-  const disabled=Array.from({length:8},(_,i)=>i).filter(i=>!(current.mask&(1<<i))).map(i=>'R'+(i+1));
-  const pursuitRoutes=[...new Set([current.routes.M0,current.routes.M1,current.routes.M3])];
-  const panels=[
-    {label:'M0 + M1 · M3',title:'Pursuit / Combined Objectives',paths:pursuitRoutes.map(route=>({route,color:status(route)==='disrupted'?'#aa4c4f':'#117e79',dashed:status(route)==='disrupted'})),caption:pursuitRoutes.map(route=>`${['M0','M1','M3'].filter(id=>current.routes[id]===route).join(' + ')}: R${route+1} (${status(route)}).`).join(' ')},
-    {label:'M2 · Performance First',title:status(current.routes.M2)==='available'?'Available Alternative':'Recorded M2 Choice',paths:[{route:current.routes.M2,color:status(current.routes.M2)==='available'?'#117e79':'#aa4c4f',dashed:status(current.routes.M2)==='disrupted'}],caption:`M2: R${current.routes.M2+1} (${status(current.routes.M2)}).`},
-    {label:`M4-${version} · Combined policies`,title:'Proposed versus applied',paths:[{route:selection.epoch,color:'#3b67ad',dashed:true},{route:selection.pursuit,color:'#117e79',dashed:true},{route:current.routes[m4],color:'#7855a0'}],caption:`Pursuit proposed R${selection.pursuit+1}; Epoch proposed R${selection.epoch+1}; applied R${current.routes[m4]+1} (${status(current.routes[m4])}). Reason: ${selection.reason}.`}
-  ];
-  document.getElementById('native-decision-panel').innerHTML=`<p class="native-disruption"><strong>Recorded decision ${current.frame.toLocaleString()}</strong> · zero-based frame ${current.frame-1} · ${disabled.length?disabled.join(', ')+' disrupted':'all eight routes available'}</p><div class="decision-grid">${panels.map(p=>`<article class="card decision-card"><p class="label">${p.label}</p><h3>${p.title}</h3>${networkMap(p.paths,current,p.title)}<p class="caption">${p.caption}</p></article>`).join('')}</div>`;
+function drawNativeFrame(){
+  const current=recordedFrame(data,history,state.frame);
+  const pair=recordedPair(current,state.mediation,state.version);
+  const labels={M0:'M0 · No mediation',M1:'M1 · Fairness-first',M2:'M2 · Performance-first',
+    M3:'M3 · Joint objectives',M4v1:'M4-v1 · Combined policies',M4v2:'M4-v2 · Combined policies'};
+  const disabled=data.native.network.routes.flatMap((_,i)=>current.mask&(1<<i)?[]:['R'+(i+1)]);
+  const panels=pair.routes.map(({id,route,available})=>{
+    const label=labels[id];
+    const selection=`R${route+1} · ${available?'available':'disrupted'}`;
+    const source=id==='M0'?'Original history':id.startsWith('M4')?'Executed combination':'Saved mediation replay';
+    const paths=[{route,color:available?(id==='M0'?'#117e79':ink[id]):'#aa4c4f',dashed:!available}];
+    const proposals=id.startsWith('M4')&&pair.proposals
+      ? `<p class="caption">Pursuit proposed R${pair.proposals.pursuit+1} · Epoch proposed R${pair.proposals.epoch+1} · ${pair.proposals.reason}</p>`
+      : '';
+    return `<article class="card decision-card"><p class="label">${source}</p><h3>${label}</h3>${networkMap(paths,label+': '+selection)}<p class="caption"><strong>Selected ${selection}</strong></p>${proposals}</article>`;
+  });
+  document.getElementById('native-decision-panel').innerHTML=`<p class="native-disruption"><strong>Recorded decision ${current.frame.toLocaleString()}</strong> · ${disabled.length?disabled.join(', ')+' disrupted':'all eight routes available'}</p><div class="grid2 native-pair">${panels.join('')}</div>`;
+  document.getElementById('native-frame').value=current.frame;
   document.getElementById('native-frame-value').textContent=current.frame.toLocaleString();
+  if(history)drawPrefix(current.frame,'M4'+state.version);
+}
+
+function drawNative(){
+  const {mediation,version}=state;
+  const m4='M4'+version;
+  const selected=mediation==='M4'?m4:mediation;
+  document.getElementById('native-version-label').hidden=mediation!=='M4';
+  drawNativeFrame();
   const metrics=data.native.metrics;
   document.getElementById('native-route-share').innerHTML=decisionRouteShares(metrics,1).map((row,index)=>`<div><div class="route-share-label"><span>${index===0?'iCPursuit':'iCEpochGreedy'} · R2</span><strong>${f(row.percent,1)}%</strong></div><meter class="${index===0?'pursuit':'epoch'}" min="0" max="100" value="${row.percent}" aria-label="${index===0?'iCPursuit':'iCEpochGreedy'}: R2 share" title="${row.chosen.toLocaleString()} of ${row.decisions.toLocaleString()} decisions">${f(row.percent,1)}%</meter></div>`).join('');
-  document.getElementById('native-final-table').innerHTML=`<div class="table-scroll"><table class="mediation-table"><thead><tr><th>Policy / strategy</th><th>Route Jain</th><th>Reward/frame</th><th>Attainment</th></tr></thead><tbody>${metrics.map(m=>`<tr class="${m.id===m4?'selected-native':''}"><th scope="row">${m.label}</th><td>${f(m.routeJain)}%</td><td>${f(m.rewardPerFrame,5)}</td><td>${f(m.oracleAttainment)}%</td></tr>`).join('')}</tbody></table></div>`;
+  document.getElementById('native-final-table').innerHTML=`<div class="table-scroll"><table class="mediation-table"><thead><tr><th>Policy / strategy</th><th>Route Jain</th><th>Reward/frame</th><th>Attainment</th></tr></thead><tbody>${metrics.map(m=>`<tr class="${m.id===selected?'selected-native':''}"><th scope="row">${m.label}</th><td>${f(m.routeJain)}%</td><td>${f(m.rewardPerFrame,5)}</td><td>${f(m.oracleAttainment)}%</td></tr>`).join('')}</tbody></table></div>`;
   const m=metrics.find(r=>r.id===m4),targetA=Math.max(...metrics.filter(r=>['M0','Epoch'].includes(r.id)).map(r=>r.oracleAttainment)),targetJ=Math.max(...metrics.filter(r=>['M0','Epoch'].includes(r.id)).map(r=>r.routeJain));
   const pass=m.oracleAttainment+1e-10>=targetA&&m.routeJain+1e-10>=targetJ;
   document.getElementById('native-joint-result').innerHTML=`<p class="native-gate">M4-${version}: <strong>${pass?'both targets met':'joint target missed'}</strong></p><div class="m4-score-list"><div><span>Recorded Oracle attainment</span><strong>${f(m.oracleAttainment)}%</strong><small>Strongest fixed target ${f(targetA)}%</small></div><div><span>Recorded route Jain</span><strong>${f(m.routeJain)}%</strong><small>Strongest fixed target ${f(targetJ)}%</small></div></div><p class="caption">${version==='v1'?'This original recorded combination falls below the strongest constituent on both objectives.':'Native-feedback v2 exceeds the route-Jain target but falls below the routing target in this case.'} This single-case execution is separate from the retrospective five-threat assignment.</p>`;
-  if(history)drawPrefix(current.frame,m4);
 }
 function drawPrefix(frames,m4){
   const metrics=prefixMetrics(history,frames);
@@ -173,7 +188,7 @@ async function loadHistory(){
       document.getElementById('native-frame').disabled=false;
       button.textContent='Saved history loaded';
       drawNative();
-      status.textContent='Verified saved history loaded · seven original 10,000-decision traces';
+      status.textContent='Verified saved history loaded. Play a window of up to 120 decisions starting at the slider.';
       return history;
     }catch(error){
       button.disabled=false;
@@ -185,6 +200,50 @@ async function loadHistory(){
     }
   })();
   return historyRequest;
+}
+
+function setupRecordedPlayback(){
+  const play=document.getElementById('native-play');
+  const loop=document.getElementById('native-loop');
+  const slider=document.getElementById('native-frame');
+  const status=document.getElementById('native-history-status');
+  let timer, first, last;
+
+  function pause(message){
+    clearInterval(timer);
+    timer=undefined;
+    play.textContent='Play comparison';
+    status.textContent=message;
+  }
+
+  play.addEventListener('click',async()=>{
+    if(timer){pause('Comparison paused.');return;}
+    play.disabled=true;
+    const source=await loadHistory();
+    play.disabled=false;
+    if(!source)return;
+    if(first===undefined){
+      first=state.frame;
+      last=Math.min(first+119,source.frames);
+    }
+    play.textContent='Pause comparison';
+    status.textContent=`Playing saved decisions ${first.toLocaleString()}–${last.toLocaleString()} under the same availability mask.`;
+    timer=setInterval(()=>{
+      if(state.frame===last){
+        if(!loop.checked){pause('Comparison complete.');first=undefined;return;}
+        state.frame=first;
+      }else{
+        state.frame+=1;
+      }
+      drawNativeFrame();
+    },125);
+  });
+  slider.addEventListener('input',event=>{
+    if(timer)pause('Comparison paused at the selected decision.');
+    first=undefined;
+    state.frame=Number(event.target.value);
+    drawNativeFrame();
+  });
 }
 
 function setupRouteSimulation(){
@@ -212,7 +271,7 @@ function setupRouteSimulation(){
       const {route,counts,meanHops,routeJain}=snapshot[id];
       const selection=route===null?'No available route':`Selected R${route+1}`;
       const paths=route===null?[]:[{route,color}];
-      return `<div class="card decision-card"><h3>${title}</h3>${networkMap(paths,snapshot,title+': '+selection)}<p><strong>${selection}</strong> · Mean hops ${meanHops===null?'—':f(meanHops)} · Route Jain ${routeJain===null?'—':f(routeJain,1)+'%'}</p><ul class="route-sim-counts" aria-label="Route selections">${counts.map((count,i)=>`<li>R${i+1} <strong>${count}</strong></li>`).join('')}</ul></div>`;
+      return `<div class="card decision-card"><h3>${title}</h3>${networkMap(paths,title+': '+selection)}<p><strong>${selection}</strong> · Mean hops ${meanHops===null?'—':f(meanHops)} · Route Jain ${routeJain===null?'—':f(routeJain,1)+'%'}</p><ul class="route-sim-counts" aria-label="Route selections">${counts.map((count,i)=>`<li>R${i+1} <strong>${count}</strong></li>`).join('')}</ul></div>`;
     }).join('');
     output.hidden=false;
   }
@@ -288,8 +347,8 @@ async function load(){
     data=await checked('./data/mediation-results.json',root.dataset.sourceSha256,'research-mediation-results/v1',150000);
     if(data.replay.aggregate.length!==9||data.retrospective.length!==2)throw Error('Mediation result scope differs.');
     const query=new URL(location.href).searchParams;
-    for(const key of ['policy','stage','metric','display','study','version']){
-      const control=document.getElementById(({policy:'med-policy',stage:'med-stage',metric:'med-metric',display:'med-display',study:'m4-study',version:'native-version'})[key]);
+    for(const key of ['policy','stage','metric','display','study','mediation','version']){
+      const control=document.getElementById(({policy:'med-policy',stage:'med-stage',metric:'med-metric',display:'med-display',study:'m4-study',mediation:'native-mediation',version:'native-version'})[key]);
       const value=query.get('med_'+key);
       if([...control.options].some(o=>o.value===value)){state[key]=key==='study'?Number(value):value;control.value=value;}
     }
@@ -305,10 +364,11 @@ async function load(){
     const choose=event=>{const button=event.target.closest('[data-m4-assignment]');if(button){state.assignment=Number(button.dataset.m4Assignment);drawAssignment();remember();}};
     root.addEventListener('click',choose);root.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)&&event.target.closest('[data-m4-assignment]')){event.preventDefault();choose(event);}});
     document.getElementById('m4-assignment-controls').addEventListener('change',event=>{const threat=event.target.dataset.choiceThreat;if(!threat)return;const choice={...currentStudy().evaluated[state.assignment].choice,[threat]:event.target.value};state.assignment=currentStudy().evaluated.findIndex(r=>data.threats.every(t=>r.choice[t]===choice[t]));drawAssignment();remember();});
+    document.getElementById('native-mediation').addEventListener('change',event=>{state.mediation=event.target.value;remember();drawNative();});
     document.getElementById('native-version').addEventListener('change',event=>{state.version=event.target.value;remember();drawNative();});
     document.getElementById('load-mediation-history').addEventListener('click',loadHistory);
-    document.getElementById('native-frame').addEventListener('input',event=>{state.frame=Number(event.target.value);drawNative();});
     root.querySelectorAll('[disabled]').forEach(control=>{if(control.id!=='native-frame')control.disabled=false;});
+    setupRecordedPlayback();
     setupRouteSimulation();
     root.dataset.ready='true';document.getElementById('mediation-status').textContent='Verified mediation results · nine full-scope M1–M3 means · 64 recorded M4 assignments · one original P165 native case';
     const restoreAnchor=()=>{

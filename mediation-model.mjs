@@ -35,6 +35,17 @@ export function recordedFrame(data,history,frame) {
   const i=frame-1;
   return {frame,mask:history.availability[i],routes:Object.fromEntries(history.traces.map(t=>[t.id,t.route[i]])),v1:{pursuit:history.v1.pursuit[i],epoch:history.v1.epoch[i],reason:history.v1.reason[i]},v2:{pursuit:history.v2.pursuit[i],epoch:history.v2.epoch[i],reason:history.v2.reason[i]}};
 }
+export function recordedPair(current, mediation, version) {
+  if (!['M1', 'M2', 'M3', 'M4'].includes(mediation) || !['v1', 'v2'].includes(version)) {
+    throw new RangeError('Invalid mediation comparison.');
+  }
+  const chosen = mediation === 'M4' ? 'M4' + version : mediation;
+  const routes = ['M0', chosen].map(id => {
+    const route = current.routes[id];
+    return {id, route, available:Boolean(current.mask & (1 << route))};
+  });
+  return {routes, proposals:mediation === 'M4' ? current[version] : null};
+}
 export function prefixMetrics(history,frames) {
   if(!Number.isInteger(frames)||frames<1||frames>10000)throw Error('Outside the recorded frame range.');
   return history.traces.map(t=>{

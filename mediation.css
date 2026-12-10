@@ -59,3 +59,5 @@
 .route-sim-counts{display:flex;flex-wrap:wrap;gap:6px 12px;padding:0;list-style:none;font-size:13px;font-variant-numeric:tabular-nums}
 .mediation-controls .route-sim-loop{display:flex;align-items:center;align-self:center;gap:6px}
 .route-sim-loop input{accent-color:var(--teal)}
+.mediation-controls [hidden]{display:none}
+.native-pair .decision-card h3{min-height:0}

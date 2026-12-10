@@ -1,6 +1,6 @@
 # M1–M4 mediation — scientific records and reproduction
 
-The public exhibit follows the owner's v6 prototype: threat profiles and a P165 M4 finding, four M1–M4 strategy cards, the P170 before/after replay comparison, the P170 M4 finding, an interactive assignment plot, and three recorded decision-network panels. Its experiment results come from verified saved scientific records. Section 07 also includes a labeled, browser-based route-choice example.
+The public exhibit follows the owner's v6 prototype: threat profiles and a P165 M4 finding, four M1–M4 strategy cards, the P170 before/after replay comparison, the P170 M4 finding, an interactive assignment plot, and a paired decision-network view. Its experiment results come from verified saved scientific records. Section 07 also includes a labeled, browser-based route-choice example.
 
 ## Download the actual scientific data
 
@@ -33,6 +33,8 @@ The source labels Oracle attainment as “Oracle Gap Reduction.” Here it is th
 ### P165 recorded native M4-v1/v2
 
 The recorded example is P165, Default, S1T, Adaptive, position 4, seed 21688: one network, one archived availability schedule and 10,000 decisions. It retains route choices that fail or remain disrupted.
+
+The decision viewer pairs the original M0 choice with one selected M1–M4 strategy at the same decision. M1–M3 come from the saved mediation replay. M4-v1 and M4-v2 show their executed histories and recorded proposals. Playback advances both panels through up to 120 consecutive decisions from the selected starting point and loops by default.
 
 The original learner histories retain their P120 lineage within the registered P165 comparison. Epoch-greedy and the combined M4 protocols have their separately matched source records. Source hashes retain that lineage; this registration does not create another independent experiment.
 

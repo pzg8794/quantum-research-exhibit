@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {assignmentKey,jointPass,prefixMetrics,recordedFrame,replaySelection,threatRewardDeltas,decisionRouteShares,simulateRouteChoices} from '../mediation-model.mjs';
+import {assignmentKey,jointPass,prefixMetrics,recordedFrame,replaySelection,threatRewardDeltas,decisionRouteShares,simulateRouteChoices,recordedPair} from '../mediation-model.mjs';
 
 const root=new URL('../',import.meta.url);
 const read=p=>readFileSync(new URL(p,root));
@@ -47,6 +47,20 @@ assert.throws(()=>recordedFrame(data,null,222));assert.throws(()=>recordedFrame(
 assert.equal(data.native.preview.mask,174);
 assert.deepEqual([data.native.preview.routes.M0,data.native.preview.routes.M2,data.native.preview.routes.M4v1,data.native.preview.routes.M4v2],[0,5,3,0]);
 assert.deepEqual([data.native.preview.v1.pursuit,data.native.preview.v1.epoch,data.native.preview.v2.pursuit,data.native.preview.v2.epoch],[7,3,0,2]);
+const preview=recordedFrame(data,history,221);
+for (const [strategy,version,id,route,available] of [
+  ['M1','v1','M1',0,false], ['M2','v1','M2',5,true], ['M3','v1','M3',0,false],
+  ['M4','v1','M4v1',3,true], ['M4','v2','M4v2',0,false]
+]) {
+  const pair=recordedPair(preview,strategy,version);
+  assert.deepEqual(pair.routes, [{id:'M0',route:0,available:false},{id,route,available}]);
+  assert.equal(pair.proposals,strategy==='M4'?preview[version]:null);
+}
+assert.throws(()=>recordedPair(preview,'M0','v1'),RangeError);
+for (const page of [html, read('routing.html').toString()]) {
+  assert.match(page, /id="native-loop"[^>]*checked/);
+  for (const id of ['native-mediation','native-play','native-frame']) assert.ok(page.includes(`id="${id}"`));
+}
 for(const frames of [1,221,1000,10000]){
   const computed=prefixMetrics(history,frames);
   for(const m of computed){assert.equal(m.routeCounts.reduce((s,n)=>s+n,0),frames);assert.ok(Number.isFinite(m.oracleAttainment));assert.ok(m.routeJain>=12.5&&m.routeJain<=100);}

@@ -11,11 +11,11 @@
 <link rel="canonical" href="https://pzg8794.github.io/quantum-research-exhibit/routing.html">
 <link rel="stylesheet" href="styles.css?v=20261207-findings">
 <link rel="stylesheet" href="research.css?v=20261209-muted">
-<link rel="stylesheet" href="mediation.css?v=20261210-route-sim">
+<link rel="stylesheet" href="mediation.css?v=20261210-mediation-pair">
 <link rel="stylesheet" href="project-pages.css">
 <link rel="stylesheet" href="portfolio-navigation.css">
 <script type="module" src="latest-explorer.mjs?v=20261210-checkpoints"></script>
-<script type="module" src="mediation-explorer.mjs?v=20261210-route-sim"></script>
+<script type="module" src="mediation-explorer.mjs?v=20261210-mediation-pair"></script>
 </head>
 <body class="project-page routing-project"><a class="skip" href="#main">Skip to content</a>
 <div class="draftbar"><div class="wrap"><span>RESEARCH PORTFOLIO · PITER GARCIA</span><span>Read-only exhibits · No sign-in</span></div></div>
@@ -126,7 +126,17 @@
 
 <section class="prototype-section" id="m4-analysis" aria-labelledby="m4-title"><div class="section-head"><div><p class="eyebrow section-num" data-num="06">Retrospective analysis · P165 / P170</p><h2 id="m4-title">Threat-conditioned policy assignment</h2></div><p>Each study evaluates all 32 assignments of informed pursuit and epoch-greedy across five threat regimes. Select an assignment to inspect its scores against the fixed-policy reference on each objective.</p></div><article class="card m4-analysis"><div class="mediation-controls"><label>M4 study<select id="m4-study" disabled><option value="165">P165 · UCB</option><option value="170">P170 · Hybrid</option></select></label><label>Recorded assignment<select id="m4-assignment" disabled></select></label><button id="m4-recommended" type="button" disabled>Show source-selected assignment</button></div><div id="m4-assignment-controls" class="assignment-controls"></div><div id="m4-analysis-panel" aria-live="polite">Loading saved assignment evaluations…</div><p class="caption">Oracle attainment averages same-condition policy-to-Oracle reward percentages. Threat-reward Jain measures balance across the five regime-level mean rewards, not balance across routes. The joint criterion requires matching or exceeding the stronger fixed-policy result on each metric. These retrospective assignments use recorded outcomes; they do not demonstrate prospective policy selection. <a href="data/mediation-results.json" download>All 64 P165/P170 assignment evaluations · JSON</a> · <a href="MEDIATION-SOURCES.md">Definitions and verification</a></p></article></section>
 
-<section class="prototype-section" id="decisions"><div class="section-head"><div><p class="eyebrow section-num" data-num="07">Recorded decisions</p><h2>Route choices under<br>a common availability mask</h2></div><p>P165 UCB · Default allocator · Adaptive disruption. The panels share the recorded topology and availability mask. Highlights identify saved proposals and applied routes.</p></div><div class="mediation-controls"><label>Recorded M4 version<select id="native-version" disabled><option value="v1">M4-v1 · original recorded combination</option><option value="v2">M4-v2 · native-policy feedback</option></select></label><button id="load-mediation-history" type="button" disabled>Load all 10,000 saved decisions</button><label class="native-frame-control">Recorded decision<input id="native-frame" type="range" min="1" max="10000" step="1" value="221" disabled><output id="native-frame-value" for="native-frame">221</output></label></div><p id="native-history-status" class="source-status" role="status">The source-verified preview shows decision 221 (zero-based frame 220). Full history loads only on request.</p><div id="native-decision-panel">Loading the recorded decision…</div>
+<section class="prototype-section" id="decisions"><div class="section-head"><div><p class="eyebrow section-num" data-num="07">Recorded decisions</p><h2>Route choices under<br>a common availability mask</h2></div><p>P165 UCB · Default allocator · Adaptive disruption. Compare the unmediated baseline with one strategy on the same topology and route availability.</p></div>
+<div class="mediation-controls">
+<label>Mediation<select id="native-mediation" disabled><option value="M1">M1 · Fairness-first</option><option value="M2">M2 · Performance-first</option><option value="M3">M3 · Joint objectives</option><option value="M4" selected>M4 · Combined policies</option></select></label>
+<label id="native-version-label">M4 version<select id="native-version" disabled><option value="v1">M4-v1 · original protocol</option><option value="v2">M4-v2 · native feedback</option></select></label>
+<button id="native-play" type="button" disabled>Play comparison</button>
+<label class="route-sim-loop"><input id="native-loop" type="checkbox" checked> Loop playback</label>
+<button id="load-mediation-history" type="button" disabled>Load all 10,000 saved decisions</button>
+<label class="native-frame-control">Recorded decision<input id="native-frame" type="range" min="1" max="10000" step="1" value="221" disabled><output id="native-frame-value" for="native-frame">221</output></label>
+</div>
+<p id="native-history-status" class="source-status" role="status">The preview shows saved decision 221. Play a window of up to 120 decisions starting at the slider.</p>
+<div id="native-decision-panel">Loading the recorded decision…</div>
 <article class="card route-simulation" id="route-checkpoint" aria-labelledby="route-checkpoint-title">
 <p class="eyebrow">Recorded checkpoint snapshot</p>
 <h3 id="route-checkpoint-title">How performance changes as runs are added</h3>
