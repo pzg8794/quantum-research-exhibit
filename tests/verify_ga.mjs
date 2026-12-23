@@ -9,9 +9,9 @@ globalThis.document = {querySelector(selector) {
   if (selector==='#ga-values') return {content:{textContent:JSON.stringify(data)}};
   const panel = panels[selector] = {controls:Object.entries({replay:"all",count:"10",threat:"0",allocator:"All",scale:"all"}).map(([name,value])=>({name,value})), output:{}};
   return {
-    querySelectorAll:()=>panel.controls,
+    querySelectorAll:target=>target==="select"?panel.controls:[],
     querySelector:target=>target==='button'?{addEventListener(){}}:panel.output,
-    addEventListener(event,listener){panel.change=listener;}
+    addEventListener(event,listener){panel[event]=listener;}
   };
 }};
 await import('../ga-explorer.mjs');
@@ -30,7 +30,7 @@ for (const replay of ['T','Tb','all']) for (const count of [3,5,8,10]) {
     const csv = decodeURIComponent(html.match(/charset=utf-8,([^"]+)/)[1]);
     const expected = 5*count*(allocator==='All'?4:1)*(scale==='all'?3:1)*(replay==='all'?2:1);
     assert.equal(csv.split('\r\n').length,expected+1);
-    assert.equal(html.match(/<circle /g).length,4*count);
+    assert.equal(html.match(/<circle /g).length,2*count);
   }
   for (let threat=0;threat<=5;threat++) {
     const html = render('#ga-external',{replay,count,threat});

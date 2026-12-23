@@ -13,9 +13,9 @@
 <link rel="stylesheet" href="research.css?v=20261210-p165-recovery">
 <link rel="stylesheet" href="mediation.css?v=20261210-mediation-pair">
 <link rel="stylesheet" href="project-pages.css">
-<link rel="stylesheet" href="ga-results.css?v=3">
+<link rel="stylesheet" href="ga-results.css?v=4">
 <link rel="stylesheet" href="portfolio-navigation.css">
-<script type="module" src="ga-explorer.mjs?v=3"></script>
+<script type="module" src="ga-explorer.mjs?v=4"></script>
 </head>
 <body class="project-page threat-aware-routing"><a class="skip" href="#main">Skip to content</a>
 <div class="draftbar"><div class="wrap"><span>RESEARCH PORTFOLIO · PITER GARCIA</span><span>Read-only exhibits · No sign-in</span></div></div>
@@ -83,8 +83,8 @@
 </section>
 <section id="findings" class="section ga-results"><div class="wrap">
   <div class="section-head"><div><p class="eyebrow section-num" data-num="02">Primary study · Hybrid P159</p><h2>Which selector loses ground?</h2></div>
-  <p>With the default allocator and base-horizon replay, EXP3 trails G under Adaptive disruption but leads under OnlineAdaptive disruption. Both use NeuralUCB within each route. Change the settings to see whether the reversal holds.</p></div>
-  <div class="ga-panel" id="ga-hybrid"><div class="ga-controls">
+  <p>With the default allocator and base-horizon replay, EXP3 trails G under Adaptive disruption but leads under OnlineAdaptive disruption. Both use NeuralUCB within each route. Try another allocator, or play the saved horizons to see when the lead changes.</p></div>
+  <div class="ga-panel" id="ga-hybrid"><div class="ga-tabs" role="group" aria-label="Finding views"><button type="button" data-view="0" aria-pressed="true">Policy reversal</button><button type="button" data-view="1" aria-pressed="false">Across threats</button><button type="button" data-view="2" aria-pressed="false">Allocator map</button><button type="button" data-view="3" aria-pressed="false">Horizon replay</button></div><div class="ga-controls">
   <label>Allocator<select name="allocator"><option value="Default">Default</option><option value="Dynamic">Dynamic</option><option value="Random">Random</option><option value="ThompsonSampling">ThompsonSampling</option><option value="All">All</option></select></label>
   <label>Replay<select name="replay"><option value="Tb">Tb</option><option value="T">T</option><option value="all">T + Tb</option></select></label>
   <label>Positions<select name="count"><option value="5">1–5</option><option value="3">1–3</option><option value="8">1–8</option><option value="10">1–10</option></select></label>
@@ -95,7 +95,7 @@
   <section class="section ga-results" id="cross-testbeds"><div class="wrap">
   <div class="section-head"><div><p class="eyebrow section-num" data-num="03">External testbeds</p><h2>Does the pattern travel?</h2></div>
   <p>At ten positions, informed Pursuit leads the four policies on average on all three testbeds. Its margin over the runner-up is smallest on QuARC. Select a threat to see where the ordering changes.</p></div>
-  <div id="ga-external" class="ga-panel"><div class="ga-controls">
+  <div id="ga-external" class="ga-panel"><div class="ga-tabs" role="group" aria-label="Finding views"><button type="button" data-view="0" aria-pressed="true">Policy rankings</button><button type="button" data-view="1" aria-pressed="false">Threat gaps</button><button type="button" data-view="2" aria-pressed="false">Checkpoint race</button></div><div class="ga-controls">
   <label>Disruption<select name="threat"><option value="0">All threats</option><option value="1">None</option><option value="2">Stochastic</option><option value="3">Markov</option><option value="4">Adaptive</option><option value="5">OnlineAdaptive</option></select></label>
   <label>Replay<select name="replay"><option value="all">T + Tb</option><option value="T">T</option><option value="Tb">Tb</option></select></label><label>Positions<select name="count"><option value="10">1–10</option><option value="8">1–8</option><option value="5">1–5</option><option value="3">1–3</option></select></label><button type="button">Reset</button></div>
   <div class="ga-output"><p>Informed Pursuit: Chaudhary 75.62%, QBGP 76.58%, QuARC 42.26%.</p></div></div>

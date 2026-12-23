@@ -55,12 +55,17 @@ const select = (name,label,options) => `<label>${label}<select name="${name}">${
 const positions = [10,8,5,3].map(value=>[value,'1–'+value]);
 const replays = [['all','T + Tb'],['T','T'],['Tb','Tb']];
 
+function views(labels) {
+  return `<div class="ga-tabs" role="group" aria-label="Finding views">${labels.map((label,index)=>
+    `<button type="button" data-view="${index}" aria-pressed="${!index}">${label}</button>`).join('')}</div>`;
+}
+
 export function routingFindings() {
   const data = routingData();
   return `<section id="findings" class="section ga-results"><div class="wrap">
   <div class="section-head"><div><p class="eyebrow section-num" data-num="02">Primary study · Hybrid P159</p><h2>Which selector loses ground?</h2></div>
-  <p>With the default allocator and base-horizon replay, EXP3 trails G under Adaptive disruption but leads under OnlineAdaptive disruption. Both use NeuralUCB within each route. Change the settings to see whether the reversal holds.</p></div>
-  <div class="ga-panel" id="ga-hybrid"><div class="ga-controls">
+  <p>With the default allocator and base-horizon replay, EXP3 trails G under Adaptive disruption but leads under OnlineAdaptive disruption. Both use NeuralUCB within each route. Try another allocator, or play the saved horizons to see when the lead changes.</p></div>
+  <div class="ga-panel" id="ga-hybrid">${views(["Policy reversal","Across threats","Allocator map","Horizon replay"])}<div class="ga-controls">
   ${select('allocator','Allocator',['Default','Dynamic','Random','ThompsonSampling','All'].map(value=>[value,value]))}
   ${select('replay','Replay',[replays[2],replays[1],replays[0]])}
   ${select('count','Positions',[positions[2],positions[3],positions[1],positions[0]])}
@@ -71,7 +76,7 @@ export function routingFindings() {
   <section class="section ga-results" id="cross-testbeds"><div class="wrap">
   <div class="section-head"><div><p class="eyebrow section-num" data-num="03">External testbeds</p><h2>Does the pattern travel?</h2></div>
   <p>At ten positions, informed Pursuit leads the four policies on average on all three testbeds. Its margin over the runner-up is smallest on QuARC. Select a threat to see where the ordering changes.</p></div>
-  <div id="ga-external" class="ga-panel"><div class="ga-controls">
+  <div id="ga-external" class="ga-panel">${views(["Policy rankings","Threat gaps","Checkpoint race"])}<div class="ga-controls">
   ${select('threat','Disruption',['All threats','None','Stochastic','Markov','Adaptive','OnlineAdaptive'].map((title,index)=>[index,title]))}
   ${select('replay','Replay',replays)}${select('count','Positions',positions)}<button type="button">Reset</button></div>
   <div class="ga-output"><p>Informed Pursuit: Chaudhary 75.62%, QBGP 76.58%, QuARC 42.26%.</p></div></div>

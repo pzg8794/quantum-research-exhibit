@@ -14,8 +14,8 @@ export function buildScopePages() {
         ['#approach', 'Research Approach'],
         ['#sources', 'Evidence & Sources'],
       ],
-      styles: ['ga-results.css?v=3'],
-      scripts: ['ga-explorer.mjs?v=3'],
+      styles: ['ga-results.css?v=4'],
+      scripts: ['ga-explorer.mjs?v=4'],
       theme: 'evidence',
       body: `<div style="--accent:#2863a5;--tint:#e9eff6">
 <section class="hero"><div class="wrap"><div class="hero-copy"><p class="eyebrow">Graduate Assistant Research / Quantum Networks</p><h1>Threat-Aware<br>Adaptive Routing<br><span>for Quantum Networks.</span></h1>
