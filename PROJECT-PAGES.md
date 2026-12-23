@@ -17,11 +17,14 @@ node tools/build-project-pages.mjs --check
 python3 -B tests/verify_portfolio.py
 python3 -B tests/verify_research.py
 python3 -B tests/verify_poster.py
+node tests/verify_ga.mjs
 node tests/verify_latest.mjs
 node tests/verify_mediation.mjs
 node tests/verify_presentation.mjs
 python3 -B tests/verify_exhibit.py
 ```
+
+The [GA routing exhibit](GA-EVIDENCE.md) derives its page structure from the Fairness template. Its eight sections use routing-only summaries, matched policy comparisons and the recorded G/EXP3 trace. The shared checkpoint cycle controls sections 02, 04 and 05; the other explorers have separate selectors.
 
 The static generator owns the common shell; page modules own each exhibit’s content. The fairness page reuses the original article’s scientific markup and renderers. The kernel page uses the existing held-out and analytic replay renderer and same-origin source exports. The prototype’s static result transcriptions do not generate measurements. Data, source manifests and the historical portal snapshot are not rebuilt by this command.
 

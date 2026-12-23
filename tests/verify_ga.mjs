@@ -1,9 +1,40 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {routingData} from '../tools/portfolio/routing-findings.mjs';
 
 const data = routingData();
 const keys = new Set(data.hybrid.map(row=>JSON.stringify(row.slice(0,5))));
 assert.equal(keys.size,1200);
+const source = readFileSync(new URL('../data/latest-findings.json',import.meta.url));
+const hash = createHash('sha256').update(source).digest('hex');
+assert(readFileSync(new URL('../ga-recording.mjs',import.meta.url),'utf8').includes(hash));
+const native = JSON.parse(source).native;
+const corrected = JSON.parse(readFileSync(new URL('../data/corrected-grids.json',import.meta.url)))['165'];
+const rates = corrected.rates.find(([allocator,mode,scale,threat,position]) =>
+  allocator==='Default' && mode==='T' && scale===1 && threat==='adaptive' && position===4)[5];
+for (const name of ['Oracle','GNeuralUCB','EXPNeuralUCB']) {
+  const trace = native.models.find(row=>row.model===name);
+  const totals = name==='Oracle'?native.oracleCumulativeReward:trace.cumulativeReward;
+  assert.equal(totals.length,10000);
+  assert(Math.abs(totals.at(-1)/10000-rates[corrected.order.indexOf(name)])<1e-12);
+  if(name!=='Oracle') {
+    assert.equal(trace.route.length,10000);
+    assert(trace.route.every(index=>native.network.routes[index]));
+  }
+}
+for (const [threat,delta] of [[3,'-5.18'],[4,'3.74']]) {
+  const pairs=data.hybrid.filter(([method,replay,,rule,run])=>method==='Default'&&replay==='Tb'&&rule===threat&&run<=5);
+  assert.equal(pairs.length,15);
+  assert.equal(pairs.filter(row=>row[6]>row[5]).length,7);
+  assert.equal((pairs.reduce((sum,row)=>sum+row[6]-row[5],0)/15).toFixed(2),delta);
+}
+for (const cutoff of [3,5,8,10]) {
+  for (const method of ['Default','Dynamic','Random','ThompsonSampling']) for(let rule=0;rule<5;rule++) {
+    const selection=data.hybrid.filter(([allocator,,,threat,run])=>method===allocator&&rule===threat&&run<=cutoff);
+    assert.equal(selection.length,6*cutoff);
+  }
+}
 const panels = {};
 globalThis.document = {querySelector(selector) {
   if (selector==='#ga-values') return {content:{textContent:JSON.stringify(data)}};

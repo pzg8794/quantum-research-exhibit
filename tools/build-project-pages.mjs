@@ -70,7 +70,7 @@ home.body += `<section class="section" id="research-command-center"><div class="
   <div><h2>Research Command Center</h2><p>Inspect timestamped, verified saved-experiment progress. No sign-in or live worker controls.</p></div>
   <a class="btn" href="research-command-center.html">Explore saved progress →</a>
 </div></div></section>`;
-const definitions = [home, buildFairness(source), buildKernel(source), ...buildScopePages()];
+const definitions = [home, buildFairness(source), buildKernel(source), ...buildScopePages(source)];
 if (definitions.length !== pages.length || new Set(definitions.map(page => page.name)).size !== pages.length ||
     pages.some(([name]) => !definitions.some(page => page.name === name))) {
   throw new Error('The portfolio must contain the overview and all four project pages exactly once.');
