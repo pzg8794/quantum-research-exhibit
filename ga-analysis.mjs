@@ -1,5 +1,9 @@
 import {mean,selectRows,threats} from './latest-model.mjs?v=20261210-fast-checkpoints';
 
+export const policies = Object.freeze(['GNeuralUCB','EXPNeuralUCB','CPursuitNeuralUCB','iCPursuitNeuralUCB','iCEpochGreedyNeuralUCB']);
+export const palette = ['#265d9d','#08756b','#a65915','#76549d','#a23251'];
+export const scoresFor = row => [...row.slice(5,9),row[12]];
+
 export const families = {
   141:['GNeuralUCB','EXPNeuralUCB','EXPUCB'],
   142:['CPursuit','CEpsilonGreedy','CThompsonSampling','CEXP4','CEpochGreedy'],
@@ -33,7 +37,7 @@ export function cohortRows(cases) {
 export function matchedRows(matched,count,filters,historiesOnly=false) {
   return selectMatched(matched,count,filters).filter(row=>!historiesOnly||row[11]).flatMap(row=>{
     const [allocator,replay,scale,rule,position]=row;
-    return row.slice(5,9).map((oracleAttainment,policy)=>({
+    return scoresFor(row).map((oracleAttainment,policy)=>({
       allocator,replay,scale,position,threat:threats[rule],policy,oracleAttainment,
       rewardPerFrame:oracleAttainment*row[9]/100
     }));
@@ -53,7 +57,7 @@ export function trajectory(rows, selection) {
 }
 
 export function inSuite(row,count) {
-  return count===5 || (count===3 && row[10]);
+  return [3,5,8,10].includes(count) && row[4]<=count;
 }
 
 export function selectMatched(matched,count,selection) {
@@ -74,7 +78,8 @@ export function routeSummary(matched,count,replay) {
       points:mean(paired.map(row=>row[11][policy][1][path]))
     }))
   });
-  return {count,settings:paired.length,results:[summarize(0),summarize(1)]};
+  const means=policies.map((_,index)=>mean(paired.map(row=>scoresFor(row)[index])));
+  return {count,settings:paired.length,means,results:[summarize(0),summarize(1)]};
 }
 
 export function paperFigures(matched) {
@@ -90,12 +95,12 @@ export function paperFigures(matched) {
   return {fixedScores,replayMeans,horizonMean};
 }
 
-export function commonThreats(matched,count) {
+export function commonThreats(matched,count,rules=threats.map((_,index)=>index)) {
   const settings=new Map();
   for(const row of matched.filter(row=>inSuite(row,count))) {
     const key=JSON.stringify([row[0],row[1],row[2],row[4]]);
     if(!settings.has(key))settings.set(key,new Map());
     settings.get(key).set(row[3],row);
   }
-  return [...settings.values()].filter(group=>group.size===threats.length).flatMap(group=>[...group.values()]);
+  return [...settings.values()].filter(group=>rules.every(rule=>group.has(rule))).flatMap(group=>rules.map(rule=>group.get(rule)));
 }

@@ -3,24 +3,35 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {routingData} from '../tools/portfolio/routing-findings.mjs';
 
-import {compareNative,cohortRows,matchedRows,trajectory,paperFigures,selectMatched,routeSummary,commonThreats} from '../ga-analysis.mjs';
+import {policies,compareNative,cohortRows,matchedRows,trajectory,paperFigures,selectMatched,routeSummary,commonThreats} from '../ga-analysis.mjs';
 
 const data = routingData();
 const {fixedScores,replayMeans,horizonMean}=paperFigures(data.matched);
 const all={allocator:'all',replay:'all',scale:'all',threat:'all'};
-assert.equal(new Set(data.matched.map(row=>JSON.stringify(row.slice(0,5)))).size,491);
-for(const [count,settings,paths,common] of [[3,143,30,22],[5,491,79,90]]) {
+assert.equal(new Set(data.matched.map(row=>JSON.stringify(row.slice(0,5)))).size,620);
+assert.deepEqual(policies,['GNeuralUCB','EXPNeuralUCB','CPursuitNeuralUCB','iCPursuitNeuralUCB','iCEpochGreedyNeuralUCB']);
+const narrow=data.matched.filter(row=>row[10]);
+assert.equal(narrow.length,143);
+assert.equal(narrow.filter(row=>row[11]).length,123);
+assert.equal(commonThreats(narrow,3).length,110);
+const scoresByCut={
+  3:['79.39','79.28','79.64','79.74','81.09'],
+  5:['81.25','80.41','81.54','80.40','81.96'],
+  8:['75.93','75.37','79.47','78.61','80.05'],
+  10:['72.57','72.59','77.85','76.20','78.29']
+};
+for(const [count,settings,paths,common] of [[3,275,235,50],[5,491,423,90],[8,564,496,90],[10,620,552,90]]) {
   const sample=selectMatched(data.matched,count,all);
   assert.equal(sample.length,settings);
   assert.equal(sample.filter(row=>row[11]).length,paths);
   assert.equal(routeSummary(sample,count,'all').settings,paths);
   const flat=matchedRows(data.matched,count,all);
-  assert.equal(flat.length,settings*4);
-  assert.equal(matchedRows(data.matched,count,all,true).length,paths*4);
-  const scores=[0,1,2,3].map(policy=>(
+  assert.equal(flat.length,settings*5);
+  assert.equal(matchedRows(data.matched,count,all,true).length,paths*5);
+  const scores=[0,1,2,3,4].map(policy=>(
     flat.filter(row=>row.policy===policy).reduce((total,row)=>total+row.oracleAttainment,0)/settings
   ).toFixed(2));
-  assert.deepEqual(scores,count===3?['72.62','73.37','72.59','71.40']:['81.25','80.41','81.54','80.40']);
+  assert.deepEqual(scores,scoresByCut[count]);
   const shared=commonThreats(data.matched,count);
   for(const rule of [0,1,2,3,4])assert.equal(shared.filter(row=>row[3]===rule).length,common);
   for(const row of sample){
@@ -33,7 +44,7 @@ for(const [count,settings,paths,common] of [[3,143,30,22],[5,491,79,90]]) {
     }
   }
   const stochastic=selectMatched(sample,count,{...all,threat:'stochastic'});
-  assert(stochastic.length>0 && routeSummary(stochastic,count,'all')===null);
+  assert(stochastic.length>0 && routeSummary(stochastic,count,'all').settings>0);
   for(const replay of ['T','Tb','all']){
     for(const allocator of ['Default','Dynamic','ThompsonSampling','Random','all']){
       for(const scale of ['all','1','1.5','2']){
@@ -45,12 +56,12 @@ for(const [count,settings,paths,common] of [[3,143,30,22],[5,491,79,90]]) {
     }
   }
 }
-for(const count of [8,10])assert.equal(selectMatched(data.matched,count,all).length,0);
-assert.equal(selectMatched(data.matched,3,{...all,allocator:'Default',replay:'Tb'}).length,0);
+assert.equal(selectMatched(narrow,3,{...all,allocator:'Default',replay:'Tb'}).length,0);
+assert.equal(selectMatched(data.matched,3,{...all,allocator:'Default',replay:'Tb'}).length,45);
 assert.equal(selectMatched(data.matched,5,{...all,allocator:'Default',replay:'Tb'}).length,75);
-assert.equal(data.matched.filter(row=>row[7]>row[8]).length,265);
-assert.equal(data.matched.filter(row=>row[8]>row[7]).length,226);
-console.log('PASS: 491 four-way settings, 79 paired path attributions, matched 3/5 suites and common threats');
+assert.equal(data.matched.filter(row=>row[7]>row[8]).length,335);
+assert.equal(data.matched.filter(row=>row[8]>row[7]).length,285);
+console.log('PASS: 620 five-way settings, 552 paired path attributions, matched 3/5/8/10 windows and common threats');
 const paper=compareNative(data.native,3);
 assert.deepEqual(Object.fromEntries(paper.map(row=>[row.model,row.means[1].toFixed(2)])),{
   CPursuit:'89.92',CEpsilonGreedy:'87.91',iCEpsilonGreedy:'87.75',GNeuralUCB:'85.78',
@@ -76,14 +87,14 @@ for(const replay of ['T','Tb','all']){
   }
   for (const [index,threat] of ['all','none','stochastic','markov','adaptive','onlineadaptive'].entries()){
     const result=trajectory(fullGrid,{replay,threat,scale:'all',allocator:'all',metric:'oracleAttainment'});
-    assert.equal(result.series.length,4);
+    assert.equal(result.series.length,5);
     for(const series of result.series) for(const point of series.points){
       assert.equal(point.settings,point.count*(replay==='all'?120:60)/(index===0?1:5));
       assert(Math.abs(point.value-data.external[165][point.count][replay][series.policy][index])<1e-9);
     }
   }
 }
-console.log('PASS: all 13 stochastic means, four adversarial means and floors, Hybrid summary figures and 288 corrected checkpoint scores');
+console.log('PASS: all 13 stochastic means, four adversarial means and floors, Hybrid summary figures and 360 corrected checkpoint scores');
 const keys = new Set(data.hybrid.map(row=>JSON.stringify(row.slice(0,5))));
 assert.equal(keys.size,1200);
 const source = readFileSync(new URL('../data/latest-findings.json',import.meta.url));
@@ -93,7 +104,19 @@ const native = JSON.parse(source).native;
 const corrected = JSON.parse(readFileSync(new URL('../data/corrected-grids.json',import.meta.url)))['165'];
 const rates = corrected.rates.find(([allocator,mode,scale,threat,position]) =>
   allocator==='Default' && mode==='T' && scale===1 && threat==='adaptive' && position===4)[5];
-for (const name of ['Oracle','GNeuralUCB','EXPNeuralUCB']) {
+for(const name of policies.slice(2,4)){
+  const samples=data.replay[name];
+  assert.equal(samples.length,100);
+  samples.forEach(([path,reward,counts],index)=>{
+    assert(native.network.routes[path] && Number.isFinite(reward));
+    assert.equal(counts.length,native.network.routes.length);
+    assert.equal(counts.reduce((left,right)=>left+right),100*(index+1));
+    assert(counts.every((value,route)=>value>=(samples[index-1]?.[2][route]??0)));
+  });
+  assert.equal(samples.at(-1)[1]/10000,rates[corrected.order.indexOf(name)]);
+  assert.notEqual(samples.at(-1)[1],native.models.find(trace=>trace.model===name).cumulativeReward.at(-1));
+}
+for (const name of ['Oracle','GNeuralUCB','EXPNeuralUCB','iCEpochGreedyNeuralUCB']) {
   const trace = native.models.find(row=>row.model===name);
   const totals = name==='Oracle'?native.oracleCumulativeReward:trace.cumulativeReward;
   assert.equal(totals.length,10000);
@@ -125,7 +148,7 @@ globalThis.document = {querySelector(selector) {
     addEventListener(event,listener){panel[event]=listener;}
   };
 }};
-await import('../ga-explorer.mjs');
+const {shifts}=await import('../ga-explorer.mjs');
 function render(selector,values) {
   const panel = panels[selector];
   for (const control of panel.controls) control.value=String(values[control.name]);
@@ -136,22 +159,27 @@ function render(selector,values) {
 }
 for (const replay of ['T','Tb','all']) for (const count of [3,5,8,10]) {
   for (const allocator of ['All','Random','Dynamic','Default','ThompsonSampling']) for (const scale of ['all',1,1.5,2]) {
-    const html = render('#ga-hybrid',{replay,count,allocator,scale});
-    assert.equal(html.match(/class="ga-cell"/g).length,20);
-    const csv = decodeURIComponent(html.match(/charset=utf-8,([^"]+)/)[1]);
-    const expected = 5*count*(allocator==='All'?4:1)*(scale==='all'?3:1)*(replay==='all'?2:1);
-    assert.equal(csv.split('\r\n').length,expected+1);
-    assert.equal(html.match(/<circle /g).length,2*count);
+    const filters={replay,allocator:allocator==='All'?'all':allocator,scale,from:'3',to:'4'};
+    const html=shifts(data.matched,count,filters,3);
+    assert.doesNotMatch(html,/NaN|undefined|Infinity/);
+    const cases=selectMatched(data.matched,count,{...filters,threat:'all'});
+    const expected=cases.filter(row=>row[3]===3 && cases.some(other=>other[3]===4 && [0,1,2,4].every(col=>row[col]===other[col]))).length;
+    if(!expected){assert.match(html,/No shared settings/);continue;}
+    assert.equal(html.match(/data-shift=/g).length,5);
+    const csv=decodeURIComponent(html.match(/charset=utf-8,([^"]+)/)[1]);
+    assert.equal(csv.split('\r\n').length,expected*5+1);
+    for(const name of policies)assert(csv.includes(name));
   }
   for (let threat=0;threat<=5;threat++) {
     const html = render('#ga-external',{replay,count,threat});
-    assert.equal(html.match(/ga-bar policy-/g).length,12);
+    assert.equal(html.match(/ga-bar policy-/g).length,15);
+    for(const model of policies)assert(html.includes(model));
   }
 }
-const home = render('#ga-hybrid',{replay:'Tb',count:5,allocator:'Default',scale:'all'});
-for (const score of ['89.58','84.40','88.74','92.48']) assert(home.includes(score+'%'));
+const shift=shifts(data.matched,10,{...all,from:'3',to:'4'},3);
+assert(shift.includes('98 matched pairs') && shift.includes('-2.37 pp'));
 const full = render('#ga-external',{replay:'all',count:10,threat:0});
-for (const score of ['75.62','76.58','42.26']) assert(full.includes(score+'%'));
+for (const score of ['75.62','76.58','42.26','75.64','42.36']) assert(full.includes(score+'%'));
 console.log('PASS: 240 Hybrid selections and 72 cross-testbed selections');
 
 const timers=new Set();
@@ -176,7 +204,7 @@ globalThis.setInterval=(handler,duration)=>{
 };
 globalThis.clearInterval=handler=>timers.delete(handler);
 const {createCheckpointCycle,mountCheckpoint}=await import('../checkpoint-cycle.mjs');
-const pairedClock=createCheckpointCycle([3,5]);
+const pairedClock=createCheckpointCycle([3,5,8,10]);
 const zone=new Control();
 const fullZone=new Control();
 const panel=new Control();
@@ -203,5 +231,5 @@ assert.equal(fullZone.dataset.activeCheckpoint,10);
 unmount();
 callbacks.get(fullZone)(false);
 assert.equal(timers.size,0);
-assert.throws(()=>pairedClock.selectCheckpoint(8),RangeError);
-console.log('PASS: independent 3/5 and 3/5/8/10 cycles, pause, restart, visibility and teardown');
+assert.throws(()=>pairedClock.selectCheckpoint(9),RangeError);
+console.log('PASS: independent 3/5/8/10 cycles, pause, restart, visibility and teardown');

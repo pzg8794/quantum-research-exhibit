@@ -1,4 +1,4 @@
-import {routeSummary} from './ga-analysis.mjs?v=7';
+import {routeSummary,policies} from './ga-analysis.mjs?v=8';
 
 const element=id=>document.getElementById(id);
 const pct=value=>value.toFixed(2)+'%';
@@ -24,7 +24,7 @@ export function networkPanel(root,options={}) {
   function render() {
     root.dataset.selectorIndex=selected;
     root.dataset.pathIndex=route;
-    const {settings,results,count}=summary;
+    const {settings,results,count,means}=summary;
     const {routes,score}=results[selected];
     const current=routes[route];
     selectors.forEach((button,index)=>button.setAttribute('aria-pressed',index===selected));
@@ -47,7 +47,9 @@ export function networkPanel(root,options={}) {
     part('ga-path-summary').innerHTML=`<div><b>${pct(score)}</b><span>Mean % of Oracle</span></div>
       <div><b>${current.points.toFixed(2)} pp</b><span>P${route+1} contribution</span></div>
       <div><b>${signed(current.points-results[1-selected].routes[route].points)} pp</b><span>P${route+1} vs ${selectors[1-selected].textContent}</span></div>`;
-    part('ga-map-note').textContent=`${count}-run suite · ${settings} matched settings with both histories. Width shows route use. Select a path to see its contribution to mean Oracle attainment.`;
+    part('ga-map-models').innerHTML='<strong>Same settings · mean % of Oracle</strong>'+means.map((value,index)=>({value,index})).sort((left,right)=>right.value-left.value).map(({value,index})=>
+      `<div data-current="${index===selected+2}"><span>${policies[index]}</span><i style="--score:${Math.min(value,100)}%"></i><b>${pct(value)}</b></div>`).join('');
+    part('ga-map-note').textContent=`${count}-run suite · ${settings} settings with both Pursuit histories. Width shows route use. Select a path to see its contribution to mean Oracle attainment.`;
   }
   selectors.forEach((button,index)=>button.onclick=()=>{selected=index;render();});
   legend.onclick=map.onclick=event=>{
