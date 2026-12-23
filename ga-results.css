@@ -382,3 +382,25 @@
 #ga-fixed-models div{display:flex;justify-content:space-between;color:#edf4fa;border-bottom:1px solid #456074;padding:6px 0;font-size:14px}
 .threat-aware-routing #ga-network{max-width:100%;margin-inline:0}
 .threat-aware-routing #native-families .f-model span{font-size:clamp(12px,1vw,14px);overflow-wrap:anywhere;white-space:normal}
+#findings #ga-ledger{scroll-margin-top:130px;margin-top:24px;font-variant-numeric:tabular-nums}
+.ga-ledger-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+#findings .ga-ledger-title :is(p,h3){margin:0}
+#findings #ga-ledger p:not(.eyebrow){font-size:14px;line-height:1.55;color:#425b70;margin:12px 0}
+.ga-ledger-strip,.ga-ledger-tabs{display:flex}
+.ga-ledger-strip{height:10px;border-radius:6px;overflow:hidden;background:#e7ecf0;margin:18px 0 12px}
+.ga-ledger-tabs{flex-wrap:wrap;gap:8px}
+.ga-ledger-tabs button,.ga-ledger-strip span{--signal:#12665f}
+.ga-ledger-tabs button:nth-child(2),.ga-ledger-strip span:nth-child(2){--signal:#a65915}
+.ga-ledger-tabs button:nth-child(3),.ga-ledger-strip span:nth-child(3){--signal:#76549d}
+.ga-ledger-tabs button:nth-child(4),.ga-ledger-strip span:nth-child(4){--signal:#265d9d}
+.ga-ledger-tabs button:nth-child(5),.ga-ledger-strip span:nth-child(5){--signal:#586574}
+.ga-ledger-strip span{background:var(--signal)}
+#findings .ga-ledger-tabs button{flex:1 1 150px;min-width:0;text-align:left;background:#f6f9fb;border:1px solid #d7e2e9;border-radius:10px;padding:10px 12px;color:#364d62;line-height:1.35;font-size:13px;overflow-wrap:anywhere}
+#findings .ga-ledger-tabs button:hover{border-color:var(--signal)}
+#findings .ga-ledger-tabs strong{display:block;color:var(--signal);font-size:22px;margin-bottom:2px}
+#findings .ga-ledger-tabs [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--signal);background:white}
+#findings #ga-ledger-detail table{font-size:14px;white-space:nowrap}
+#findings #ga-ledger-detail :is(th,td){padding:8px 12px;text-align:right}
+#findings #ga-ledger-detail th:first-child{text-align:left}
+#findings #ga-ledger-detail tbody tr:nth-child(odd){background:#f3f7fa}
+@media(max-width:620px){#findings #ga-ledger-detail :is(th,td){padding:8px 5px}#findings .ga-ledger-tabs button{flex-basis:44%;font-size:12px;padding:9px}}

@@ -100,6 +100,7 @@ function explorer(template) {
     .replace('P165 run checkpoints','Routing explorer checkpoints');
   return header+`<div class="downloads"><a id="ga-export" download="routing.csv">Selection · CSV ↓</a><button id="ga-share" type="button">Copy view link</button></div></div>
     <p>All five models use NeuralUCB within a route. Select a reference model, then compare scores and wins on the same settings. The explorer includes iCEpochGreedyNeuralUCB alongside the four models in the paper’s comparison.</p>
+    <p id="ga-ledger-link"><a href="#ga-ledger">See how all 1,200 Hybrid settings break down ↓</a></p>
     <div id="latest-explorer">${controls}
     <label class="ga-sample">P159 coverage <select id="ga-sample"><option value="all">All validated matches</option><option value="paper">Paper subset · 143 matches at 3 runs</option></select></label>
     <div class="ga-coverage" id="ga-coverage" aria-label="Matched coverage through each checkpoint"></div>
@@ -111,7 +112,21 @@ function explorer(template) {
     </div><div id="latest-checkpoint-plot"></div>
     <div class="ga-network-detail" hidden>${networkPanel(false)}<div id="ga-path-table"></div></div></div>
     <p class="source-status" id="latest-status"></p></div>
-    <details class="ga-guide"><summary>Which comparisons are available?</summary><p>The 3, 5, 8 and 10 run windows contain 275, 491, 564 and 620 matched settings. Of these, 235, 423, 496 and 552 have both corrected route histories. Changing windows changes the mix of settings. The original three-position paper subset has 143 matches and is available separately. Chaudhary has 1,200 settings at ten runs.</p></details>
+    <div class="ga-panel" id="ga-ledger">
+      <div class="ga-ledger-title"><div><p class="eyebrow">Hybrid · P159</p>
+        <h3>Which settings can we compare?</h3></div><button class="btn" id="ga-ledger-save" type="button">Coverage · CSV ↓</button></div>
+      <p id="ga-ledger-status"></p>
+      <div class="ga-ledger-strip" aria-hidden="true"></div>
+      <div class="ga-ledger-tabs" role="group" aria-label="Inspect matched evidence">
+        <button type="button" data-group="full">All five models</button>
+        <button type="button" data-group="standard">CPursuitNeuralUCB + controls</button>
+        <button type="button" data-group="informed">iCPursuitNeuralUCB + controls</button>
+        <button type="button" data-group="repairs">Separate repairs</button>
+        <button type="button" data-group="pending">Neither selector verified</button>
+      </div>
+      <div id="ga-ledger-detail" aria-live="polite"></div>
+    </div>
+    <details class="ga-guide"><summary>Which comparisons are available?</summary><p>Positions 1–3, 1–5, 1–8 and 1–10 include 359, 597, 812 and 952 five-model settings. Of these, 319, 529, 744 and 884 have paired route histories. The original three-position paper subset has 143 matches. These windows overlap. A completed job is not a score: each model needs a verified outcome and its matching Oracle. Chaudhary has 1,200 settings at ten runs.</p></details>
     </section>`;
 }
 
@@ -170,13 +185,14 @@ function sources(template) {
   <li><h3>Recalculate</h3><p>Use the selection CSVs or the data below. The 3, 5, 8 and 10 checkpoints overlap. They must not be added together.</p></li></ol>
   <div class="sources-list">
   ${[141,142,143].map((id,index)=>`<a href="data/${archive(id)}" download>${["EXP","CMAB","iCMAB"][index]} · P${id}<small>Fixed allocation · native policy records · gzip</small></a>`).join("")}
-  <a href="data/ga-matched.json" download>Hybrid · paired corrections (JSON)<small>620 settings · 552 paired route histories</small></a>
-  <a href="data/prepared/objects/ab06f3a5bbe1bd5fd64043454a55a4a34d0454fd65ce585289bcd4de88ebfae7.gz" download>Hybrid · controls (gzip)<small>G, EXP, informed Epoch with NeuralUCB and Oracle; exclude historical Pursuit</small></a>
+  <a href="data/ga-matched.json" download>Hybrid · matched scores, part 1 (JSON)<small>620 settings · 552 paired route histories</small></a>
+  <a href="data/ga-extension.json" download>Hybrid · matched scores, part 2 (JSON)<small>332 more five-model matches · 237 single-selector matches · 3 separate repairs</small></a>
+  <a href="data/prepared/objects/ab06f3a5bbe1bd5fd64043454a55a4a34d0454fd65ce585289bcd4de88ebfae7.gz" download>Hybrid · controls (gzip)<small>G, EXP, informed Epoch with NeuralUCB and Oracle; use only verified Pursuit scores from parts 1 and 2</small></a>
   <a href="data/corrected-grids.json" download>External testbeds · JSON<small>P165, P166, P167 · corrected reward summaries</small></a>
   <a href="data/ga-replay.json" download>Chaudhary · corrected Pursuit snapshots<small>Both NeuralUCB variants · 100-frame intervals</small></a>
   <a href="data/latest-findings.json" download>Chaudhary recording · JSON<small>Network, G, EXP, informed Epoch and Oracle only</small></a>
   <a href="https://github.com/pzg8794/quantum-research-exhibit/blob/main/GA-EVIDENCE.md">Reproduction guide<small>Source hashes, matching rules and figure calculations</small></a></div>
-  <p class="research-note">These are public, matched subsets of the study. The Hybrid comparison requires both corrected selectors and the same-setting controls. The four windows overlap. The 620 settings through position 10 are not the full 1,200-setting grid. No results are extrapolated to a different route count.</p></div></section>`;
+  <p class="research-note">These are public, matched subsets of the study. The Hybrid rankings use 952 of 1,200 settings with both validated selectors and the same controls. Single-selector comparisons and the three separate repairs do not enter those rankings. The four windows overlap. No results are extrapolated to a different route count.</p></div></section>`;
 }
 
 export function buildRoutingPaper(source) {
@@ -198,5 +214,5 @@ export function buildRoutingPaper(source) {
   return {...base,name:'threat-aware-routing.html',title:'Threat-Aware Adaptive Quantum-Network Routing',
     description:'Investigate stochastic disruption, adaptive threats and replay capacity on Hybrid, Chaudhary, QBGP and QuARC.',
     kind:'routing-project threat-aware-routing',body,sections:navigation,
-    scripts:['ga-study.mjs?v=8'],styles:['ga-results.css?v=8']};
+    scripts:['ga-study.mjs?v=9'],styles:['ga-results.css?v=9']};
 }

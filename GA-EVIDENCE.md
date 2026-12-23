@@ -4,21 +4,39 @@ This companion addresses routing efficiency, disruption sensitivity and resource
 
 ## Hybrid P159 · matched paper findings
 
-[Hybrid matched scores and route summaries](data/ga-matched.json) · SHA-256 `10bf295d40ff6feb82f58200bfaff0c661b09c701d89674ea4d20e2d2dae564f`. The display extract is not a full corrected ten-position grid. It contains no learner state, individual action sequence, run identifier or private location. The same matched scores feed the explorer and both fixed paper figures.
+[Hybrid matched scores and route summaries](data/ga-matched.json) · SHA-256 `10bf295d40ff6feb82f58200bfaff0c661b09c701d89674ea4d20e2d2dae564f`. This first extract contains 620 settings. [Additional matched evidence](data/ga-extension.json) · SHA-256 `825e6ac4283c877d06bedb0ae4799252a23f2c73d3ddf627160baba93c840885`. The two extracts together cover 952 five-model settings, not a full corrected ten-position grid. It contains no learner state, individual action sequence, run identifier or private location. The same matched scores feed the explorer and both fixed paper figures.
 
 | P159 positions | T | Tb | Five-model settings | Paired route histories | Shared across all threats (per rule) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 1–3, paper subset | 84 | 59 | 143 | 123 | 22 |
-| 1–3, all validated | 129 | 146 | 275 | 235 | 50 |
-| 1–5 | 227 | 264 | 491 | 423 | 90 |
-| 1–8 | 261 | 303 | 564 | 496 | 90 |
-| 1–10 | 287 | 333 | 620 | 552 | 90 |
+| 1–3, all validated | 180 | 179 | 359 | 319 | 71 |
+| 1–5 | 300 | 297 | 597 | 529 | 117 |
+| 1–8 | 399 | 413 | 812 | 744 | 120 |
+| 1–10 | 469 | 483 | 952 | 884 | 121 |
 
-The default includes every matched setting in the verified sources through the selected position. Positions 1 through 10 contribute 86, 95, 94, 107, 109, 38, 19, 16, 20 and 36 distinct matches respectively. The three-position paper subset is preserved by its original membership flag, not by truncating the five-position suite. It is contained in the 275, not additional. The later windows add 129 matched settings beyond position 5. No other setting in the 1,200-control grid enters the five-model comparison. None of these windows is a full corrected release.
+Positions 1 through 10 contribute 120, 119, 120, 119, 119, 83, 69, 63, 60 and 80 distinct five-model matches. The paper’s 143-setting three-position subset is preserved by membership, not by truncation. The paper’s 491-setting five-position subset is the first extract restricted to positions 1–5. Both subsets are nested in the larger explorer, not added again.
 
-The original five-position paper means remain 81.25%, 80.41%, 81.54% and 80.40% (G, EXP, CPursuit, iCPursuit with NeuralUCB). On this same population the additional iCEpochGreedyNeuralUCB comparator scores 81.96%. Through position 10 the respective means are 72.57%, 72.59%, 77.85%, 76.20% and 78.29%. Differences between windows reflect changing membership, not a learning curve.
+The original 491-setting means remain 81.25%, 80.41%, 81.54%, 80.40% and 81.96% (G, EXP, CPursuit, iCPursuit and iCEpochGreedy, all with NeuralUCB). With 597 settings through position 5 the corresponding means are 82.32%, 81.48%, 82.35%, 81.96% and 82.19%. Through position 10 they are 67.06%, 67.50%, 76.13%, 75.31% and 76.84%. Differences between windows reflect changing membership, not a learning curve.
 
-For independent reproduction each JSON array gives allocator, replay, scale, zero-based threat (None, Stochastic, Markov, Adaptive, OnlineAdaptive), one-based position, Pursuit % Oracle, informed Pursuit % Oracle, three-position membership, and either null or two route summaries (Pursuit then informed). Each summary contains four selection percentages and four reward contributions in Oracle percentage points in P1–P4 order. Join the first five fields to the controls below. Use the same rows for every selector, with equal weight per setting. The score explorer filters by threat; RQ2 shows all matches per rule by default. Only the common-coverage option computes changes from no disruption, requiring all five rules at the same allocator, replay, scale and position.
+### How the 1,200 settings reconcile
+
+| Evidence class | Settings | Use |
+| --- | ---: | --- |
+| Previously matched | 620 | Five-model comparisons |
+| Originally active, outside the correction queue | 106 | Five-model comparisons |
+| Additional recovered pairs | 226 | Five-model comparisons |
+| CPursuitNeuralUCB only | 181 | Compare only with matched G, EXP and informed Epoch controls |
+| iCPursuitNeuralUCB only | 56 | Same control rule; not the same population as the preceding row |
+| Versioned repairs | 3 | Separate Dynamic, Tb ×2, Adaptive comparisons at positions 2, 4 and 5, each with its own Oracle |
+| Neither selector independently verified | 8 | Setting keys only; no imputation |
+
+The backfill corrected two inactive selectors in 1,094 settings, not all 1,200. Completion records and model assignments alone do not verify reward values. The [extension exporter](tools/export_ga_extension.py) compares the 106 unflagged settings against their hash-pinned saved results, including the actual recorded modes (cmab, icmab), both reward and action histories, and terminal totals against the public reference. It does not use template mode, or substitute inactive rows. Among later positions, 399 additional verified outputs were joined with 290 previously unpaired ones. This produces 226 more pairs and 237 single-selector matches, not 689 new settings. The remaining 253 individual outcomes need independent verification (237 missing counterparts and two in each of eight other settings).
+
+For authorized reproduction, run `python3 -B tools/export_ga_extension.py PRIVATE_CAMPAIGN PRIVATE_CAPTURE` with the pinned inventory, flags, status and jobs in the campaign, and the original states by SHA, result bodies by job, local completion proofs and verified prepared repair JSON in the capture. Compare the resulting SHA above. Repair revision `4cbba83ef33e188422645cc31029880fb2f5ade5f6d1e900de9889cba3aadadf` uses 18 outcomes, not six historical replacements. There is no averaging across repair versions.
+
+The extension’s `original` and `recovered` arrays follow the first extract’s format. The `singles` entries use the same five key fields, then policy index (2 or 3) and % of Oracle. The `repairs` entries give position, own cumulative Oracle, then five percentages in model order. The interactive coverage CSV labels each group, uses blank cells for unavailable values, and accounts for all 1,200 keys at the ten-position window with filters cleared.
+
+For independent reproduction each paired row gives allocator, replay, scale, zero-based threat (None, Stochastic, Markov, Adaptive, OnlineAdaptive), one-based position, Pursuit % Oracle, informed Pursuit % Oracle, three-position membership, and either null or two route summaries (Pursuit then informed). Each summary contains four selection percentages and four reward contributions in Oracle percentage points in P1–P4 order. Join the first five fields to the controls below. Use the same rows for every selector, with equal weight per setting. The score explorer filters by threat; RQ2 shows all matches per rule by default. Only the common-coverage option computes changes from no disruption, requiring all five rules at the same allocator, replay, scale and position.
 
 The network follows the paper's four routes: S–B–D, S–C–D, S–B–C–D, S–C–B–D. For each trace, divide each route's selection count by the number of frames. Difference the cumulative rewards from initial zero, group each increment by that frame's chosen route and divide the sums by that setting's Oracle. Multiply both measures by 100, then average over the paired histories. Contributions sum to the mean score before rounding. Line width encodes selection share with a small minimum for visibility; motion marks direction, not timing. The network and its CSV use only settings with both route histories. All five threats now have paired histories. The three other models are scored on those same settings but are not assigned either Pursuit route history. Do not infer paths from scalar rewards.
 
@@ -67,4 +85,4 @@ Use native.network, native.oracleCumulativeReward and only the GNeuralUCB, EXPNe
 
 ## Verification
 
-Run `node tools/build-project-pages.mjs --check`, `node tests/verify_ga.mjs` and `python3 -B tests/verify_portfolio.py`. The numerical checks verify 620 unique keys, the 143-setting subset, all 1,104 route decompositions, gaps in coverage, and common-threat support. They compare 13 stochastic scores and four mean/minimum pairs with the paper, verify arithmetic of the fixed summaries, and reconcile 360 corrected P165 checkpoint scores against the published summaries. They also check 240 Hybrid selections, 72 external selections and all five recorded endpoints. These checks do not rerun training or revalidate private learner states.
+Run `node tools/build-project-pages.mjs --check`, `node tests/verify_ga.mjs` and `python3 -B tests/verify_portfolio.py`. The numerical checks verify the disjoint partition of all 1,200 keys, 952 five-model comparisons, the 143-setting subset, all 1,768 route decompositions, gaps in coverage, and common-threat support. They compare 13 stochastic scores and four mean/minimum pairs with the paper, verify arithmetic of the fixed summaries, and reconcile 360 corrected P165 checkpoint scores against the published summaries. They also check 240 Hybrid selections, 72 external selections and all five recorded endpoints. These checks do not rerun training or revalidate private learner states.

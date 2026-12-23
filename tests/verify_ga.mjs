@@ -1,3 +1,4 @@
+import {coverage,ledgerCSV} from '../ga-coverage.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -8,19 +9,40 @@ import {policies,compareNative,cohortRows,matchedRows,trajectory,paperFigures,se
 const data = routingData();
 const {fixedScores,replayMeans,horizonMean}=paperFigures(data.matched);
 const all={allocator:'all',replay:'all',scale:'all',threat:'all'};
-assert.equal(new Set(data.matched.map(row=>JSON.stringify(row.slice(0,5)))).size,620);
+assert.equal(new Set(data.matched.map(row=>JSON.stringify(row.slice(0,5)))).size,952);
 assert.deepEqual(policies,['GNeuralUCB','EXPNeuralUCB','CPursuitNeuralUCB','iCPursuitNeuralUCB','iCEpochGreedyNeuralUCB']);
 const narrow=data.matched.filter(row=>row[10]);
 assert.equal(narrow.length,143);
 assert.equal(narrow.filter(row=>row[11]).length,123);
 assert.equal(commonThreats(narrow,3).length,110);
 const scoresByCut={
-  3:['79.39','79.28','79.64','79.74','81.09'],
-  5:['81.25','80.41','81.54','80.40','81.96'],
-  8:['75.93','75.37','79.47','78.61','80.05'],
-  10:['72.57','72.59','77.85','76.20','78.29']
+  3:['81.36','81.02','81.35','82.41','81.55'],
+  5:['82.32','81.48','82.35','81.96','82.19'],
+  8:['71.25','70.82','78.20','77.95','78.91'],
+  10:['67.06','67.50','76.13','75.31','76.84']
 };
-for(const [count,settings,paths,common] of [[3,275,235,50],[5,491,423,90],[8,564,496,90],[10,620,552,90]]) {
+for(const [count,settings,paths,common] of [[3,359,319,71],[5,597,529,117],[8,812,744,120],[10,952,884,121]]) {
+  const groups=coverage(data,count,all);
+  const grid=Object.values(groups).flat();
+  const keys=rows=>rows.map(row=>JSON.stringify(row.slice(0,5)));
+  const expectedKeys=keys(data.hybrid.filter(row=>row[4]<=count));
+  assert.deepEqual(keys(grid).sort(),expectedKeys.sort());
+  assert.equal(groups.full.length,settings);
+  assert.equal(groups.repairs.length,count===3?1:3);
+  for(const row of groups.repairs){
+    assert.deepEqual(row.slice(0,4),['Dynamic','Tb',2,3]);
+    assert([2,4,5].includes(row[4]));
+    assert(row[9]>0 && row.slice(5,9).every(Number.isFinite) && Number.isFinite(row[12]));
+  }
+  const csv=ledgerCSV(groups).split('\r\n');
+  assert.equal(csv.length,count*120+1);
+  for(const line of csv.slice(1)){
+    const fields=line.split(',');
+    assert.equal(fields.length,12);
+    assert.equal(fields.slice(7).filter(Boolean).length,({full:5,standard:4,informed:4,repairs:5,pending:0})[fields[0]]);
+    if(fields[0]==='standard')assert.equal(fields[10],'');
+    if(fields[0]==='informed')assert.equal(fields[9],'');
+  }
   const sample=selectMatched(data.matched,count,all);
   assert.equal(sample.length,settings);
   assert.equal(sample.filter(row=>row[11]).length,paths);
@@ -56,12 +78,13 @@ for(const [count,settings,paths,common] of [[3,275,235,50],[5,491,423,90],[8,564
     }
   }
 }
+assert.deepEqual(Object.values(coverage(data,10,all)).map(rows=>rows.length),[952,181,56,3,8]);
 assert.equal(selectMatched(narrow,3,{...all,allocator:'Default',replay:'Tb'}).length,0);
 assert.equal(selectMatched(data.matched,3,{...all,allocator:'Default',replay:'Tb'}).length,45);
 assert.equal(selectMatched(data.matched,5,{...all,allocator:'Default',replay:'Tb'}).length,75);
-assert.equal(data.matched.filter(row=>row[7]>row[8]).length,335);
-assert.equal(data.matched.filter(row=>row[8]>row[7]).length,285);
-console.log('PASS: 620 five-way settings, 552 paired path attributions, matched 3/5/8/10 windows and common threats');
+assert.equal(data.matched.filter(row=>row[7]>row[8]).length,490);
+assert.equal(data.matched.filter(row=>row[8]>row[7]).length,462);
+console.log('PASS: 952 five-way settings, 884 paired path attributions, matched 3/5/8/10 windows and common threats');
 const paper=compareNative(data.native,3);
 assert.deepEqual(Object.fromEntries(paper.map(row=>[row.model,row.means[1].toFixed(2)])),{
   CPursuit:'89.92',CEpsilonGreedy:'87.91',iCEpsilonGreedy:'87.75',GNeuralUCB:'85.78',
@@ -177,7 +200,7 @@ for (const replay of ['T','Tb','all']) for (const count of [3,5,8,10]) {
   }
 }
 const shift=shifts(data.matched,10,{...all,from:'3',to:'4'},3);
-assert(shift.includes('98 matched pairs') && shift.includes('-2.37 pp'));
+assert(shift.includes('143 matched pairs') && shift.includes('-1.29 pp'));
 const full = render('#ga-external',{replay:'all',count:10,threat:0});
 for (const score of ['75.62','76.58','42.26','75.64','42.36']) assert(full.includes(score+'%'));
 console.log('PASS: 240 Hybrid selections and 72 cross-testbed selections');

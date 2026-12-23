@@ -58,14 +58,28 @@ export function routingData() {
   const hybrid=settings(159,[policies[0],policies[1],policies[4]],false).map(([allocator,mode,size,rule,run,oracle,...rewards])=>
     [allocator,mode,size,rule,run,...rewards.map(value=>100*value/oracle),oracle/(2000*(run+1))]);
   const corrections = JSON.parse(read('ga-matched.json','10bf295d40ff6feb82f58200bfaff0c661b09c701d89674ea4d20e2d2dae564f'));
+  const {original,recovered,singles,repairs}=JSON.parse(read('ga-extension.json','825e6ac4283c877d06bedb0ae4799252a23f2c73d3ddf627160baba93c840885'));
   const controls = new Map(hybrid.map(row=>[JSON.stringify(row.slice(0,5)),row.slice(5)]));
-  const matched = corrections.map(([allocator,replay,scale,rule,position,pursuit,informed,short,paths])=>{
+  const matched = [...corrections,...original,...recovered].map(([allocator,replay,scale,rule,position,pursuit,informed,short,paths])=>{
     const key=[allocator,replay,scale,rule,position];
     const [baseline,exp,epoch,oracle]=controls.get(JSON.stringify(key));
     assert(controls.delete(JSON.stringify(key)) && position<=(short?3:10));
     return [...key,baseline,exp,pursuit,informed,oracle,short,paths,epoch];
   });
-  assert.equal(matched.length,620);
+  assert.equal(matched.length,952);
+  const partial=singles.map(([allocator,replay,scale,rule,position,selector,score])=>{
+    const key=[allocator,replay,scale,rule,position];
+    const [baseline,exp,epoch,oracle]=controls.get(JSON.stringify(key));
+    assert(controls.delete(JSON.stringify(key)) && [2,3].includes(selector) && Number.isFinite(score));
+    return [...key,baseline,exp,selector===2?score:null,selector===3?score:null,oracle,false,null,epoch];
+  });
+  const separate=repairs.map(([position,oracle,baseline,exp,standard,informed,epoch])=>{
+    const key=['Dynamic','Tb',2,3,position];
+    assert(controls.delete(JSON.stringify(key)) && [2,4,5].includes(position) && oracle>0);
+    return [...key,baseline,exp,standard,informed,oracle/(2000*(position+1)),false,null,epoch];
+  });
+  const pending=[...controls.keys()].map(key=>JSON.parse(key));
+  assert.deepEqual([partial.length,separate.length,pending.length],[237,3,8]);
   const grids = JSON.parse(read('corrected-grids.json','bb88db32099577bf7982a1dbdfcd4ea573412b71ce3437fae36a69d197ad2f3c'));
   const external = {};
   for (const id of [165,166,167]) {
@@ -96,7 +110,7 @@ export function routingData() {
     assert.equal(frames.length,100);
     assert.equal(frames.at(-1)[1]/10000,endpoint[6+policies.indexOf(model)]);
   }
-  return {hybrid,matched,external,native,chaudhary,replay};
+  return {hybrid,matched,partial,separate,pending,external,native,chaudhary,replay};
 }
 
 const select = (name,label,options) => `<label>${label}<select name="${name}">${options.map(([value,title])=>`<option value="${value}">${title}</option>`).join('')}</select></label>`;

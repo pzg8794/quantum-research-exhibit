@@ -70,13 +70,18 @@ def contributions(row, oracle, job):
     assert checkpoint['jobId'] == job['jobId'] and checkpoint['frames'] == qualification['frames'] == frames
     assert checkpoint['runtimeVariant'] == body['variant'] == job['runtimeVariant']
     assert checkpoint['selectorCounts'] == {'decisions': frames, 'updates': frames}
+    if 'native_total_reward' in row:
+        same(result['final_reward'], row['native_total_reward'])
+    return route_totals(result, frames, oracle)
+
+
+def route_totals(result, frames, oracle):
+    details = result['model_results']
     paths = np.array([selection[0] for selection in details['path_action_list']])
     rewards = np.array(details['reward_list'], dtype=float)
     assert len(paths) == len(rewards) == frames and np.all(np.isfinite(rewards))
     assert set(paths) <= set(range(4))
     assert rewards[-1] == result['final_reward'] == details['final_reward']
-    if 'native_total_reward' in row:
-        same(rewards[-1], row['native_total_reward'])
     shares = np.bincount(paths, minlength=4) * 100 / frames
     points = np.bincount(paths, weights=np.diff(rewards, prepend=0), minlength=4) * 100 / oracle
     same(sum(points), 100 * rewards[-1] / oracle)

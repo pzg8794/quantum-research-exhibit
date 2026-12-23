@@ -1,3 +1,4 @@
+import {mountCoverage} from './ga-coverage.mjs?v=9';
 import {createCheckpointCycle,checkpoints} from './checkpoint-cycle.mjs?v=8';
 import {mountShifts} from './ga-explorer.mjs?v=8';
 import {policies,palette,scoresFor,cohortRows,matchedRows,compareNative,representatives,inSuite,paperFigures,selectMatched,commonThreats,routeSummary} from './ga-analysis.mjs?v=8';
@@ -6,7 +7,8 @@ import {mean,selectRows} from './latest-model.mjs?v=20261210-fast-checkpoints';
 import {recording} from './ga-recording.mjs?v=8';
 
 const element = id => document.getElementById(id);
-const {matched,external,native,chaudhary,replay:correctedReplay} = JSON.parse(element('ga-values').content.textContent);
+const study = JSON.parse(element('ga-values').content.textContent);
+const {matched,external,native,chaudhary,replay:correctedReplay} = study;
 const networks = {159:'Hybrid',165:'Chaudhary',166:'QBGP',167:'QuARC'};
 const threats = ['None','Stochastic','Markov','Adaptive','OnlineAdaptive'];
 const scales = [1,1.5,2];
@@ -177,6 +179,8 @@ function showRoutes(selection,count,scores,format) {
     ${scores.map((value,index)=>`<div class="ga-bar policy-${index}"><b>${policies[index]}</b><span><i style="width:${100*value/Math.max(Number.EPSILON,...scores)}%"></i></span><strong>${format(value)}</strong></div>`).join('')}`;
 }
 
+const renderCoverage=mountCoverage(element('ga-ledger'),study,paired,table);
+
 function plotCheckpoint(count){
   const selection=Object.fromEntries(controls.map(key=>[key,element('latest-'+key).value]));
   const network=selection.network;
@@ -185,6 +189,9 @@ function plotCheckpoint(count){
   element('ga-lenses').querySelector('[data-lens=routes]').hidden=!hybridView;
   population.parentElement.hidden=!hybridView;
   if(hybridView && count!==3)population.value='all';
+  const showLedger=hybridView && population.value==='all';
+  element('ga-ledger-link').hidden=!showLedger;
+  renderCoverage(count,selection,showLedger);
   const cuts=checkpoints;
   const cohorts=cuts.map(cut=>suiteRows(network,cut,selection));
   const selected=cohorts[cuts.indexOf(count)];
@@ -213,11 +220,11 @@ function plotCheckpoint(count){
   const filters=element('ga-lenses');
   filters.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',button.dataset.lens===lens));
   status.textContent=hybridView
-    ? 'Only settings with both corrected Pursuit models, three NeuralUCB controls and the same Oracle enter the comparison. Checkpoints overlap.'
+    ? 'Only settings with both verified Pursuit models, three NeuralUCB controls and the same Oracle enter the comparison. Checkpoints overlap.'
     : 'Each checkpoint includes all earlier positions. A horizon is a separate run, not a sample from a learning curve.';
   const routes=lens==='routes';
   element('ga-detail-map').parentElement.hidden=!routes||!selected.length;
-  if(routes)status.textContent='Only settings with paired route histories enter this view and its CSV. Path contributions always use Oracle points. Only the two corrected Pursuit models have path details here.';
+  if(routes)status.textContent='Only settings with paired route histories enter this view and its CSV. Path contributions always use Oracle points. Only the two verified Pursuit models have path details here.';
   const header=`<p class="checkpoint-readout"><strong>${networks[network]} · ${count} runs · ${selected.length/policies.length} matched settings per selector</strong> · ${label}</p>`;
   download.hidden=!selected.length;
   if(!selected.length){
