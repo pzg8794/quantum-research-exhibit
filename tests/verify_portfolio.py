@@ -45,7 +45,10 @@ for name in sorted(PAGES):
     assert page.current == [name], (name, page.current)
     assert PAGES <= set(page.links) and 'index.html#evidence' in page.links, name
     assert not PRIVACY.search(file.read_text()), name
-    if name in {'projects.html', 'threat-aware-routing.html', 'bioinformatics.html'}:
+    if name == 'threat-aware-routing.html':
+        assert page.scripts == ['ga-explorer.mjs']
+        assert {'findings', 'ga-hybrid', 'cross-testbeds', 'ga-external'} <= set(page.ids)
+    if name in {'projects.html', 'bioinformatics.html'}:
         assert not page.scripts, name
     for reference in [*page.links, *page.scripts]:
         assert reference, name

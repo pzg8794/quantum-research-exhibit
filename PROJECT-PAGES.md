@@ -4,7 +4,7 @@ The [portfolio overview](projects.html) introduces four related studies without 
 
 | Exhibit | Public evidence boundary |
 | --- | --- |
-| [Threat-Aware Adaptive Quantum-Network Routing](threat-aware-routing.html) | Matched G/EXP/Oracle public rewards only. P165 (1,200 settings) and P167 (1,000 public settings) verified against corrected rewards. No Pursuit rows, private results or review material. |
+| [Threat-Aware Adaptive Quantum-Network Routing](threat-aware-routing.html) | Hybrid P159 matched G/EXP/Oracle controls; corrected four-policy comparisons on P165, P166 and P167, 1,200 settings each. No historical Pursuit, private records or mediation results. |
 | [Fairness-Aware Adaptive Routing](routing.html) | Existing public P165 and P159 evidence, P170 replay, M4 assignments and recorded native decisions. Reservation access, route-selection Jain and threat-reward Jain remain separate. |
 | [End-to-End Entanglement Fidelity Estimation With a Quantum Kernel](quantum-kernel.html) | Existing controlled held-out estimates and distinct saved-route analytic sensitivity. No demonstrated quantum advantage, routing gain, or hardware speedup. |
 | [Bioinformatics and Equitable Clinical Decision Support](bioinformatics.html) | Future questions and validation considerations only. No approved study, patient data, clinical results, or changes to current quantum research scope. |

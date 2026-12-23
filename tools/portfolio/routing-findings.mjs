@@ -1,64 +1,82 @@
 import {readFileSync} from 'node:fs';
-import assert from 'node:assert/strict';
+import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
 
-const approved = {
-  'latest-findings.json': '252364771cb74391c9bb002cea5984f8a40f4b8f08bff2fec37df809932d754c',
-  'comparisons/paper12-p167.json': '392ab8e14020e97a25b9f16b6b07a538b3d7b0fe5e00be162fe531d8def129fc',
-};
-
-const models = ['GNeuralUCB', 'EXPNeuralUCB', 'Oracle'];
-const threats = ['none', 'stochastic', 'markov', 'adaptive', 'onlineadaptive'];
-const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
-
-function paired(path, expected) {
+function read(path, hash) {
   const bytes = readFileSync(new URL('../../data/' + path, import.meta.url));
-  assert.equal(createHash('sha256').update(bytes).digest('hex'), approved[path], 'Revalidate routing rows before updating the exhibit');
-  const source = JSON.parse(bytes);
-  const settings = new Map();
-  for (const row of source.rows) {
-    if (!models.includes(row.model)) continue;
-    const replay = row.replay ?? row.mode;
-    const key = JSON.stringify([replay, row.scale, row.allocator, row.threat, row.position, row.frames ?? row.horizon]);
-    if (!settings.has(key)) settings.set(key, {replay, threat: row.threat});
-    const setting = settings.get(key);
-    assert(!Object.hasOwn(setting, row.model) && Number.isFinite(row.rewardPerFrame));
-    setting[row.model] = row.rewardPerFrame;
-  }
-  assert.equal(settings.size, expected);
-  for (const setting of settings.values()) {
-    assert(models.every(model => Object.hasOwn(setting, model)) && setting.Oracle > 0);
-    assert(threats.includes(setting.threat) && ['T','Tb'].includes(setting.replay));
-  }
-  return [...settings.values()];
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), hash);
+  return bytes;
 }
 
-function chart(name, path, expected) {
-  const cases = paired(path, expected);
-  const groups = threats.map(threat => cases.filter(row => row.threat === threat));
-  assert(groups.every(group => group.length === expected / 5));
-  const score = (group, model) => mean(group.map(row => 100 * row[model] / row.Oracle)).toFixed(2);
-  const panels = groups.slice(3).map((group, index) => {
-    const bars = models.slice(0, 2).map((model, position) =>
-      `<div class="ga-bar"><b>${position ? 'EXP3' : 'G'}</b><span aria-hidden="true"><i style="width:${score(group, model)}%"></i></span><strong>${score(group, model)}%</strong></div>`).join('');
-    const wins = group.filter(row => row.EXPNeuralUCB > row.GNeuralUCB).length;
-    return `<div class="ga-group"><h4>${index ? 'OnlineAdaptive' : 'Adaptive'}</h4>${bars}<p>EXP3 outscored G in <b>${wins} of ${group.length}</b> settings.</p></div>`;
-  }).join('');
-  const rows = ['T','Tb'].map(replay => groups.map((group, index) => {
-    const subset = group.filter(row => row.replay === replay);
-    assert(subset.length);
-    return `<tr><th scope="row">${['None','Stochastic','Markov','Adaptive','OnlineAdaptive'][index]} · ${replay}</th><td>${subset.length}</td><td>${score(subset, models[0])}%</td><td>${score(subset, models[1])}%</td></tr>`;
-  }).join('')).join('');
-  return `<article class="card"><p class="eyebrow">${expected.toLocaleString('en-US')} public settings · 5 threats</p><h3>${name}</h3>${panels}
-  <details><summary>All five threats by replay type</summary><div class="ga-scroll" tabindex="0" role="region" aria-label="${name} replay breakdown"><table><caption>Mean reward relative to Oracle</caption><thead><tr><th>Threat · replay</th><th>Pairs</th><th>G</th><th>EXP3</th></tr></thead><tbody>${rows}</tbody></table></div></details>
-  <a href="data/${path.replace('latest-findings','latest-outcomes').replace('.json','.csv')}">Source CSV · ${name} (use G, EXP and Oracle only)</a></article>`;
+const threats = ['none','stochastic','markov','adaptive','onlineadaptive'];
+const policies = ['GNeuralUCB','EXPNeuralUCB','CPursuitNeuralUCB','iCPursuitNeuralUCB'];
+
+export function routingData() {
+  const source = read('prepared/objects/ab06f3a5bbe1bd5fd64043454a55a4a34d0454fd65ce585289bcd4de88ebfae7.gz',
+    '647338b933ebcd27f0fddef7c373163b00912b792e9d47726031534521a1a55d');
+  const cells = new Map();
+  for (const line of gunzipSync(source).toString().trim().split('\n')) {
+    const {dimensions: row, outcome} = JSON.parse(line);
+    if (!['Oracle', ...policies.slice(0,2)].includes(row.policy)) continue;
+    assert.equal(row.horizon, 2000*(Number(row.run)+1));
+    const key = JSON.stringify([row.allocator,row.replay,row.capacity,threats.indexOf(row.threat),Number(row.run)]);
+    if (!cells.has(key)) cells.set(key,{});
+    const cell = cells.get(key);
+    assert(!Object.hasOwn(cell,row.policy) && Number.isFinite(outcome.reward));
+    cell[row.policy] = outcome.reward;
+  }
+  assert.equal(cells.size,1200);
+  const hybrid = [...cells].map(([key,cell]) => {
+    assert(cell.Oracle>0 && Object.keys(cell).length===3);
+    return [...JSON.parse(key),...policies.slice(0,2).map(model=>100*cell[model]/cell.Oracle)];
+  });
+  const grids = JSON.parse(read('corrected-grids.json','bb88db32099577bf7982a1dbdfcd4ea573412b71ce3437fae36a69d197ad2f3c'));
+  const external = {};
+  for (const id of [165,166,167]) {
+    external[id] = {};
+    for (const count of [3,5,8,10]) {
+      const checkpoint = external[id][count] = {};
+      for (const replay of ['all','T','Tb']) {
+        const {models,study} = grids[id][count][replay];
+        assert.equal(study.conditions,count*(replay==='all'?120:60));
+        checkpoint[replay] = policies.map(model=>{
+          const [overall,,,means] = models[model];
+          assert(means.length===5 && Math.abs(overall-means.reduce((sum,value)=>sum+value,0)/5)<1e-8);
+          return [overall,...means];
+        });
+      }
+    }
+  }
+  return {hybrid,external};
 }
+
+const select = (name,label,options) => `<label>${label}<select name="${name}">${options.map(([value,title])=>`<option value="${value}">${title}</option>`).join('')}</select></label>`;
+const positions = [10,8,5,3].map(value=>[value,'1–'+value]);
+const replays = [['all','T + Tb'],['T','T'],['Tb','Tb']];
 
 export function routingFindings() {
-  return `<section id="findings" class="section ga-results" style="--section-color:#117e79"><div class="wrap">
-  <div class="section-head"><div><p class="eyebrow"><span class="num">02</span>Routing findings</p><h2>When the threat changes,<br>the ranking reverses</h2></div>
-  <p>G leads under Adaptive disruption. EXP3 leads under OnlineAdaptive disruption on both testbeds. Both selectors use NeuralUCB within the chosen route. The bars show mean reward relative to each setting’s Oracle on a 0–100% scale.</p></div>
-  <div class="grid2">${chart('Chaudhary · P165','latest-findings.json',1200)}${chart('QuARC · P167','comparisons/paper12-p167.json',1000)}</div>
-  <div class="callout"><strong>Read the comparisons within each testbed.</strong> Chaudhary includes 600 T and 600 Tb settings. The public QuARC subset includes 400 T and 600 Tb, not the full 1,200. The two testbeds have different coverage, so their scores are not pooled.</div>
-  <details><summary>How to reproduce the comparison</summary><p>Use only GNeuralUCB, EXPNeuralUCB and Oracle in each export. Match allocator, replay type (T or Tb), scale, threat, position and frame count. Divide each policy’s reward per frame by its matched Oracle value, multiply by 100, then average the percentages with equal weight. Count a win only when EXP strictly exceeds G. Other model rows in the public files are not used.</p></details></div></section>`;
+  const data = routingData();
+  return `<section id="findings" class="section ga-results"><div class="wrap">
+  <div class="section-head"><div><p class="eyebrow"><span class="num">02</span>Primary study · Hybrid P159</p><h2>Which selector loses ground?</h2></div>
+  <p>With the default allocator and base-horizon replay, EXP3 trails G under Adaptive disruption but leads under OnlineAdaptive disruption. Both use NeuralUCB within each route. Change the settings to see whether the reversal holds.</p></div>
+  <div class="ga-panel" id="ga-hybrid"><div class="ga-controls">
+  ${select('allocator','Allocator',['Default','Dynamic','Random','ThompsonSampling','All'].map(value=>[value,value]))}
+  ${select('replay','Replay',[replays[2],replays[1],replays[0]])}
+  ${select('count','Positions',[positions[2],positions[3],positions[1],positions[0]])}
+  ${select('scale','Capacity scale',[['all','All scales'],[1,'×1'],[1.5,'×1.5'],[2,'×2']])}
+  <button type="button">Reset</button></div>
+  <div class="ga-output"><p>At positions 1–5 across all scales, G scores 89.58% versus 84.40% for EXP3 under Adaptive, and 88.74% versus 92.48% under OnlineAdaptive.</p></div></div>
+  <p class="ga-note">The explorer draws from 1,200 matched Hybrid settings. It uses G, EXP3 and the same-setting Oracle only. The historical Hybrid Pursuit rows are not corrected results and are excluded.</p></div></section>
+  <section class="section ga-results" id="cross-testbeds"><div class="wrap">
+  <div class="section-head"><div><p class="eyebrow"><span class="num">03</span>External testbeds</p><h2>Does the pattern travel?</h2></div>
+  <p>At ten positions, informed Pursuit leads the four policies on average on all three testbeds. Its margin over the runner-up is smallest on QuARC. Select a threat to see where the ordering changes.</p></div>
+  <div id="ga-external" class="ga-panel"><div class="ga-controls">
+  ${select('threat','Disruption',['All threats','None','Stochastic','Markov','Adaptive','OnlineAdaptive'].map((title,index)=>[index,title]))}
+  ${select('replay','Replay',replays)}${select('count','Positions',positions)}<button type="button">Reset</button></div>
+  <div class="ga-output"><p>Informed Pursuit: Chaudhary 75.62%, QBGP 76.58%, QuARC 42.26%.</p></div></div>
+  <details><summary>How to read and reproduce these comparisons</summary><p>Each score is the mean of 100 × policy reward / Oracle reward within matched settings. A setting fixes the allocator, replay type, capacity scale, disruption rule and horizon. T scales replay with the current horizon; Tb uses the base horizon. Positions 1–10 span 4,000–22,000 frames in steps of 2,000. Checkpoints are cumulative, not independent samples.</p>
+  <p>Each external grid includes four allocators, three scales, two replay types, five threats and ten positions. All four selectors use NeuralUCB within a route. Compare scores within a testbed; the three populations are not pooled.</p>
+  <p>Sources: <a href="data/prepared/objects/ab06f3a5bbe1bd5fd64043454a55a4a34d0454fd65ce585289bcd4de88ebfae7.gz">P159 records (gzip)</a> · <a href="data/corrected-grids.json">Corrected P165–167 grids (JSON)</a>. Only the routing reward measures listed above are used.</p></details>
+  <template id="ga-values">${JSON.stringify(data).replaceAll('<','\\u003c')}</template></div></section>`;
 }
