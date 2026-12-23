@@ -98,7 +98,7 @@ const document={getElementById(id){
 }};
 const executable=readFileSync(new URL('latest-explorer.mjs',root),'utf8').replace(/^import[^\n]+\n/gm,'').split('async function load(){')[0];
 const checkpoints=[3,5,8,10];
-const context={document,labels,colors,threatLabels,summarize,nativePrefix,threats,routeCheckpoint,checkpoints,fixture:data,results:[],
+const context={edition:'Historical',document,labels,colors,threatLabels,summarize,nativePrefix,threats,routeCheckpoint,checkpoints,fixture:data,results:[],
   fixedCheckpointMarkup:(position,scope)=>`Position ${position} · ${scope}`};
 runInNewContext(executable+`
 data=fixture;

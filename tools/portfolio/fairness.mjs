@@ -19,11 +19,12 @@ const sources = `<section class="section" id="sources"><div class="wrap" id="rep
 <li><h3>Check the source</h3><p>Download the public projections and use the method and verification records to check populations, units and source hashes.</p></li>
 </ol>
 <div class="sources-list">
-<a href="data/poster-evidence.json" download>Poster evidence · JSON<small>M0 reservation counts, within-family leaders and matched P159 comparisons</small></a>
-<a href="data/latest-outcomes.csv" download>P165 routing outcomes · CSV<small>Saved outcomes with same-condition Oracle references</small></a>
-<a href="data/latest-findings.json" download>P165 routing histories and topology · JSON<small>Saved trajectories, candidate routes and network coordinates</small></a>
-<a href="data/mediation-results.json" download>Mediation comparisons · JSON<small>P170 M1–M3 replay and P165/P170 retrospective M4 assignments</small></a>
-<a href="data/mediation-histories.json" download>Recorded decisions · JSON<small>Native routes, availability, proposals and applied decisions</small></a>
+<a href="data/corrected-grids.json" download>Corrected statistics · JSON<small>UCB, QBGP and QuARC</small></a>
+<a href="data/poster-evidence.json" download>Historical · Poster evidence · JSON<small>M0 reservation counts, within-family leaders and matched P159 comparisons</small></a>
+<a href="data/latest-outcomes.csv" download>Historical · P165 routing outcomes · CSV<small>Saved outcomes with same-condition Oracle references</small></a>
+<a href="data/latest-findings.json" download>Historical · P165 routing histories and topology · JSON<small>Saved trajectories, candidate routes and network coordinates</small></a>
+<a href="data/mediation-results.json" download>Historical · Mediation comparisons · JSON<small>P170 M1–M3 replay and P165/P170 retrospective M4 assignments</small></a>
+<a href="data/mediation-histories.json" download>Historical · Recorded decisions · JSON<small>Native routes, availability, proposals and applied decisions</small></a>
 <a href="data/research-source-manifest.json" download>Scientific export manifest · JSON<small>Public export and saved-source digests</small></a>
 <a href="RESEARCH-SOURCES.md">Research source record<small>Measurement definitions, scope and reproduction</small></a>
 <a href="MEDIATION-SOURCES.md">Mediation source record<small>Replay, retrospective assignments and native traces</small></a>
@@ -57,9 +58,9 @@ export function buildFairness(source){
     throw new Error('Unreviewed external link in fairness extraction.');
   }
 
-  const scripts = [...source.slice(0, mainStart).matchAll(/<script type="module" src="((?:latest|mediation)-explorer\.mjs(?:\?[^"]+)?)"><\/script>/g)]
+  const scripts = [...source.slice(0, mainStart).matchAll(/<script type="module" src="((?:family-checkpoints|(?:latest|mediation)-explorer)\.mjs(?:\?[^"]+)?)"><\/script>/g)]
     .map(match => match[1]);
-  if(new Set(scripts.map(src => src.split('?')[0])).size !== 2 || scripts.length !== 2){
+  if(new Set(scripts.map(src => src.split('?')[0])).size !== 3 || scripts.length !== 3){
     throw new Error('Combined exhibit modules changed: review fairness extraction.');
   }
 

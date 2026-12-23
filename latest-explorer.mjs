@@ -1,3 +1,4 @@
+import {scalarView,edition} from './corrected.mjs';
 import {labels,colors,threats,threatLabels,summarize,nativePrefix,routeCheckpoint,loadLatestEvidence} from './latest-model.mjs?v=20261210-fast-checkpoints';
 import {checkpoints,fixedCheckpointMarkup,mountCheckpoint} from './checkpoint-cycle.mjs?v=20261210-evidence-plots';
 
@@ -72,7 +73,7 @@ function threatView(){
   }).join('');
   const plot=svgStart(metricLabel,900,340)+present.map((threat,index)=>`<text x="${293+index*125}" y="24" text-anchor="middle">${threatLabels[threats.indexOf(threat)]}</text>`).join('')+data.models.map((model,index)=>`<text x="220" y="${70+index*53}" text-anchor="end">${labels[model]}</text>`).join('')+cells+'</svg>';
   const pair=summary.epoch;
-  return `<div class="scope-result checkpoint-readout"><strong>${state.checkpoint} runs · ${summary.conditions.toLocaleString()} matched condition cells</strong><span>Positions 1–${state.checkpoint} · 4,000–${format(4000+2000*(state.checkpoint-1),0)} frames · six saved policies including Oracle</span></div><div class="chart-wrap heatmap">${plot}</div><p class="plot-caption">${metricLabel}; each selected condition receives equal weight. All policies are evaluated on the same condition set. Darker cells denote larger values on the same scale across all four checkpoints. <strong>${deltaHeading()}</strong>.</p><div class="comparison-strip"><div><span>iCPursuit vs EXP3</span><strong>${format(summary.pursuit.delta)} pp</strong><small>mean paired Oracle-attainment difference</small></div><div><span>Epoch-greedy vs iCPursuit</span><strong>${pair.delta>=0?'+':''}${format(pair.delta)} pp</strong><small>mean paired Oracle-attainment difference</small></div><div><span>Epoch-greedy paired outcomes</span><strong>${pair.wins} / ${pair.ties} / ${pair.losses}</strong><small>higher / equal / lower reward, ${summary.conditions} cells</small></div></div><p class="plot-caption">These contrasts are descriptive. Successive horizons are not independent replicates, and filtering does not re-estimate any policy.</p><div class="table-scroll"><table><caption>Exact aggregate values for the current filters</caption><thead><tr><th>Policy</th><th>Threat</th><th>${metricLabel}</th><th>${deltaHeading()}</th><th>Conditions</th></tr></thead><tbody>${summary.cells.map(cell=>`<tr><th scope="row">${labels[cell.model]}</th><td>${threatLabels[threats.indexOf(cell.threat)]}</td><td>${format(cell.value,6)}</td><td>${change(cell)}</td><td>${cell.count}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="scope-result checkpoint-readout"><strong>${state.checkpoint} runs · ${edition} · ${summary.conditions.toLocaleString()} matched condition cells</strong><span>Positions 1–${state.checkpoint} · 4,000–${format(4000+2000*(state.checkpoint-1),0)} frames · six saved policies including Oracle</span></div><div class="chart-wrap heatmap">${plot}</div><p class="plot-caption">${metricLabel}; each selected condition receives equal weight. All policies are evaluated on the same condition set. Darker cells denote larger values on the same scale across all four checkpoints. <strong>${deltaHeading()}</strong>.</p><div class="comparison-strip"><div><span>iCPursuit vs EXP3</span><strong>${format(summary.pursuit.delta)} pp</strong><small>mean paired Oracle-attainment difference</small></div><div><span>Epoch-greedy vs iCPursuit</span><strong>${pair.delta>=0?'+':''}${format(pair.delta)} pp</strong><small>mean paired Oracle-attainment difference</small></div><div><span>Epoch-greedy paired outcomes</span><strong>${pair.wins} / ${pair.ties} / ${pair.losses}</strong><small>higher / equal / lower reward, ${summary.conditions} cells</small></div></div><p class="plot-caption">These contrasts are descriptive. Successive horizons are not independent replicates, and filtering does not re-estimate any policy.</p><div class="table-scroll"><table><caption>Exact aggregate values for the current filters</caption><thead><tr><th>Policy</th><th>Threat</th><th>${metricLabel}</th><th>${deltaHeading()}</th><th>Conditions</th></tr></thead><tbody>${summary.cells.map(cell=>`<tr><th scope="row">${labels[cell.model]}</th><td>${threatLabels[threats.indexOf(cell.threat)]}</td><td>${format(cell.value,6)}</td><td>${change(cell)}</td><td>${cell.count}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function learning(){
   const left=75,top=28,width=750,height=272;
@@ -143,7 +144,7 @@ function drawCheckpointPlot(){
   defaultCohorts??=checkpoints.map(through=>routeCheckpoint(data,through));
   const routesView=state.view==='routes';
   const comparison=state.view==='tradeoff';
-  panel.innerHTML=`<p class="checkpoint-readout"><strong>${state.checkpoint} runs · Saved outcomes</strong> · P165 UCB · Default · Adaptive · T · scale ×1. Positions 1–${state.checkpoint} weighted equally.</p>${checkpointPlot(defaultCohorts,routesView?[state.model]:data.models,routesView?'rewardPerFrame':'oracleAttainment',comparison)}`;
+  panel.innerHTML=`<p class="checkpoint-readout"><strong>${state.checkpoint} runs · ${edition} outcomes</strong> · P165 UCB · Default · Adaptive · T · scale ×1. Positions 1–${state.checkpoint} weighted equally.</p>${checkpointPlot(defaultCohorts,routesView?[state.model]:data.models,routesView?'rewardPerFrame':'oracleAttainment',comparison)}`;
 }
 function render(){
   for(const button of root.querySelectorAll('[data-view]')){
@@ -159,7 +160,7 @@ function render(){
   recording.hidden=across;
   if(across){recording.innerHTML='';return;}
   const heading={tradeoff:'Routing utility and route-selection balance',learning:'Recorded learning trajectories',routes:'Recorded route selections'}[state.view];
-  recording.innerHTML=`<h3>${heading}</h3>${fixedCheckpointMarkup(4,'P165 UCB · Default · Adaptive · T · scale ×1 · 10,000 saved decisions')}${({tradeoff,learning,routes})[state.view]()}`;
+  recording.innerHTML=`<h3>Historical · ${heading}</h3>${fixedCheckpointMarkup(4,'P165 UCB · Default · Adaptive · T · scale ×1 · 10,000 saved decisions')}${({tradeoff,learning,routes})[state.view]()}`;
   const slider=document.getElementById('recorded-frame');
   if(slider)slider.addEventListener('change',()=>{state.frames=Number(slider.value);writeLocation();render();document.getElementById('recorded-frame').focus();});
   const policy=document.getElementById('recorded-policy');
@@ -182,7 +183,7 @@ function setupRouteCheckpoint(){
     const cohorts=checkpoints.map(through=>routeCheckpoint(data,through,allocator.value,attack.value));
     const snapshot=cohorts[checkpoints.indexOf(state.checkpoint)];
     const models=policy.value==='all'?data.models:[policy.value];
-    panel.innerHTML=`<p class="checkpoint-readout"><strong>${state.checkpoint} runs</strong> · ${snapshot.conditions} saved positions per policy · 4,000 to ${snapshot.lastHorizon.toLocaleString()} frames</p><div class="checkpoint-chart-pair">${checkpointPlot(cohorts,models,'oracleAttainment')}${checkpointPlot(cohorts,models,'rewardPerFrame')}</div>`;
+    panel.innerHTML=`<p class="checkpoint-readout"><strong>${state.checkpoint} runs · ${edition} scalar results</strong> · ${snapshot.conditions} saved positions per policy · 4,000 to ${snapshot.lastHorizon.toLocaleString()} frames</p><div class="checkpoint-chart-pair">${checkpointPlot(cohorts,models,'oracleAttainment')}${checkpointPlot(cohorts,models,'rewardPerFrame')}</div>`;
   };
   mountCheckpoint(control,document.getElementById('decisions'),checkpoint=>{
     state.checkpoint=checkpoint;
@@ -196,7 +197,7 @@ function setupRouteCheckpoint(){
 
 async function load(){
   try{
-    data=await loadLatestEvidence(root.dataset.sourceSha256);
+    data=await scalarView(await loadLatestEvidence(root.dataset.sourceSha256));
     readLocation();render();
     root.dataset.ready='true';
     setupRouteCheckpoint();
@@ -205,7 +206,7 @@ async function load(){
         state.checkpoint=checkpoint;
         drawCheckpointPlot();
       });
-    document.getElementById('latest-status').textContent='Verified source loaded · 7,200 outcomes · 5 recorded policy histories';
+    document.getElementById('latest-status').textContent=edition+' · 7,200 scalar outcomes · 5 historical policy histories';
     for(const control of root.querySelectorAll('[disabled]'))control.disabled=false;
     const tabs=[...root.querySelectorAll('[data-view]')];
     tabs.forEach((button,index)=>{

@@ -1,3 +1,5 @@
+import {grids,scalarView,edition} from './corrected.mjs';
+let products;
 import {policyNames,strategyNames,threatNames,replayPrefix,jointPass,assignmentKey,recordedFrame,prefixMetrics,threatRewardDeltas,decisionRouteShares,simulateRouteChoices,recordedPair} from './mediation-model.mjs?v=20261210-fast-checkpoints';
 import {mountCheckpoint,checkpoints,fixedCheckpointMarkup} from './checkpoint-cycle.mjs?v=20261210-evidence-plots';
 import {loadLatestEvidence,summarize} from './latest-model.mjs?v=20261210-fast-checkpoints';
@@ -24,6 +26,9 @@ function remember(){
 }
 function historyReplace(url){window.history.replaceState(window.history.state,'',url);}
 function currentStudy(){
+  if(products?.[state.study]){
+    return products[state.study][state.assignmentCheckpoint][document.getElementById('study-mode').value].study;
+  }
   const studies=state.assignmentCheckpoint===10?data.retrospective:m4Checkpoints[state.assignmentCheckpoint];
   return studies.find(row=>row.pipeline===state.study);
 }
@@ -32,7 +37,7 @@ function selectedIndex(study){return study.evaluated.findIndex(r=>assignmentKey(
 function drawThreats(profile=data.threatProfile, count=240){
   const order=profile.policyOrder,colors=policyColors;
   document.getElementById('p165-threat-scope').textContent=
-    `P165 UCB · ${count/24} runs · Mean reward per frame across ${count} matched conditions per attack.`;
+    `${edition} · P165 UCB · ${count/24} runs · Mean reward per frame across ${count} matched conditions per attack.`;
   let out=svg('P165: recorded mean reward per frame across five threat regimes.',760,300);
   const x=i=>90+145*i,y=v=>240-390*v;
   for(let i=0;i<=5;i++)out+=`<path d="M70,${y(i/10)}H700" stroke="#e1e8eb"/><text x="57" y="${y(i/10)+4}" text-anchor="end">${(i/10).toFixed(1)}</text>`;
@@ -61,7 +66,7 @@ function drawThreats(profile=data.threatProfile, count=240){
 async function setupThreatCheckpoints(earlier){
   if(!earlier)return;
   try{
-    const source=await loadLatestEvidence(earlier.dataset.sourceSha256);
+    const source=await scalarView(await loadLatestEvidence(earlier.dataset.sourceSha256));
     const order=data.threatProfile.policyOrder;
     const profiles=new Map(checkpoints.map(checkpoint=>{
       const selected={...source,rows:source.rows.filter(row=>row.position<=checkpoint)};
@@ -122,9 +127,12 @@ function drawAssignment(refreshChoices=true){
     plot+=`<g role="button" tabindex="0" data-m4-assignment="${i}" aria-label="Assignment ${i+1}: ${f(r.oracleGapReduction)} percent Oracle attainment, ${f(r.threatJain)} percent threat Jain"><title>${signature(r)} · ${pass?'joint target met':'joint target missed'}</title>${fixed?`<rect x="${cx-5}" y="${cy-5}" width="10" height="10" fill="${color}"/>`:`<circle cx="${cx}" cy="${cy}" r="4.5" fill="${color}"/>`}${i===state.assignment?`<circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="var(--checkpoint-ink,#7855a0)" stroke-width="3"/>`:''}</g>`;
   });
   plot+='<text x="400" y="383" text-anchor="middle">Mean same-condition Oracle attainment (%)</text><text transform="translate(18 205) rotate(-90)" text-anchor="middle">Threat-reward Jain (%)</text></svg>';
+  const mode=document.getElementById('study-mode');
+  if(mode)mode.parentElement.hidden=state.study===170;
+  const scope=products?.[state.study]?'Corrected · '+mode.selectedOptions[0].text:'Historical';
   const passes=jointPass(selected,target);
   if(refreshChoices)document.getElementById('m4-assignment-controls').innerHTML=data.threats.map(t=>`<label>${threatNames[t]}<select data-choice-threat="${t}" aria-label="M4 policy for ${threatNames[t]}"><option value="${P}" ${selected.choice[t]===P?'selected':''}>Pursuit</option><option value="${E}" ${selected.choice[t]===E?'selected':''}>Epoch-greedy</option></select></label>`).join('');
-  document.getElementById('m4-analysis-panel').innerHTML=`<div class="m4-scatter-grid"><div>${plot}<p class="caption">Squares: fixed policies. Green: mixed assignments meeting both targets. Gray: other recorded mixed assignments. Ring: selected point. Dashed lines: strongest fixed-policy targets.</p></div><div><p class="checkpoint-readout"><strong>${state.assignmentCheckpoint} runs</strong> · P${state.study} · ${s.conditions.toLocaleString()} matched conditions</p><h3>${passes?'Both fixed-policy targets met':'Joint target not met'}</h3><div class="m4-score-list"><div><span>Oracle attainment</span><strong>${f(selected.oracleGapReduction)}%</strong><small>Target ${f(target.oracleGapReduction)}%</small></div><div><span>Threat-reward Jain</span><strong>${f(selected.threatJain)}%</strong><small>Target ${f(target.threatJain)}%</small></div><div><span>Reward / frame</span><strong>${f(selected.rewardPerFrame,5)}</strong></div></div><p class="caption">${s.qualifiedMixed} of 30 mixed assignments meet both fixed-policy targets. These retrospective scores use matched saved outcomes through the selected checkpoint.</p></div></div><div class="table-scroll"><table class="mediation-table"><caption>Fixed policies and selected assignment · P${state.study} · ${state.assignmentCheckpoint} runs</caption><thead><tr><th>Assignment</th><th>Oracle attainment</th><th>Threat Jain</th><th>Reward/frame</th></tr></thead><tbody>${[...s.fixed.map((r,i)=>({label:i?'Fixed Epoch-greedy':'Fixed Pursuit',...r})),{label:'Selected assignment',...selected}].map(r=>`<tr><th scope="row">${r.label}</th><td>${f(r.oracleGapReduction,5)}%</td><td>${f(r.threatJain,5)}%</td><td>${f(r.rewardPerFrame,7)}</td></tr>`).join('')}</tbody></table></div><details><summary>Inspect all 32 recorded assignments</summary><div class="table-scroll"><table class="mediation-table"><thead><tr><th>No.</th><th>Policies: None / Stochastic / Markov / Adaptive / Online adaptive</th><th>Attainment</th><th>Threat Jain</th><th>Joint gate</th></tr></thead><tbody>${s.evaluated.map((r,i)=>`<tr><td>${i+1}</td><td><button class="assignment-row" type="button" data-m4-assignment="${i}">${signature(r)}</button></td><td>${f(r.oracleGapReduction,5)}</td><td>${f(r.threatJain,5)}</td><td>${jointPass(r,target)?'Met':'Missed'}</td></tr>`).join('')}</tbody></table></div></details>`;
+  document.getElementById('m4-analysis-panel').innerHTML=`<div class="m4-scatter-grid"><div>${plot}<p class="caption">Squares: fixed policies. Green: mixed assignments meeting both targets. Gray: other recorded mixed assignments. Ring: selected point. Dashed lines: strongest fixed-policy targets.</p></div><div><p class="checkpoint-readout"><strong>${state.assignmentCheckpoint} runs</strong> · ${scope} · P${state.study} · ${s.conditions.toLocaleString()} matched conditions</p><p class="caption">${s.qualifiedMixed} of 30 mixed assignments meet both targets.${s.qualifiedMixed?"":" The default is the higher-attainment fixed policy."}</p><h3>${passes?'Both fixed-policy targets met':'Joint target not met'}</h3><div class="m4-score-list"><div><span>Oracle attainment</span><strong>${f(selected.oracleGapReduction)}%</strong><small>Target ${f(target.oracleGapReduction)}%</small></div><div><span>Threat-reward Jain</span><strong>${f(selected.threatJain)}%</strong><small>Target ${f(target.threatJain)}%</small></div><div><span>Reward / frame</span><strong>${f(selected.rewardPerFrame,5)}</strong></div></div><p class="caption">These retrospective scores use matched saved outcomes through the selected checkpoint.</p></div></div><div class="table-scroll"><table class="mediation-table"><caption>Fixed policies and selected assignment · P${state.study} · ${state.assignmentCheckpoint} runs</caption><thead><tr><th>Assignment</th><th>Oracle attainment</th><th>Threat Jain</th><th>Reward/frame</th></tr></thead><tbody>${[...s.fixed.map((r,i)=>({label:i?'Fixed Epoch-greedy':'Fixed Pursuit',...r})),{label:'Selected assignment',...selected}].map(r=>`<tr><th scope="row">${r.label}</th><td>${f(r.oracleGapReduction,5)}%</td><td>${f(r.threatJain,5)}%</td><td>${f(r.rewardPerFrame,7)}</td></tr>`).join('')}</tbody></table></div><details><summary>Inspect all 32 recorded assignments</summary><div class="table-scroll"><table class="mediation-table"><thead><tr><th>No.</th><th>Policies: None / Stochastic / Markov / Adaptive / Online adaptive</th><th>Attainment</th><th>Threat Jain</th><th>Joint gate</th></tr></thead><tbody>${s.evaluated.map((r,i)=>`<tr><td>${i+1}</td><td><button class="assignment-row" type="button" data-m4-assignment="${i}">${signature(r)}</button></td><td>${f(r.oracleGapReduction,5)}</td><td>${f(r.threatJain,5)}</td><td>${jointPass(r,target)?'Met':'Missed'}</td></tr>`).join('')}</tbody></table></div></details>`;
   document.getElementById('m4-assignment').value=String(state.assignment);
 }
 
@@ -281,9 +289,9 @@ async function setupM4Checkpoints(){
       'quantum-research-m4-checkpoints/v1',90000);
     m4Checkpoints=file.checkpoints;
     mountCheckpoint(control,document.getElementById('m4-analysis'),checkpoint=>{
-      state.assignmentCheckpoint=checkpoint;
+      if(state.assignmentCheckpoint!==checkpoint){state.assignmentCheckpoint=checkpoint;state.assignment=selectedIndex(currentStudy());}
       fillAssignments();
-      drawAssignment(false);
+      drawAssignment();
     });
   }catch(error){
     control.textContent='10-run full roster · checkpoint archive unavailable';
@@ -511,6 +519,22 @@ async function load(){
   try{
     data=await checked('./data/mediation-results.json',root.dataset.sourceSha256,'research-mediation-results/v1',150000);
     if(data.replay.aggregate.length!==9||data.retrospective.length!==2)throw Error('Mediation result scope differs.');
+    products=await grids();
+    if(products){
+      const menu=document.getElementById('m4-study');
+      menu.add(new Option('P166 · QBGP','166'),1);
+      menu.add(new Option('P167 · QuARC','167'),2);
+      menu.parentElement.insertAdjacentHTML('afterend','<label>Replay<select id="study-mode"><option value="all">Overall · T + Tb</option><option>T</option><option>Tb</option></select></label>');
+      const mode=document.getElementById('study-mode');
+      mode.value=['T','Tb'].includes(new URL(location.href).searchParams.get('mixMode'))?new URL(location.href).searchParams.get('mixMode'):'all';
+      mode.onchange=()=>{
+        const url=new URL(location.href);
+        url.searchParams.set('mixMode',mode.value);
+        window.history.replaceState(null,'',url);
+        state.assignment=selectedIndex(currentStudy());
+        fillAssignments();drawAssignment();remember();
+      };
+    }
     const recordChooser=document.getElementById('native-recording');
     try{
       routeEvidence=await checked('./data/p165-route-checkpoints.json',recordChooser.dataset.sourceSha256,'p165-route-checkpoints/v1',800000);
@@ -530,7 +554,7 @@ async function load(){
     state.assignment=selectedIndex(currentStudy());
     const chosen=Number(query.get('med_assignment'));
     if(query.has('med_assignment')&&Number.isInteger(chosen)&&chosen>=0&&chosen<32)state.assignment=chosen;
-    drawThreats();drawReplay();fillAssignments();drawAssignment();drawNative();
+    if(!products)drawThreats();drawReplay();fillAssignments();drawAssignment();drawNative();
     document.getElementById('native-pair-table').innerHTML=`<table class="mediation-table"><thead><tr><th>Constituent pair</th><th>Attainment</th><th>Route Jain</th><th>Routing gate</th><th>Fairness gate</th><th>Joint gate</th></tr></thead><tbody>${data.native.v2Pairs.map(r=>`<tr><th scope="row">${name(r.baseline)} + Epoch-greedy</th><td>${f(r.metrics.attainment)}%</td><td>${f(r.metrics.jain)}%</td><td>${r.evaluation.routingPass?'Met':'Missed'}</td><td>${r.evaluation.fairnessPass?'Met':'Missed'}</td><td>${r.evaluation.jointPass?'Met':'Missed'}</td></tr>`).join('')}</tbody></table>`;
     for(const key of ['policy','metric','display'])document.getElementById('med-'+key).addEventListener('change',event=>{state[key]=event.target.value;remember();drawReplay();});
     document.getElementById('m4-study').addEventListener('change',event=>{state.study=Number(event.target.value);state.assignment=selectedIndex(currentStudy());fillAssignments();drawAssignment();remember();});
@@ -564,7 +588,7 @@ async function load(){
     };
     new MutationObserver(updateCheckpoint).observe(decisions,{attributes:true,attributeFilter:['data-active-checkpoint']});
     updateCheckpoint();
-    root.dataset.ready='true';document.getElementById('mediation-status').textContent='Verified mediation results · nine full-scope M1–M3 means · 64 recorded M4 assignments · one original P165 native case';
+    root.dataset.ready='true';document.getElementById('mediation-status').textContent='Verified mediation results · nine full-scope M1–M3 means · 32 retrospective assignments per study · one original P165 native case';
     const restoreAnchor=()=>{
       const id=location.hash.slice(1);
       if(['threats','mediation','m4-analysis','decisions'].includes(id))document.getElementById(id).scrollIntoView({block:'start',behavior:'instant'});
