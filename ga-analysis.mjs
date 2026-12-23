@@ -30,6 +30,16 @@ export function cohortRows(cases) {
       policy,rewardPerFrame,oracleAttainment:100*rewardPerFrame/oracle})));
 }
 
+export function matchedRows(matched,count,filters,historiesOnly=false) {
+  return selectMatched(matched,count,filters).filter(row=>!historiesOnly||row[11]).flatMap(row=>{
+    const [allocator,replay,scale,rule,position]=row;
+    return row.slice(5,9).map((oracleAttainment,policy)=>({
+      allocator,replay,scale,position,threat:threats[rule],policy,oracleAttainment,
+      rewardPerFrame:oracleAttainment*row[9]/100
+    }));
+  });
+}
+
 export function trajectory(rows, selection) {
   const filtered = selectRows({rows},selection);
   const series = [...new Set(filtered.map(row=>row.policy))].map(policy=>{
@@ -42,6 +52,50 @@ export function trajectory(rows, selection) {
   return {series,filtered};
 }
 
-export const fixedScores = [[98.86,93.62,83.23,94.34,91.34],[98.86,83.58,91.96,94.99,93.53]];
-export const replayMeans = [[89.360649,87.737849,94.516187],[79.054974,80.508627,90.185084]];
-export const horizonMean = replayMeans[0].map((value,index)=>mean([value,replayMeans[1][index]]));
+export function inSuite(row,count) {
+  return count===5 || (count===3 && row[10]);
+}
+
+export function selectMatched(matched,count,selection) {
+  return matched.filter(row=>inSuite(row,count)
+    && (selection.allocator==='all'||row[0]===selection.allocator)
+    && (selection.replay==='all'||row[1]===selection.replay)
+    && (selection.scale==='all'||row[2]===Number(selection.scale))
+    && (selection.threat==='all'||threats[row[3]]===selection.threat));
+}
+
+export function routeSummary(matched,count,replay) {
+  const paired=matched.filter(row=>inSuite(row,count) && row[11] && (replay==='all'||row[1]===replay));
+  if(!paired.length) return null;
+  const summarize=policy=>({
+    score:mean(paired.map(row=>row[7+policy])),
+    routes:[0,1,2,3].map(path=>({
+      share:mean(paired.map(row=>row[11][policy][0][path])),
+      points:mean(paired.map(row=>row[11][policy][1][path]))
+    }))
+  });
+  return {count,settings:paired.length,results:[summarize(0),summarize(1)]};
+}
+
+export function paperFigures(matched) {
+  const fixedScores = [7,8].map(column=>threats.map((name,rule)=>{
+    const setting=matched.find(row=>row[0]==='Default' && row[1]==='T' && row[2]===2 && row[3]===rule && row[4]===2);
+    return Number(setting[column].toFixed(2));
+  }));
+  const replayMeans = [4,5].map(position=>[1,1.5,2].map(scale=>{
+    const setting=matched.find(row=>row[0]==='ThompsonSampling' && row[1]==='Tb' && row[2]===scale && row[3]===4 && row[4]===position);
+    return mean(setting.slice(5,9));
+  }));
+  const horizonMean=replayMeans[0].map((value,index)=>mean([value,replayMeans[1][index]]));
+  return {fixedScores,replayMeans,horizonMean};
+}
+
+export function commonThreats(matched,count) {
+  const settings=new Map();
+  for(const row of matched.filter(row=>inSuite(row,count))) {
+    const key=JSON.stringify([row[0],row[1],row[2],row[4]]);
+    if(!settings.has(key))settings.set(key,new Map());
+    settings.get(key).set(row[3],row);
+  }
+  return [...settings.values()].filter(group=>group.size===threats.length).flatMap(group=>[...group.values()]);
+}

@@ -58,6 +58,15 @@ export function routingData() {
   ]));
   const hybrid=settings(159,policies.slice(0,2),false).map(([allocator,mode,size,rule,run,oracle,...rewards])=>
     [allocator,mode,size,rule,run,...rewards.map(value=>100*value/oracle),oracle/(2000*(run+1))]);
+  const corrections = JSON.parse(read('ga-matched.json','6122cbede0ff7d119cb8ec7282b14489f4419443ed3e152010beb9b45a7a2742'));
+  const controls = new Map(hybrid.map(row=>[JSON.stringify(row.slice(0,5)),row.slice(5)]));
+  const matched = corrections.map(([allocator,replay,scale,rule,position,pursuit,informed,short,paths])=>{
+    const key=[allocator,replay,scale,rule,position];
+    const [baseline,exp,oracle]=controls.get(JSON.stringify(key));
+    assert(controls.delete(JSON.stringify(key)) && position<=(short?3:5));
+    return [...key,baseline,exp,pursuit,informed,oracle,short,paths];
+  });
+  assert.equal(matched.length,491);
   const grids = JSON.parse(read('corrected-grids.json','bb88db32099577bf7982a1dbdfcd4ea573412b71ce3437fae36a69d197ad2f3c'));
   const external = {};
   for (const id of [165,166,167]) {
@@ -81,7 +90,7 @@ export function routingData() {
     return [allocator,mode,size,threats.indexOf(threat),run,...scores];
   });
   assert.equal(new Set(chaudhary.map(row=>JSON.stringify(row.slice(0,5)))).size,1200);
-  return {hybrid,external,native,chaudhary};
+  return {hybrid,matched,external,native,chaudhary};
 }
 
 const select = (name,label,options) => `<label>${label}<select name="${name}">${options.map(([value,title])=>`<option value="${value}">${title}</option>`).join('')}</select></label>`;
@@ -104,14 +113,14 @@ export function routingFindings() {
   <div class="ga-choice" role="group" aria-label="Paired disruption"><button aria-pressed="true" data-opening="3">Adaptive</button><button aria-pressed="false" data-opening="4">OnlineAdaptive</button></div>
   <div id="ga-pair-stats" class="scenario-summary"></div>
   <div id="ga-tiles"></div><div id="ga-tile-readout" aria-live="polite"></div></div></details>
-  <div class="ga-panel evidence-panel" id="ga-hybrid">${views(["Policy reversal","Across threats","Allocator map","Horizon replay"])}<div class="cohort-controls ga-controls">
+  <details><summary>Compare the two controls through 10 positions</summary><div class="ga-panel evidence-panel" id="ga-hybrid">${views(["Policy reversal","Across threats","Allocator map","Horizon replay"])}<div class="cohort-controls ga-controls">
   ${select('allocator','Allocator',['Default','Dynamic','Random','ThompsonSampling','All'].map(value=>[value,value]))}
   ${select('replay','Replay',[replays[2],replays[1],replays[0]])}
   ${select('count','Positions',[positions[2],positions[3],positions[1],positions[0]])}
   ${select('scale','Capacity scale',[['all','All scales'],[1,'×1'],[1.5,'×1.5'],[2,'×2']])}
   <button type="button">Reset</button></div>
   <div class="ga-output"><p>At positions 1–5 across all scales, G scores 89.58% versus 84.40% for EXP3 under Adaptive, and 88.74% versus 92.48% under OnlineAdaptive.</p></div></div>
-  <p class="ga-note">The explorer draws from 1,200 matched Hybrid settings. It uses G, EXP3 and the same-setting Oracle only. The historical Hybrid Pursuit rows are not corrected results and are excluded.</p></section>`;
+  <p class="ga-note">This extended control series draws from 1,200 matched Hybrid settings. It uses G, EXP3 and the same-setting Oracle only. The historical Hybrid Pursuit rows are not corrected results and are excluded.</p></details></section>`;
   const external = `<section class="section ga-results" id="cross-testbeds">
   <div class="section-head"><div><p class="eyebrow section-num" data-num="06">External testbeds</p><h2>Does the pattern travel?</h2></div>
   <p>At ten positions, informed Pursuit leads the four policies on average on all three testbeds. Its margin over the runner-up is smallest on QuARC. Select a threat to see where the ordering changes.</p></div>

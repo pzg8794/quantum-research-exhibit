@@ -3,9 +3,54 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {routingData} from '../tools/portfolio/routing-findings.mjs';
 
-import {compareNative,cohortRows,trajectory,fixedScores,replayMeans,horizonMean} from '../ga-analysis.mjs';
+import {compareNative,cohortRows,matchedRows,trajectory,paperFigures,selectMatched,routeSummary,commonThreats} from '../ga-analysis.mjs';
 
 const data = routingData();
+const {fixedScores,replayMeans,horizonMean}=paperFigures(data.matched);
+const all={allocator:'all',replay:'all',scale:'all',threat:'all'};
+assert.equal(new Set(data.matched.map(row=>JSON.stringify(row.slice(0,5)))).size,491);
+for(const [count,settings,paths,common] of [[3,143,30,22],[5,491,79,90]]) {
+  const sample=selectMatched(data.matched,count,all);
+  assert.equal(sample.length,settings);
+  assert.equal(sample.filter(row=>row[11]).length,paths);
+  assert.equal(routeSummary(sample,count,'all').settings,paths);
+  const flat=matchedRows(data.matched,count,all);
+  assert.equal(flat.length,settings*4);
+  assert.equal(matchedRows(data.matched,count,all,true).length,paths*4);
+  const scores=[0,1,2,3].map(policy=>(
+    flat.filter(row=>row.policy===policy).reduce((total,row)=>total+row.oracleAttainment,0)/settings
+  ).toFixed(2));
+  assert.deepEqual(scores,count===3?['72.62','73.37','72.59','71.40']:['81.25','80.41','81.54','80.40']);
+  const shared=commonThreats(data.matched,count);
+  for(const rule of [0,1,2,3,4])assert.equal(shared.filter(row=>row[3]===rule).length,common);
+  for(const row of sample){
+    assert(row[4]<=count && row.slice(5,10).every(Number.isFinite));
+    if(row[11])for(const [index,[shares,points]] of row[11].entries()){
+      assert.equal(shares.length,4);
+      assert.equal(points.length,4);
+      assert(Math.abs(shares.reduce((sum,value)=>sum+value)-100)<1e-7);
+      assert(Math.abs(points.reduce((sum,value)=>sum+value)-row[7+index])<1e-7);
+    }
+  }
+  const stochastic=selectMatched(sample,count,{...all,threat:'stochastic'});
+  assert(stochastic.length>0 && routeSummary(stochastic,count,'all')===null);
+  for(const replay of ['T','Tb','all']){
+    for(const allocator of ['Default','Dynamic','ThompsonSampling','Random','all']){
+      for(const scale of ['all','1','1.5','2']){
+        const cases=selectMatched(sample,count,{allocator,replay,scale,threat:'all'});
+        assert(cases.every(row=>(allocator==='all'||row[0]===allocator)&&(replay==='all'||row[1]===replay)&&(scale==='all'||row[2]===+scale)));
+        const summary=routeSummary(cases,count,'all');
+        assert.equal(summary?.settings??0,cases.filter(row=>row[11]).length);
+      }
+    }
+  }
+}
+for(const count of [8,10])assert.equal(selectMatched(data.matched,count,all).length,0);
+assert.equal(selectMatched(data.matched,3,{...all,allocator:'Default',replay:'Tb'}).length,0);
+assert.equal(selectMatched(data.matched,5,{...all,allocator:'Default',replay:'Tb'}).length,75);
+assert.equal(data.matched.filter(row=>row[7]>row[8]).length,265);
+assert.equal(data.matched.filter(row=>row[8]>row[7]).length,226);
+console.log('PASS: 491 four-way settings, 79 paired path attributions, matched 3/5 suites and common threats');
 const paper=compareNative(data.native,3);
 assert.deepEqual(Object.fromEntries(paper.map(row=>[row.model,row.means[1].toFixed(2)])),{
   CPursuit:'89.92',CEpsilonGreedy:'87.91',iCEpsilonGreedy:'87.75',GNeuralUCB:'85.78',
@@ -108,3 +153,55 @@ for (const score of ['89.58','84.40','88.74','92.48']) assert(home.includes(scor
 const full = render('#ga-external',{replay:'all',count:10,threat:0});
 for (const score of ['75.62','76.58','42.26']) assert(full.includes(score+'%'));
 console.log('PASS: 240 Hybrid selections and 72 cross-testbed selections');
+
+const timers=new Set();
+const callbacks=new Map();
+class Control {
+  constructor() { this.dataset={}; }
+  setAttribute(name,value) { this[name]=value; }
+  addEventListener(name,handler) { this[name]=handler; }
+  replaceChildren(...items) { this.items=items; }
+}
+globalThis.document={createElement:()=>new Control(),addEventListener(){}};
+globalThis.matchMedia=()=>({matches:false,addEventListener(){}});
+globalThis.IntersectionObserver=class {
+  constructor(callback) { this.callback=callback; }
+  observe(zone) { callbacks.set(zone,visible=>this.callback([{target:zone,isIntersecting:visible}])); }
+  unobserve(zone) { callbacks.delete(zone); }
+};
+globalThis.setInterval=(handler,duration)=>{
+  assert.equal(duration,3500);
+  timers.add(handler);
+  return handler;
+};
+globalThis.clearInterval=handler=>timers.delete(handler);
+const {createCheckpointCycle,mountCheckpoint}=await import('../checkpoint-cycle.mjs');
+const pairedClock=createCheckpointCycle([3,5]);
+const zone=new Control();
+const fullZone=new Control();
+const panel=new Control();
+const unmount=pairedClock.mountCheckpoint(panel,zone,()=>{});
+mountCheckpoint(new Control(),fullZone,()=>{});
+assert.equal(timers.size,0);
+callbacks.get(zone)(true);
+callbacks.get(fullZone)(true);
+const tick=()=>timers.forEach(handler=>handler());
+tick();
+assert.equal(zone.dataset.activeCheckpoint,3);
+assert.equal(fullZone.dataset.activeCheckpoint,3);
+tick();
+assert.equal(zone.dataset.activeCheckpoint,5);
+assert.equal(fullZone.dataset.activeCheckpoint,5);
+panel.items[1].click();
+tick();
+assert.equal(zone.dataset.activeCheckpoint,3);
+assert.equal(fullZone.dataset.activeCheckpoint,8);
+panel.items.at(-1).click();
+tick();
+assert.equal(zone.dataset.activeCheckpoint,5);
+assert.equal(fullZone.dataset.activeCheckpoint,10);
+unmount();
+callbacks.get(fullZone)(false);
+assert.equal(timers.size,0);
+assert.throws(()=>pairedClock.selectCheckpoint(8),RangeError);
+console.log('PASS: independent 3/5 and 3/5/8/10 cycles, pause, restart, visibility and teardown');

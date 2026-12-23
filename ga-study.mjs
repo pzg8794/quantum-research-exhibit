@@ -1,10 +1,11 @@
-import {mountCheckpoint,checkpoints,selectCheckpoint} from './checkpoint-cycle.mjs?v=6';
-import {cohortRows,compareNative,representatives,trajectory,fixedScores,replayMeans,horizonMean} from './ga-analysis.mjs';
-import {mean} from './latest-model.mjs?v=20261210-fast-checkpoints';
+import {createCheckpointCycle,checkpoints} from './checkpoint-cycle.mjs?v=7';
+import {cohortRows,matchedRows,compareNative,representatives,inSuite,paperFigures,selectMatched,commonThreats,routeSummary} from './ga-analysis.mjs?v=7';
+import {mountNetwork,networkPanel} from './ga-network.mjs?v=7';
+import {mean,selectRows} from './latest-model.mjs?v=20261210-fast-checkpoints';
 import {recording} from './ga-recording.mjs';
 
 const element = id => document.getElementById(id);
-const {hybrid, external, native, chaudhary} = JSON.parse(element('ga-values').content.textContent);
+const {hybrid,matched,external,native,chaudhary} = JSON.parse(element('ga-values').content.textContent);
 const networks = {159:'Hybrid',165:'Chaudhary',166:'QBGP',167:'QuARC'};
 const policies = ['G','EXP3','Pursuit','Informed Pursuit'];
 const palette = ['#265d9d','#08756b','#a65915','#76549d'];
@@ -14,6 +15,22 @@ const pct = value => value.toFixed(2)+'%';
 const signed = value => (value>0?'+':'')+value.toFixed(2);
 const table = (head,rows) => `<table><thead><tr>${head.map(label=>`<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${rows.map(([first,...rest])=>`<tr><th scope="row">${first}</th>${rest.map(value=>`<td>${value}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 
+
+const {fixedScores,replayMeans,horizonMean}=paperFigures(matched);
+const full=createCheckpointCycle(checkpoints,3);
+const paired=createCheckpointCycle([3,5]);
+const query=new URLSearchParams(location.search);
+const requested=Number(query.get('runs'));
+const suite=Number(query.get('suite'));
+if(checkpoints.includes(requested))full.selectCheckpoint(requested);
+if([3,5].includes(suite))paired.selectCheckpoint(suite);
+const controls = ['network','allocator','replay','scale','threat','metric'];
+const lenses=[...element('ga-lenses').querySelectorAll('button')];
+let lens=lenses.find(button=>button.dataset.lens===query.get('lens'))?.dataset.lens??'selectors';
+let reference=Number(query.get('reference')??3);
+if(!policies[reference])reference=3;
+let position=Number(query.get('position'));
+if(!Number.isInteger(position)||position<1||position>5)position=1;
 
 function pursuit(active) {
   const plot=element('ga-pursuit-bars');
@@ -86,13 +103,13 @@ opening(3);
 
 function profiles(id,count) {
   if(id!=='159') return external[id][count].all.map(row=>row.slice(1));
-  return [5,6].map(column=>threats.map((name,index)=>mean(hybrid.filter(row=>row[3]===index && row[4]<=count).map(row=>row[column]))));
+  const common=commonThreats(matched,count);
+  return policies.map((name,policy)=>threats.map((rule,index)=>mean(common.filter(row=>row[3]===index).map(row=>row[5+policy]))));
 }
 
 const shades={141:'#285b99',142:'#08756b',143:'#76549d',159:'#a65915'};
 const filters=element('ga-native');
 const nativeOptions=()=>Object.fromEntries([...filters.querySelectorAll('select')].map(control=>[control.name,control.value]));
-const query=new URLSearchParams(location.search);
 let picked=query.get('bandit');
 function nativeComparison(count) {
   const {mode,size}=nativeOptions();
@@ -103,20 +120,19 @@ function leaders(count) {
   const {mode,size,group}=nativeOptions();
   const stats=nativeComparison(count);
   const shown=stats.filter(row=>group==='all'||row.pipeline===group);
-  const controls=hybrid.filter(([allocator,replay,scale,threat,run])=>allocator==='Default'&&threat===1&&run<=count&&
-    (mode==='all'||mode===replay)&&(size==='all'||Number(size)===scale));
-  const extra=['GNeuralUCB','EXPNeuralUCB'].map((model,index)=>({
-    model,pipeline:'159',means:[null,mean(controls.map(row=>row[5+index]))]
-  })).sort((left,right)=>right.means[1]-left.means[1]);
+  const controls=selectMatched(matched,count,{allocator:'Default',threat:'stochastic',replay:mode,scale:size});
+  const extra=controls.length?policies.map((model,index)=>({
+    model,means:[null,mean(controls.map(row=>row[5+index]))]
+  })).sort((left,right)=>right.means[1]-left.means[1]):[];
   for(const card of element('native-families').querySelectorAll('.family')){
     const id=card.dataset.familyPipeline;
     const winner=stats.find(row=>row.pipeline===id)??extra[0];
     card.style.setProperty('--family-ink',shades[id]);
-    card.querySelector('.f-model span').textContent=winner.model;
-    card.querySelector('.f-value').textContent=pct(winner.means[1]);
-    card.querySelector('.f-n b').textContent=controls.length;
+    card.querySelector('.f-model span').textContent=winner?.model??(count>5?'3 & 5 runs only':'No four-way match');
+    card.querySelector('.f-value').textContent=winner?pct(winner.means[1]):'—';
+    card.querySelector('.f-n b').textContent=id==='159'?controls.length:winner.count;
   }
-  element('family-scope-note').textContent=`Fixed allocation · 4k–${2*(count+1)}k frames · ${controls.length} settings per policy. ${count===3?'The paper compares these first three positions.':'Exploration beyond the paper’s 4k–8k comparison.'} The 85% line is a study reference, not a deployment requirement.`;
+  element('family-scope-note').textContent=`Fixed allocation · 4k–${2*(count+1)}k frames · ${stats[0].count} settings per ranked policy. ${count===3?'The paper compares these first three positions.':'Exploration beyond the paper’s 4k–8k comparison.'} The 85% line is a study reference, not a deployment requirement.`;
   element('ga-rq1-answer').textContent=`${shown.filter(row=>row.means[1]>=85).length} of ${shown.length} reach 85%`;
   const limit=Math.ceil(Math.max(100,...shown.map(row=>row.means[1]))/10)*10;
   const ranking=element('ga-ranking');
@@ -134,56 +150,133 @@ function leaders(count) {
   }
   ranking.onclick=event=>{
     const button=event.target.closest('button');
-    if(button){ pauseStudy(); inspect(button.dataset.model); saveView(); }
+    if(button){ full.pause(); inspect(button.dataset.model); saveView(); }
   };
   inspect(picked);
 }
 
-const rowsByNetwork={
-  159:cohortRows(hybrid.map(([allocator,mode,size,rule,run,baseline,exp,oracle])=>
-    [allocator,mode,size,rule,run,oracle,baseline*oracle/100,exp*oracle/100])),
-  165:cohortRows(chaudhary)
-};
-const controls = ['network','allocator','replay','scale','threat','metric'];
+const externalCohort=cohortRows(chaudhary);
+function suiteRows(network,count,filters) {
+  if(network==='165') return selectRows({rows:externalCohort},filters).filter(row=>row.position<=count);
+  return matchedRows(matched,count,filters,lens==='routes');
+}
+
+const detailPanel=element('ga-detail-map');
+const detailMap=networkPanel(detailPanel,{path:query.get('path'),selector:query.get('selector')});
+function showRoutes(selection,count,scores,format) {
+  const summary=routeSummary(selectMatched(matched,count,selection),count,'all');
+  detailMap(summary);
+  const rows=[0,1,2,3].map(index=>{
+    const [base,informed]=summary.results.map(result=>result.routes[index]);
+    return ['P'+(index+1),base.points.toFixed(2),informed.points.toFixed(2),signed(informed.points-base.points)];
+  });
+  element('ga-path-table').innerHTML=`<h3>Reward by path</h3>
+    <p>Each column adds up to the selector’s mean percentage of Oracle reward, before rounding. The gap is informed minus standard Pursuit.</p>
+    <div class="table-scroll">${table(['Path','Pursuit','Informed','Gap (pp)'],[
+      ...rows,['Total',...summary.results.map(result=>result.score.toFixed(2)),signed(summary.results[1].score-summary.results[0].score)]
+    ])}</div>
+    <p class="eyebrow">Same settings · all four selectors</p>
+    ${scores.map((value,index)=>`<div class="ga-bar policy-${index}"><b>${policies[index]}</b><span><i style="width:${100*value/Math.max(Number.EPSILON,...scores)}%"></i></span><strong>${format(value)}</strong></div>`).join('')}`;
+}
+
 function plotCheckpoint(count){
   const selection=Object.fromEntries(controls.map(key=>[key,element('latest-'+key).value]));
-  const {series,filtered}=trajectory(rowsByNetwork[selection.network],selection);
+  const network=selection.network;
+  const hybridView=network==='159';
+  if(!hybridView && lens==='routes')lens='selectors';
+  element('ga-lenses').querySelector('[data-lens=routes]').hidden=!hybridView;
+  const cuts=hybridView?[3,5]:checkpoints;
+  const cohorts=cuts.map(cut=>suiteRows(network,cut,selection));
+  const selected=cohorts[cuts.indexOf(count)];
   const metric=selection.metric;
   const isPct=metric==='oracleAttainment';
   const format=value=>isPct?pct(value):value.toFixed(5);
-  const active=checkpoints.indexOf(count);
-  const values=series.flatMap(row=>row.points.map(point=>point.value));
-  const span=Math.max(...values)-Math.min(...values);
-  const padding=Math.max(span*.18,isPct?1:.0001);
-  const bottom=Math.min(...values)-padding;
-  const vertical=value=>185-157*(value-bottom)/(span+2*padding);
-  const horizontal=index=>82+index*80;
-  const selected=filtered.filter(row=>row.position<=count);
+  const delta=value=>isPct?signed(value)+' pp':(value>0?'+':'')+format(value);
+  const average=(rows,policy)=>mean(rows.filter(row=>row.policy===policy).map(row=>row[metric]));
+  const label=isPct?'Mean % of Oracle':'Mean reward per frame';
   const figure=element('latest-checkpoint-plot');
-  const label=isPct?'Mean Oracle attainment (%)':'Mean reward per frame';
-  const network=networks[selection.network];
-  figure.innerHTML=`<div class="checkpoint-figure"><h3>${network} · ${label}</h3>
-   <div class="checkpoint-figure-grid"><div class="chart-wrap"><svg viewBox="0 0 360 235" aria-label="Cumulative means by checkpoint. Selected scores in the adjacent table." role="img">
-    ${[0,1,2,3,4].map(tick=>{
-      const value=bottom+(span+2*padding)*tick/4;
-      return `<path d="M74 ${vertical(value)}H345" class="chart-grid"/><text x="66" y="${vertical(value)+4}" text-anchor="end">${format(value)}</text>`;
-    }).join('')}
-    <path class="checkpoint-guide" d="M${horizontal(active)} 18V185"/>
-    ${series.map(({policy,points})=>`<polyline fill="none" stroke="${palette[policy]}" stroke-width="2.2" stroke-dasharray="${['none','6 3','2 3','9 3 2 3'][policy]}" points="${points.map((point,index)=>[horizontal(index),vertical(point.value)]).join(' ')}"/>
-    ${points.map(({value},index)=>`<circle cx="${horizontal(index)}" cy="${vertical(value)}" fill="${palette[policy]}" stroke="white" r="${active===index?5:3}"/>`).join('')}`).join('')}
-    ${checkpoints.map((limit,index)=>`<text x="${horizontal(index)}" y="205" text-anchor="middle" class="${index===active?'checkpoint-current':''}">${limit}</text>
-      <rect x="${horizontal(index)-30}" y="12" width="60" height="201" fill="transparent" data-cut="${limit}"><title>${limit} runs · ${series.map(row=>policies[row.policy]+' '+format(row.points[index].value)).join(' · ')}</title></rect>`).join('')}
-    <text x="202" y="231" text-anchor="middle">Horizon positions included</text></svg></div>
-    <div class="table-scroll">${table(['Selector',count+' runs',active?'Δ vs '+checkpoints[active-1]:'First checkpoint'],series.map(({policy,points})=>{
-      const difference=active?points[active].value-points[active-1].value:0;
-      return [`<span style="color:${palette[policy]}">${policies[policy]}</span>`,format(points[active].value),active?(isPct?signed(difference)+' pp':(difference>0?'+':'')+format(difference)):'—'];
-    }))}</div></div></div>`;
-  figure.onclick=event=>{if(event.target.dataset.cut) selectCheckpoint(Number(event.target.dataset.cut));};
-  element('latest-status').textContent=`P${selection.network} · ${series[0].points[active].settings} matched settings per selector · 4k–${2*(count+1)}k frames. The line connects nested averages, not learning within a run.`;
-  const csv=['testbed,allocator,replay,scale,threat,position,selector,reward_per_frame,oracle_pct',
-    ...selected.map(row=>[network,row.allocator,row.replay,row.scale,row.threat,row.position,policies[row.policy],row.rewardPerFrame,row.oracleAttainment].join(','))];
-  element('ga-export').href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv.join('\r\n'));
-  element('ga-export').download='P'+selection.network+'-through-'+count+'.csv';
+  const status=element('latest-status');
+  const download=element('ga-export');
+  const filters=element('ga-lenses');
+  filters.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',button.dataset.lens===lens));
+  status.textContent=hybridView
+    ? 'Only settings with both corrected selectors, G, EXP3 and the same Oracle enter the comparison. The two suites overlap and differ in coverage.'
+    : 'Each checkpoint includes all earlier positions. A horizon is a separate run, not a sample from a learning curve.';
+  const routes=lens==='routes';
+  element('ga-detail-map').parentElement.hidden=!routes||!selected.length;
+  if(routes)status.textContent='Only settings with paired route histories enter this view and its CSV. Path contributions always use Oracle points. The Stochastic cases have scores but no paired histories.';
+  const header=`<p class="checkpoint-readout"><strong>${networks[network]} · ${count} runs · ${selected.length/4} matched settings per selector</strong> · ${label}</p>`;
+  download.hidden=!selected.length;
+  if(!selected.length){
+    download.removeAttribute('href');
+    const alternative=cohorts.findIndex(rows=>rows.length);
+    figure.innerHTML=header+'<p>'+(routes?'No paired route histories here. Switch to Policy comparison for available scores. ':'No four-way match for these filters. ')+(alternative<0?'Reset the filters to restore coverage.':`<button class="btn" data-cut="${cuts[alternative]}">Show ${cuts[alternative]} runs · ${cohorts[alternative].length/4} matches</button>`)+'</p>';
+    return;
+  }
+  const csv=['testbed,suite,allocator,replay,scale,threat,position,selector,reward_per_frame,oracle_pct',
+    ...selected.map(row=>[networks[network],count,row.allocator,row.replay,row.scale,row.threat,row.position,policies[row.policy],row.rewardPerFrame,row.oracleAttainment].join(','))];
+  download.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv.join('\r\n'));
+  download.download=`P${network}-${count}-${routes?'paired-histories':'matched'}.csv`;
+  const scores=policies.map((name,policy)=>average(selected,policy));
+  if(routes){
+    figure.innerHTML=header;
+    showRoutes(selection,count,scores,format);
+    return;
+  }
+  const limit=Math.max(isPct?100:Number.EPSILON,...scores);
+  const colorLabel=index=>`<span style="color:${palette[index]}">${policies[index]}</span>`;
+  const baseline=selected.filter(row=>row.policy===reference);
+  const comparisons=policies.map((name,policy)=>{
+    const rows=selected.filter(row=>row.policy===policy);
+    const wins=rows.filter((row,index)=>row[metric]>baseline[index][metric]).length;
+    const ties=rows.filter((row,index)=>row[metric]===baseline[index][metric]).length;
+    return [colorLabel(policy),format(scores[policy]),policy===reference?'Reference':delta(scores[policy]-scores[reference]),
+      policy===reference?'—':`${wins} / ${ties} / ${rows.length-wins-ties}`];
+  });
+  function ranking(){
+    return `<div class="ga-compare"><div><p class="eyebrow">Select a reference</p>
+      ${scores.map((score,index)=>`<button data-policy="${index}" aria-pressed="${reference===index}" style="--series:${palette[index]}">
+        <span>${policies[index]}</span><i><em style="width:${100*score/limit}%"></em></i><strong>${format(score)}</strong></button>`).join('')}</div>
+      <div class="table-scroll">${table(['Selector',isPct?'% Oracle':'Per frame','Gap','Win / Tie / Loss'],comparisons)}</div></div>
+      <p class="caption">Gaps and wins compare each selector with ${policies[reference]} on exactly the same settings. Each setting carries equal weight.</p>`;
+  }
+  function matrix(){
+    const labels={threat:'Threat',allocator:'Allocator',position:'Frames'};
+    const keys=lens==='threat'?threats.map(name=>name.toLowerCase()):lens==='position'?Array.from({length:count},(_,index)=>index+1):['Default','Dynamic','Random','ThompsonSampling'];
+    const groups=keys.map(key=>selected.filter(row=>row[lens]===key));
+    const cap=Math.max(Number.EPSILON,...groups.filter(rows=>rows.length).flatMap(rows=>policies.map((name,index)=>average(rows,index))));
+    return `<div class="table-scroll ga-matrix">${table([labels[lens],'Matched',...policies.map((name,index)=>colorLabel(index))],keys.map((key,index)=>{
+      const rows=groups[index];
+      const name=lens==='position'?`${(key+1)*2}k`:lens==='threat'?threats[index]:key;
+      const values=policies.map((label,policy)=>rows.length?average(rows,policy):null);
+      return [name,rows.length/4,...values.map((value,policy)=>value===null?'—':`<span class="ga-fill" style="--series:${palette[policy]};--score:${100*value/cap}%">${format(value)}${value===Math.max(...values)?'<b> ↑</b>':''}</span>`)];
+    }))}</div><p class="caption">↑ Highest mean in each row. Dashes mark settings outside the selection or without a four-way match.</p>`;
+  }
+  function trajectory(){
+    const active=cuts.indexOf(count);
+    const series=policies.map((name,index)=>cohorts.map(rows=>rows.length?average(rows,index):null));
+    const values=series.flat().filter(value=>value!==null);
+    const bottom=Math.min(...values);
+    const span=Math.max(...values)-bottom;
+    const pad=Math.max(span*.18,isPct?1:.0001);
+    const vertical=value=>185-157*(value-bottom+pad)/(span+2*pad);
+    const horizontal=index=>88+240*index/(cuts.length-1);
+    return `<div class="checkpoint-figure-grid"><div class="chart-wrap"><svg viewBox="0 0 360 235" aria-label="Policy means by checkpoint. Values in the adjacent table." role="img">
+      ${[0,1,2,3,4].map(tick=>{
+        const value=bottom-pad+(span+2*pad)*tick/4;
+        return `<path d="M74 ${vertical(value)}H345" class="chart-grid"/><text x="66" y="${vertical(value)+4}" text-anchor="end">${format(value)}</text>`;
+      }).join('')}
+      <path class="checkpoint-guide" d="M${horizontal(active)} 18V185"/>
+      ${series.map((points,policy)=>`<polyline fill="none" stroke="${palette[policy]}" stroke-width="2.2" stroke-dasharray="${['none','6 3','2 3','9 3 2 3'][policy]}" points="${points.map((value,index)=>value===null?'':`${horizontal(index)},${vertical(value)}`).join(' ')}"/>
+      ${points.map((value,index)=>value===null?'':`<circle cx="${horizontal(index)}" cy="${vertical(value)}" fill="${palette[policy]}" stroke="white" r="${active===index?5:3}"/>`).join('')}`).join('')}
+      ${cuts.map((cut,index)=>`<text x="${horizontal(index)}" y="205" text-anchor="middle" class="${index===active?'checkpoint-current':''}">${cut}</text>
+        <rect x="${horizontal(index)-30}" y="12" width="60" height="201" fill="transparent" data-cut="${cut}"><title>${cut} runs · ${cohorts[index].length/4} settings</title></rect>`).join('')}
+      <text x="202" y="231" text-anchor="middle">Horizon positions included</text></svg></div>
+      <div class="table-scroll">${table(['Selector',...cuts.map(cut=>`${cut} runs`)],[
+        ...series.map((points,index)=>[colorLabel(index),...points.map(value=>value===null?'—':format(value))]),
+        ['Matched',...cohorts.map(rows=>rows.length/4)]])}</div></div>`;
+  }
+  figure.innerHTML=header+`<div class="checkpoint-figure">${lens==='selectors'?ranking():lens==='trajectory'?trajectory():matrix()}</div>`;
 }
 
 const descriptions=[
@@ -197,9 +290,9 @@ let highlight=3;
 element('ga-rules').innerHTML=threats.map((name,index)=>`<button type="button" value="${index}">${name}</button>`).join('');
 element('ga-rules').onclick=event=>{
   if(!event.target.matches('button')) return;
-  pauseStudy();
+  threatCycle().pause();
   highlight=Number(event.target.value);
-  sensitivity(activeCount());
+  sensitivity(threatCycle().current());
 };
 
 function sensitivity(count) {
@@ -210,7 +303,8 @@ function sensitivity(count) {
   const labels=paper?representatives:policies.slice(0,series.length);
   const {mode,size}=nativeOptions();
   const population=paper?`Fixed allocation · ${mode==='all'?'T + Tb':mode} · ${size==='all'?'all scales':'×'+size} · ${paper[0].count}`:`${networks[id]} · ${count*24}`;
-  element('ga-threat-scope').textContent=`${population} settings per threat. ${paper?'Compare four representatives from RQ1. The replay and scale filters above carry through.':'All allocators, scales and replay types.'}`;
+  const support=id==='159'?commonThreats(matched,count).length/5:0;
+  element('ga-threat-scope').textContent=id==='159'?`Hybrid · ${count} runs · ${support} matched settings per threat. Only allocator, replay, scale and horizon combinations present under all five rules are compared.`:`${population} settings per threat. ${paper?'Compare four representatives from RQ1. The replay and scale filters above carry through.':'All allocators, scales and replay types.'}`;
   element('ga-floor-note').textContent=paper?'Floor = lowest individual score across Markov, Adaptive and OnlineAdaptive. The mean uses those same settings.':'This view compares the five threat means, not individual minima. Range = highest minus lowest threat mean.';
   element('ga-rules').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',Number(button.value)===highlight));
   const current=series.map(scores=>scores[highlight]);
@@ -230,7 +324,7 @@ function sensitivity(count) {
     }).join(''):''}
     ${series.map((values,index)=>`<polyline points="${values.map((value,position)=>[x(position),y(value)]).join(' ')}" stroke="${palette[index]}" stroke-width="3" stroke-dasharray="${['none','8 4','2 3','10 4 3 4'][index]}" fill="none"/>
     ${values.map((value,position)=>`<circle cx="${x(position)}" cy="${y(value)}" r="5" fill="${palette[index]}" stroke="white"><title>${labels[index]} · ${threats[position]} · ${pct(value)}</title></circle>`).join('')}`).join('')}</svg>`;
-  element('ga-deltas').innerHTML=table(['Threat',...labels],threats.map((name,index)=>[name,...series.map(values=>pct(values[index])+(index?`<small>${signed(values[index]-values[0])} pp</small>`:''))]));
+  element('ga-deltas').innerHTML=table(['Threat',...labels],threats.map((name,index)=>[id==='159'?`${name} (n=${support})`:name,...series.map(values=>pct(values[index])+(index?`<small>${signed(values[index]-values[0])} pp</small>`:''))]));
   element('threat-contrast-summary').innerHTML=series.map((values,index)=>{
     if(paper){
       const {model,average,floor,worst:[replay,scale,rule,run]}=paper[index];
@@ -241,45 +335,42 @@ function sensitivity(count) {
   }).join('');
 }
 
-let position=1;
 function capacity(count) {
-  position=Math.min(count,position);
   const [allocator,threat,policy]=[...element('ga-capacity-controls').querySelectorAll('select')].map(select=>select.value);
-  const selected=hybrid.filter(row=>row[0]===allocator && row[3]===threats.indexOf(threat) && row[4]<=count);
-  const score=(mode,scale,run)=>selected.find(row=>row[1]===mode && row[2]===scale && row[4]===run)[5+policies.indexOf(policy)];
+  const selected=matched.filter(row=>inSuite(row,count) && row[0]===allocator && row[3]===threats.indexOf(threat));
+  const score=(mode,scale,run)=>selected.find(row=>row[1]===mode && row[2]===scale && row[4]===run)?.[5+policies.indexOf(policy)];
   const runs=Array.from({length:count},(_,index)=>index+1);
-  const spread=values=>Math.max(...values)-Math.min(...values);
-  const ranges=['T','Tb'].flatMap(mode=>scales.map(scale=>({
-    label:mode+' ×'+scale,range:spread(runs.map(run=>score(mode,scale,run)))
-  }))).sort((left,right)=>left.range-right.range);
   const rows=['T','Tb'].flatMap(mode=>scales.map(scale=>[`${mode} ×${scale}`,...runs.map(run=>{
     const value=score(mode,scale,run);
-    return `<button data-run="${run}" aria-label="${mode} scale ${scale} at ${2*(run+1)}k frames, ${pct(value)}" style="background:rgba(19,135,118,${Math.min(.58,value/180)})">${value.toFixed(2)}</button>`;
+    return value===undefined?'—':`<button data-run="${run}" aria-label="${mode} scale ${scale} at ${2*(run+1)}k frames, ${pct(value)}" style="background:rgba(19,135,118,${Math.min(.58,value/180)})">${value.toFixed(2)}</button>`;
   })]));
   const panel=element('ga-capacity');
-  panel.innerHTML=`<div class="table-scroll">${table(['% Oracle',...runs.map(run=>2*(run+1)+'k')],rows)}</div><div class="grid2" id="ga-scale-compare"></div>
-    <p class="callout">Across the first ${count} horizons, ${policy} has the smallest observed range at ${ranges[0].label} (${ranges[0].range.toFixed(2)} pp) and the largest at ${ranges.at(-1).label} (${ranges.at(-1).range.toFixed(2)} pp). A narrow range need not mean high performance.</p>`;
+  panel.innerHTML=`<p class="checkpoint-readout"><strong>${policy} · ${count} runs · ${selected.length} of ${count*6} settings matched</strong> · Select a horizon to compare scales. A dash means no match, not zero.</p>
+    <div class="table-scroll">${table(['% Oracle',...runs.map(run=>2*(run+1)+'k')],rows)}</div><div class="grid2" id="ga-scale-compare"></div>`;
   function inspect(run) {
-    position=run;
     panel.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',Number(button.dataset.run)===run));
-    element('ga-scale-compare').innerHTML=['T','Tb'].map(mode=>{
+    element('ga-scale-compare').innerHTML=run?['T','Tb'].map(mode=>{
       const values=scales.map(scale=>score(mode,scale,run));
+      const change=index=>values[index]===undefined||values[index-1]===undefined?'—':signed(values[index]-values[index-1])+' pp';
       return `<div><h3>${mode} · ${2*(run+1)}k frames</h3>
-        ${values.map((value,index)=>`<div class="ga-bar policy-${index}"><b>×${scales[index]}</b><span><i style="width:${value/1.4}%"></i></span><strong>${pct(value)}</strong></div>`).join('')}
-        <p>×1 → ×1.5: <b>${signed(values[1]-values[0])} pp</b> · ×1.5 → ×2: <b>${signed(values[2]-values[1])} pp</b></p></div>`;
-    }).join('');
+        ${values.map((value,index)=>`<div class="ga-bar policy-${index}"><b>×${scales[index]}</b><span>${value===undefined?'':`<i style="width:${Math.min(100,value/1.4)}%"></i>`}</span><strong>${value===undefined?'—':pct(value)}</strong></div>`).join('')}
+        <p>×1 → ×1.5: <b>${change(1)}</b> · ×1.5 → ×2: <b>${change(2)}</b></p></div>`;
+    }).join(''):'';
   }
   panel.onclick=event=>{
     if(!event.target.matches('button'))return;
-    pauseStudy();
-    inspect(Number(event.target.dataset.run));
+    paired.pause();
+    position=Number(event.target.dataset.run);
+    inspect(position);
     saveView();
   };
-  inspect(position);
+  inspect(selected.some(row=>row[4]===position)?position:selected[0]?.[4]);
+  element('ga-cap-export').disabled=!selected.length;
   element('ga-cap-export').onclick=()=>{
     const link=document.createElement('a');
-    link.download='Hybrid-capacity.csv';
-    const csv=['allocator,replay,scale,threat,position,frames,G_pct,EXP3_pct',...selected.map(([method,mode,size,,run,baseline,exp])=>[method,mode,size,threat,run,2000*(run+1),baseline,exp].join(','))];
+    link.download=`Hybrid-capacity-${count}.csv`;
+    const csv=['suite,allocator,replay,scale,threat,position,frames,G_pct,EXP3_pct,Pursuit_pct,Informed_Pursuit_pct',
+      ...selected.map(row=>[count,row[0],row[1],row[2],threat,row[4],2000*(row[4]+1),...row.slice(5,9)].join(','))];
     link.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv.join('\r\n'));
     link.click();
   };
@@ -292,19 +383,25 @@ for(const control of settings) {
   const value=query.get(keyFor(control));
   if([...control.options].some(option=>option.value===value)) control.value=value;
 }
-const activeCount=()=>Number(element('families').dataset.activeCheckpoint);
+
 function saveView() {
   const url=new URL(location.href);
   for(const control of settings) url.searchParams.set(keyFor(control),control.value);
-  url.searchParams.set('runs',activeCount());
+  url.searchParams.set('runs',full.current());
+  url.searchParams.set('suite',paired.current());
+  url.searchParams.set('lens',lens);
+  url.searchParams.set('reference',reference);
+  if(lens==='routes' && detailPanel.dataset.pathIndex){
+    url.searchParams.set('path',detailPanel.dataset.pathIndex);
+    url.searchParams.set('selector',detailPanel.dataset.selectorIndex);
+  } else {
+    url.searchParams.delete('path');
+    url.searchParams.delete('selector');
+  }
   url.searchParams.set('bandit',picked);
   url.searchParams.set('position',position);
   history.replaceState(history.state,'',url);
   element('ga-share').textContent='Copy view link';
-}
-function pauseStudy(){
-  const play=element('family-checkpoints').querySelector('.checkpoint-play');
-  if(play.textContent==='Pause cycle') play.click();
 }
 const navigation=[...document.querySelectorAll('.portfolio-sections a')];
 const sections=navigation.map(link=>document.getElementById(link.hash.slice(1)));
@@ -317,33 +414,74 @@ function locateSection(){
 }
 locateSection();
 window.addEventListener('scroll',locateSection,{passive:true});
-const start=Number(query.get('runs'));
-selectCheckpoint(checkpoints.includes(start)?start:3);
-const requested=Number(query.get('position'));
-if(Number.isInteger(requested)&&requested>0&&requested<=10) position=requested;
-for (const [control,zone,render] of [['family-checkpoints','families',leaders],['latest-checkpoints','findings',plotCheckpoint],['threat-checkpoints','threats',sensitivity],['replay-checkpoints','capacity',capacity]]) {
-  mountCheckpoint(element(control),element(zone),render);
-  element(control).addEventListener('click',saveView);
+detailPanel.addEventListener('click',saveView);
+const plotCycle=()=>element('latest-network').value==='159'?paired:full;
+const threatCycle=()=>element('ga-network').value==='159'?paired:full;
+function switchable(id,section,cycle,render) {
+  let remove;
+  const mount=()=>{
+    remove?.();
+    remove=cycle().mountCheckpoint(element(id),element(section),render);
+  };
+  mount();
+  return mount;
 }
-function refreshSelection(){
-  selectCheckpoint(activeCount());
+full.mountCheckpoint(element('family-checkpoints'),element('families'),leaders);
+paired.mountCheckpoint(element('replay-checkpoints'),element('capacity'),capacity);
+mountNetwork(matched,paired);
+const mountPlot=switchable('latest-checkpoints','findings',plotCycle,plotCheckpoint);
+const mountThreat=switchable('threat-checkpoints','threats',threatCycle,sensitivity);
+for(const id of ['latest-checkpoints','family-checkpoints','threat-checkpoints','replay-checkpoints']){
+  element(id).addEventListener('click',saveView);
+}
+function updatePlot(){
+  plotCheckpoint(plotCycle().current());
   saveView();
 }
-settings.forEach(control=>control.addEventListener('change',refreshSelection));
-element('latest-checkpoint-plot').addEventListener('click',event=>{if(event.target.dataset.cut)saveView();});
+settings.forEach(control=>control.addEventListener('change',()=>{
+  if(control.id==='latest-network') mountPlot();
+  else if(control.id==='ga-network')mountThreat();
+  else if(control.closest('#ga-capacity-controls'))capacity(paired.current());
+  else if(control.closest('#ga-native')){
+    leaders(full.current());
+    sensitivity(threatCycle().current());
+  } else plotCheckpoint(plotCycle().current());
+  saveView();
+}));
+lenses.forEach(button=>button.onclick=()=>{
+  lens=button.dataset.lens;
+  updatePlot();
+});
+element('latest-checkpoint-plot').onclick=event=>{
+  const button=event.target.closest('[data-policy],[data-cut]');
+  if(!button)return;
+  if(button.dataset.cut){
+    plotCycle().selectCheckpoint(Number(button.dataset.cut));
+    saveView();
+    element('latest-checkpoints').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  } else {
+    reference=Number(button.dataset.policy);
+    updatePlot();
+    element('latest-checkpoint-plot').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  }
+};
 element('ga-reset-study').onclick=()=>{
   filters.querySelectorAll('select').forEach(control=>control.selectedIndex=0);
   element('ga-network').selectedIndex=0;
   picked='CPursuit';
-  selectCheckpoint(3);
+  mountThreat();
+  full.selectCheckpoint(3);
   saveView();
 };
 element('latest-reset').onclick=()=>{
   controls.forEach(key=>element('latest-'+key).selectedIndex=0);
-  refreshSelection();
+  lens='selectors';
+  reference=3;
+  mountPlot();
+  saveView();
 };
 element('ga-share').onclick=async()=>{
-  pauseStudy();
+  plotCycle().pause();
   saveView();
   const url=new URL(location.href);
   url.hash='findings';
