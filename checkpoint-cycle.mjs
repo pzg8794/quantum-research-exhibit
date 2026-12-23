@@ -72,15 +72,18 @@ export function fixedCheckpointMarkup(position, scope, showCoverage=false) {
       `<span data-coverage-for="${count}"><strong>${count}-run checkpoint</strong> · ${count<position?`Position ${position} is outside this checkpoint.`:`Detailed history available for position ${position} only (1 of ${count} runs).`} ${count}-run result unavailable.</span>`).join('')}</p>`:''}`;
 }
 
+export function selectCheckpoint(count) {
+  if (!checkpoints.includes(count)) throw new RangeError('Invalid checkpoint');
+  setPlaying(false);
+  show(count);
+}
+
 export function mountCheckpoint(container, zone, render) {
   if (!container || !zone) return;
   const buttons = checkpoints.map(count => {
     const button = runButton(count);
     button.setAttribute('aria-pressed', String(count === checkpoint));
-    button.addEventListener('click', () => {
-      setPlaying(false);
-      show(count);
-    });
+    button.addEventListener('click', () => selectCheckpoint(count));
     return button;
   });
   const play = document.createElement('button');

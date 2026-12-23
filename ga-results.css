@@ -84,7 +84,6 @@
 #ga-tiles button{padding:10px 0;font-weight:650}
 #ga-tiles button:is(:hover,[aria-pressed=true]){outline:2px solid #ffd093;outline-offset:0}
 #ga-tile-readout{border-top:1px solid #ffffff35;padding:10px 0 5px;font-size:14px;font-weight:650;min-height:2rem}
-#ga-leaders .f-model{font-weight:700}
 #routing .ga-results .wrap{padding:0}
 #routing .ga-results .ga-panel{min-width:0}
 #routing .ga-results .ga-controls label{color:#fff}
@@ -92,9 +91,9 @@
 #routing .ga-panel .ga-controls button{color:#fff;background:#254660}
 #routing .ga-results .ga-tabs button[aria-pressed=true]{background:#12665f;color:white}
 #routing .ga-results .ga-tabs button{padding:11px 12px;font-size:14px}
-.threat-aware-routing :is(#ga-leaders,#ga-rq1-table,#ga-capacity,#ga-recording .grid2){margin:16px 0}
+.threat-aware-routing :is(#ga-capacity,#ga-recording .grid2){margin:16px 0}
 #threats .threat-section>*{min-width:0}
-#ga-threat-chart svg{display:block;width:100%;min-width:510px}
+#ga-threat-chart svg{display:block;width:100%;min-width:0}
 #ga-threat-chart{overflow:auto}
 .ga-key{display:flex;gap:12px;flex-wrap:wrap;padding:18px 0 4px;font-size:14px}
 .ga-key b::before{content:'●';margin-right:5px}
@@ -129,4 +128,97 @@
 .threat-aware-routing #routing .ga-panel .ga-tabs{margin-top:0}
 .threat-aware-routing .ga-panel .ga-tabs button{min-width:0}
 .threat-aware-routing #routing .ga-panel .ga-tabs button:focus-visible{outline:3px solid #cf8017}
-@media(max-width:640px){.threat-aware-routing #ga-leaders{grid-template-columns:repeat(2,minmax(0,1fr))}.threat-aware-routing #ga-leaders .f-result{flex-wrap:wrap}.threat-aware-routing .ga-route svg{min-width:0}}
+@media(max-width:640px){.threat-aware-routing .ga-route svg{min-width:0}}
+#findings .downloads{align-items:center}
+#findings .downloads button,#ga-reset-study{padding:9px 14px;border:1px solid #b8cbd1;background:#fff;color:#185c69;border-radius:6px;cursor:pointer;font-weight:650}
+#findings #latest-explorer{margin-top:20px}
+#findings .cohort-controls,#ga-native{background:#e9eff3;border-radius:10px;padding:16px;align-items:flex-end;margin-bottom:14px}
+#findings .cohort-controls label,#ga-native label{flex:1 1 125px;min-width:0;font-size:13px;font-weight:650;color:#314a5f}
+#findings .cohort-controls select,#ga-native select{width:100%;min-height:40px;background:#fff;color:#19334c}
+#findings #latest-panel{padding:0;min-height:0;border:0}
+#findings [data-cut]{cursor:pointer}
+#findings .checkpoint-figure{background:white;padding:20px}
+#findings .checkpoint-figure-grid{margin-top:12px}
+#findings .chart-wrap svg{min-width:0;max-height:285px}
+#findings .checkpoint-figure td,#findings .checkpoint-figure th{padding:10px 7px}
+#findings .checkpoint-figure th span{white-space:normal}
+#findings #latest-status{font-size:14px;color:#486073;margin-block:12px}
+#routing #ga-controls-study{padding-top:24px}
+#ga-native{margin:20px 0}
+#routing .ga-guide{margin:14px 0;font-size:14px;color:#445969}
+.ga-guide summary{font-weight:650;cursor:pointer;color:#245881;padding:10px 0}
+.ga-pairs{max-width:630px;margin-inline:auto;background:#132e45;color:white;border-radius:16px}
+#routing .ga-pairs h3,#routing .ga-pairs b{color:white}
+#routing .ga-pairs p{color:#d9e7f2}
+#routing #native-families .family{border-top:4px solid var(--family-ink)}
+#routing #native-families .f-model{color:var(--family-ink)}
+#routing #native-families .policy-marker{background:var(--family-ink);border-radius:50%}
+#ga-pursuit-bars,.ga-pairs,#ga-ranking,#ga-picked,.ga-paper{font-variant-numeric:tabular-nums}
+.ga-duo-key{display:flex;gap:17px;font-size:13px;flex-wrap:wrap;color:#eff6fb;margin:16px 0 9px}
+.ga-duo-key span::before{content:'';display:inline-block;background:#ffc483;width:10px;height:10px;margin-right:6px;border-radius:2px}
+.ga-duo-key span+span::before{background:#84e7d3}
+#ga-pursuit-bars button,#ga-ranking button{background:none;font:inherit;cursor:pointer;text-align:left;display:grid;align-items:center;gap:9px;width:100%;border:1px solid transparent;border-radius:6px;font-weight:600}
+#ga-pursuit-bars button{grid-template-columns:8.4em minmax(0,1fr) 5.8em;color:#f2f8fa;font-size:14px;padding:10px 7px}
+.ga-duo-track{display:grid;gap:4px}
+.ga-duo-track i{display:block;height:7px;border-radius:0 3px 3px 0;background:#ffc483}
+.ga-duo-track i+i{background:#84e7d3}
+#ga-pursuit-bars button b,#ga-ranking button b{text-align:right}
+#ga-pursuit-bars button:is([aria-pressed=true],:hover){background:#ffffff12;border-color:#ade4dc88}
+#ga-opening-stats{border-top:1px solid #ffffff36;padding-top:15px}
+#routing #ga-ranking button{grid-template-columns:11em minmax(0,1fr) 4em;color:#17334d;font-size:14px;padding:7px}
+#ga-ranking button span:nth-child(2){height:12px;background:#eaf0f3;position:relative}
+#ga-ranking button span:nth-child(2)::after{content:'';position:absolute;left:var(--target);top:-4px;bottom:-4px;border-left:2px dotted #333}
+#ga-ranking button i{height:100%;display:block;background:var(--series);border-radius:0 3px 3px 0}
+#ga-ranking button:is(:hover,[aria-pressed=true]){border-color:#9db6c4;background:#edf4f8}
+#routing #ga-rq1-answer{font-size:clamp(22px,2.2vw,34px);line-height:1.14;padding:0;margin:12px 0 26px}
+#routing #ga-picked h3{font-size:20px;margin:6px 0 13px}
+#ga-picked>div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #c6d5df;padding:10px 0;font-size:14px}
+#routing #ga-picked p{font-size:14px;margin:12px 0}
+#routing #ga-picked a{color:#12675e;font-weight:700}
+#ga-native select, #ga-network, #ga-capacity-controls select{cursor:pointer}
+#routing .ga-floor{border-color:#c4d2da}
+#ga-paper-curves svg{display:block;width:100%}
+.ga-paper{margin:18px 0 24px}
+#routing .ga-paper .ga-live p{margin:8px 0;color:#d5eaf0}
+#routing .ga-paper h3{line-height:1.35}
+#routing .ga-paper .ga-live h3{font-size:clamp(17px,1.7vw,24px);color:white}
+.ga-paper button{font:inherit;cursor:pointer}
+.ga-paper .ga-switch button[aria-pressed=true]{color:#142d44;background:#b5eee2;border-color:#b5eee2}
+.ga-paper .ga-switch{margin:0}
+#routing #threats .finding,#routing #families .finding{background:#ebf2f5;color:#17344a}
+#routing :is(#threats,#families) .finding h3{color:#18334f}
+#routing .ga-opening button:focus-visible,.ga-opening button:focus-visible,#ga-ranking button:focus-visible{outline:3px solid #df943e}
+@media(max-width:640px){
+  #ga-pursuit-bars button{font-size:12px;padding:9px 2px;gap:5px}
+  #routing #ga-ranking button{font-size:12px;grid-template-columns:10.7em minmax(0,1fr) 4em;gap:4px;padding:8px 1px}
+  #findings .checkpoint-figure{padding:10px}
+  #findings .checkpoint-figure td,#findings .checkpoint-figure th{font-size:12px;padding:9px 4px}
+  #findings .cohort-controls label,#ga-native label{flex-basis:42%}
+  .ga-paper .ga-live{padding:14px}
+  #routing #ga-native,#findings .cohort-controls{padding:12px;gap:10px}
+}
+.threat-aware-routing .mast{position:static}
+.threat-aware-routing .portfolio-sections{position:sticky;top:0;z-index:10;background:#f7f8f6f7;justify-content:center;box-shadow:0 6px 9px -10px #15375590}
+.threat-aware-routing .portfolio-sections a{padding:5px 0;border-bottom:2px solid transparent;white-space:nowrap}
+.threat-aware-routing .portfolio-sections a:is([aria-current=location],:hover){color:#096c65;border-color:#117e79}
+.threat-aware-routing :is(#routing>section,#sources){scroll-margin-top:105px}
+#ga-rules{display:flex;flex-wrap:wrap;gap:5px;margin:18px 0 10px}
+#ga-rules button{font:inherit;font-weight:650;font-size:13px;border:1px solid #cbd8de;background:white;color:#274154;cursor:pointer;border-radius:6px;padding:7px 9px}
+#ga-rules button[aria-pressed=true]{background:#173951;color:white;border-color:#173951}
+#routing #ga-rule-detail{font-size:14px;color:#234258;min-height:3em;line-height:1.55;margin:8px 0 0}
+#routing #ga-deltas th,#routing #ga-deltas td{font-size:13px;padding:9px}
+#routing .ga-paper .ga-switch button:hover,#ga-rules button:hover{outline:2px solid #18796b;outline-offset:1px}
+#routing #ga-picked>div,#routing .ga-floor{line-height:1.5}
+@media(max-width:760px){
+  .threat-aware-routing .portfolio-sections.wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 6px;font-size:11px;text-align:center;line-height:1.15;padding:7px}
+  .threat-aware-routing .portfolio-sections.wrap a{white-space:normal;align-content:center;padding:5px 0}
+  #findings .cohort-controls select,#ga-native select{margin:0;padding-inline:5px;font-size:13px}
+  #ga-threat-chart svg{min-width:435px}
+  #routing #threats .threat-section>.card{padding:13px}
+}
+@media(max-width:390px){
+  #routing #ga-ranking button{font-size:11px}
+  #routing #latest-metric{font-size:12px}
+  #ga-network{margin-left:0;max-width:100%}
+  #routing .ga-paper .ga-live h3{font-size:15px}
+}

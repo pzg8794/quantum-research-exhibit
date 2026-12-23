@@ -3,7 +3,42 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {routingData} from '../tools/portfolio/routing-findings.mjs';
 
+import {compareNative,cohortRows,trajectory,fixedScores,replayMeans,horizonMean} from '../ga-analysis.mjs';
+
 const data = routingData();
+const paper=compareNative(data.native,3);
+assert.deepEqual(Object.fromEntries(paper.map(row=>[row.model,row.means[1].toFixed(2)])),{
+  CPursuit:'89.92',CEpsilonGreedy:'87.91',iCEpsilonGreedy:'87.75',GNeuralUCB:'85.78',
+  EXPNeuralUCB:'78.49',EXPUCB:'75.64',CEXP4:'69.26',CThompsonSampling:'65.72',iCPursuit:'67.18',
+  iCThompsonSampling:'65.73',CEpochGreedy:'37.49',iCEpochGreedy:'37.24',iCEXP4:'36.85'
+});
+for(const [model,average,floor] of [['CPursuit','87.72','77.37'],['iCEpsilonGreedy','86.29','80.98'],['EXPNeuralUCB','81.83','18.01'],['EXPUCB','74.94','68.75']]){
+  const match=paper.find(row=>row.model===model);
+  assert.equal(match.average.toFixed(2),average);
+  assert.equal(match.floor.toFixed(2),floor);
+}
+assert.deepEqual(fixedScores[1].map((score,index)=>(score-fixedScores[0][index]).toFixed(2)),['0.00','-10.04','8.73','0.65','2.19']);
+assert.deepEqual(horizonMean.map(score=>score.toFixed(2)),['84.21','84.12','92.35']);
+assert.deepEqual([1,2].map(index=>(horizonMean[index]-horizonMean[index-1]).toFixed(2)),['-0.08','8.23']);
+assert(replayMeans[0][0]>replayMeans[0][1] && replayMeans[1][0]<replayMeans[1][1]);
+const fullGrid=cohortRows(data.chaudhary);
+for(const replay of ['T','Tb','all']){
+  for(const scale of ['all','1','1.5','2']) for(const count of [3,5,8,10]){
+    const expected=count*(replay==='all'?2:1)*(scale==='all'?3:1);
+    const rows=compareNative(data.native,count,replay,scale);
+    assert.equal(rows.length,13);
+    assert(rows.every(row=>row.count===expected && row.means.every(Number.isFinite) && row.floor<=row.average));
+  }
+  for (const [index,threat] of ['all','none','stochastic','markov','adaptive','onlineadaptive'].entries()){
+    const result=trajectory(fullGrid,{replay,threat,scale:'all',allocator:'all',metric:'oracleAttainment'});
+    assert.equal(result.series.length,4);
+    for(const series of result.series) for(const point of series.points){
+      assert.equal(point.settings,point.count*(replay==='all'?120:60)/(index===0?1:5));
+      assert(Math.abs(point.value-data.external[165][point.count][replay][series.policy][index])<1e-9);
+    }
+  }
+}
+console.log('PASS: all 13 stochastic means, four adversarial means and floors, Hybrid summary figures and 288 corrected checkpoint scores');
 const keys = new Set(data.hybrid.map(row=>JSON.stringify(row.slice(0,5))));
 assert.equal(keys.size,1200);
 const source = readFileSync(new URL('../data/latest-findings.json',import.meta.url));

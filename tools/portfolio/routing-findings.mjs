@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
+import {families} from '../../ga-analysis.mjs';
 import assert from 'node:assert/strict';
 
 function read(path, hash) {
@@ -12,25 +13,51 @@ function read(path, hash) {
 const threats = ['none','stochastic','markov','adaptive','onlineadaptive'];
 const policies = ['GNeuralUCB','EXPNeuralUCB','CPursuitNeuralUCB','iCPursuitNeuralUCB'];
 
-export function routingData() {
-  const source = read('prepared/objects/ab06f3a5bbe1bd5fd64043454a55a4a34d0454fd65ce585289bcd4de88ebfae7.gz',
-    '647338b933ebcd27f0fddef7c373163b00912b792e9d47726031534521a1a55d');
+const nativePins = {
+  141:'4583f71f6f822e6d308ad61cecb7aed83eabe7aae0fa0c8ea58a4cde632fccb2',
+  142:'264f92572d228f96f0b0714110f8702e14a11729fb438f8242ab6d33eeb47dc0',
+  143:'cdb21ed70679ef58b778922d87222ab627bcca48875a96a3bf0c362591d5b80e',
+  159:'647338b933ebcd27f0fddef7c373163b00912b792e9d47726031534521a1a55d'
+};
+const routes = JSON.parse(readFileSync(new URL('../../data/prepared/routes.json',import.meta.url))).routes;
+
+export function archive(pipeline) {
+  const source = Object.values(routes).find(row=>row.gzipSha256===nativePins[pipeline]);
+  assert(/^objects\/[0-9a-f]{64}\.gz$/.test(source.object));
+  return 'prepared/'+source.object;
+}
+
+function settings(pipeline, models, fixed) {
+  const source = read(archive(pipeline),nativePins[pipeline]);
   const cells = new Map();
   for (const line of gunzipSync(source).toString().trim().split('\n')) {
-    const {dimensions: row, outcome} = JSON.parse(line);
-    if (!['Oracle', ...policies.slice(0,2)].includes(row.policy)) continue;
-    assert.equal(row.horizon, 2000*(Number(row.run)+1));
-    const key = JSON.stringify([row.allocator,row.replay,row.capacity,threats.indexOf(row.threat),Number(row.run)]);
-    if (!cells.has(key)) cells.set(key,{});
-    const cell = cells.get(key);
+    const {dimensions:row,outcome} = JSON.parse(line);
+    if (fixed && row.allocator!=='Default') continue;
+    if (row.policy!=='Oracle' && !models.includes(row.policy)) continue;
+    const run=Number(row.run);
+    assert(Number.isInteger(run) && run>=1 && run<=10 && row.horizon===2000*(run+1));
+    assert(['T','Tb'].includes(row.replay) && [1,1.5,2].includes(row.capacity) && threats.includes(row.threat));
+    assert(['Default','Random','Dynamic','ThompsonSampling'].includes(row.allocator));
+    const key=JSON.stringify([row.allocator,row.replay,row.capacity,threats.indexOf(row.threat),run]);
+    if(!cells.has(key)) cells.set(key,{});
+    const cell=cells.get(key);
     assert(!Object.hasOwn(cell,row.policy) && Number.isFinite(outcome.reward));
-    cell[row.policy] = outcome.reward;
+    cell[row.policy]=outcome.reward;
   }
-  assert.equal(cells.size,1200);
-  const hybrid = [...cells].map(([key,cell]) => {
-    assert(cell.Oracle>0 && Object.keys(cell).length===3);
-    return [...JSON.parse(key),...policies.slice(0,2).map(model=>100*cell[model]/cell.Oracle)];
+  assert.equal(cells.size,fixed?300:1200);
+  return [...cells].map(([key,cell])=>{
+    assert(cell.Oracle>0 && Object.keys(cell).length===models.length+1);
+    return [...JSON.parse(key),cell.Oracle,...models.map(model=>cell[model])];
   });
+}
+
+export function routingData() {
+  const native=Object.fromEntries(Object.entries(families).map(([pipeline,models])=>[
+    pipeline,settings(pipeline,models,true).map(([,mode,size,rule,run,oracle,...rewards])=>
+      [mode,size,rule,run,...rewards.map(value=>100*value/oracle)])
+  ]));
+  const hybrid=settings(159,policies.slice(0,2),false).map(([allocator,mode,size,rule,run,oracle,...rewards])=>
+    [allocator,mode,size,rule,run,...rewards.map(value=>100*value/oracle),oracle/(2000*(run+1))]);
   const grids = JSON.parse(read('corrected-grids.json','bb88db32099577bf7982a1dbdfcd4ea573412b71ce3437fae36a69d197ad2f3c'));
   const external = {};
   for (const id of [165,166,167]) {
@@ -48,7 +75,13 @@ export function routingData() {
       }
     }
   }
-  return {hybrid,external};
+  const chaudhary = grids[165].rates.map(([allocator,mode,size,threat,run,rates])=>{
+    const scores=['Oracle',...policies].map(model=>rates[grids[165].order.indexOf(model)]);
+    assert(scores[0]>0 && scores.every(Number.isFinite) && threats.includes(threat));
+    return [allocator,mode,size,threats.indexOf(threat),run,...scores];
+  });
+  assert.equal(new Set(chaudhary.map(row=>JSON.stringify(row.slice(0,5)))).size,1200);
+  return {hybrid,external,native,chaudhary};
 }
 
 const select = (name,label,options) => `<label>${label}<select name="${name}">${options.map(([value,title])=>`<option value="${value}">${title}</option>`).join('')}</select></label>`;
@@ -62,9 +95,15 @@ function views(labels) {
 
 export function routingFindings() {
   const data = routingData();
-  const primary = `<section id="findings" class="section latest-section ga-results">
-  <div class="section-head"><div><p class="eyebrow section-num" data-num="03">RQ2 · Hybrid P159</p><h2>Which selector loses ground?</h2></div>
-  <p>With the default allocator and base-horizon replay, EXP3 trails G under Adaptive disruption but leads under OnlineAdaptive disruption. Both use NeuralUCB within each route. Try another allocator, or play the saved horizons to see when the lead changes.</p></div>
+  const primary = `<section id="ga-controls-study" class="section latest-section ga-results">
+  <div class="section-head"><div><p class="eyebrow">Hybrid controls · P159</p><h2>Which selector loses ground?</h2></div>
+  <p>At five positions with fixed allocation and Tb replay, EXP3 wins seven of fifteen settings under each adaptive rule, yet the mean lead reverses. Both use NeuralUCB within each route. This panel has separate controls. Play the horizons to see when the lead changes.</p></div>
+  <details class="ga-guide"><summary>Explore the 15 paired settings</summary>
+  <div class="hero-visual hero-scenario ga-opening ga-pairs"><h3>EXP3 minus G · percentage points</h3>
+  <p class="scenario-intro">Teal favors EXP3; blue favors G. Select a setting to inspect both scores. This example fixes allocation, Tb replay and positions 1–5.</p>
+  <div class="ga-choice" role="group" aria-label="Paired disruption"><button aria-pressed="true" data-opening="3">Adaptive</button><button aria-pressed="false" data-opening="4">OnlineAdaptive</button></div>
+  <div id="ga-pair-stats" class="scenario-summary"></div>
+  <div id="ga-tiles"></div><div id="ga-tile-readout" aria-live="polite"></div></div></details>
   <div class="ga-panel evidence-panel" id="ga-hybrid">${views(["Policy reversal","Across threats","Allocator map","Horizon replay"])}<div class="cohort-controls ga-controls">
   ${select('allocator','Allocator',['Default','Dynamic','Random','ThompsonSampling','All'].map(value=>[value,value]))}
   ${select('replay','Replay',[replays[2],replays[1],replays[0]])}
