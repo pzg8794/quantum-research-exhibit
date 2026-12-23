@@ -1,0 +1,18 @@
+.ga-results {font-variant-numeric:tabular-nums}
+.ga-results .ga-group {padding:1rem 0;border-bottom:1px solid #d1dfe7}
+.ga-group h4 {margin:0 0 .7rem}
+.ga-bar {display:grid;grid-template-columns:3rem 1fr 4.7rem;align-items:center;gap:.4rem;font-size:.9rem;margin:.35rem 0}
+.ga-bar span {background:#e8eef2;border-radius:3px}
+.ga-bar i {display:block;height:.84rem;background:#2863a5;border-radius:3px}
+.ga-bar + .ga-bar i {background:#117e79}
+.ga-bar strong,.ga-results td {text-align:right}
+.ga-results details {margin:1rem 0}
+.ga-results summary {color:#20578d;cursor:pointer;font-weight:700;padding:.5rem 0}
+.ga-results .card a {font-size:.86rem;text-decoration:underline;color:#20578d}
+.ga-scroll {overflow:auto}
+.ga-results table {width:100%;font-size:.84rem;border-collapse:collapse}
+.ga-results caption {text-align:left;padding:.6rem 0}
+.ga-results th,.ga-results td {padding:.5rem .25rem;border-bottom:1px solid #d1dfe7;white-space:nowrap}
+.ga-results th {text-align:right}
+.ga-results th:first-child {text-align:left}
+.ga-results tbody tr:nth-child(even) {background:#f1f6fa}
