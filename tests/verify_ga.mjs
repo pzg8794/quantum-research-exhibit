@@ -26,6 +26,10 @@ function render(selector,values) {
 for (const replay of ['T','Tb','all']) for (const count of [3,5,8,10]) {
   for (const allocator of ['All','Random','Dynamic','Default','ThompsonSampling']) for (const scale of ['all',1,1.5,2]) {
     const html = render('#ga-hybrid',{replay,count,allocator,scale});
+    assert.equal(html.match(/class="ga-cell"/g).length,20);
+    const csv = decodeURIComponent(html.match(/charset=utf-8,([^"]+)/)[1]);
+    const expected = 5*count*(allocator==='All'?4:1)*(scale==='all'?3:1)*(replay==='all'?2:1);
+    assert.equal(csv.split('\r\n').length,expected+1);
     assert.equal(html.match(/<circle /g).length,4*count);
   }
   for (let threat=0;threat<=5;threat++) {

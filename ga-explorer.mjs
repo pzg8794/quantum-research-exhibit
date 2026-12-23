@@ -28,6 +28,11 @@ function horizons(selected, count, threat) {
   <details><summary>Exact horizon values</summary>${matrix('Mean percent of Oracle',['G','EXP3'],points.map(([frames,...values])=>[frames+'k',...values.map(percent)]),'Frames')}</details></article>`;
 }
 
+function download(title,headers,rows) {
+  const csv = [headers,...rows].map(row=>row.join(',')).join('\r\n');
+  return `<a class="btn" download="${title}.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent(csv)}">Download selection · CSV ↓</a>`;
+}
+
 function hybrid({allocator,replay,count,scale}) {
   const selected = data.hybrid.filter(([strategy,mode,size,,position]) =>
     (allocator==='All'||strategy===allocator) && (replay==='all'||mode===replay) &&
@@ -38,6 +43,16 @@ function hybrid({allocator,replay,count,scale}) {
     return {name,values,delta:values[1]-values[0],wins:cases.filter(row=>row[6]>row[5]).length};
   });
   const perThreat = selected.length/5;
+  const allocators = ['Default','Dynamic','Random','ThompsonSampling'];
+  const heat = allocators.map(strategy=>[strategy,...threats.map((name,index)=>{
+    const subset = data.hybrid.filter(([method,mode,size,rule,position])=>
+      method===strategy && index===rule && position<=Number(count) &&
+      (replay==='all'||mode===replay) && (scale==='all'||size===Number(scale)));
+    const gap = mean(subset.map(row=>row[6]-row[5]));
+    return `<span class="ga-cell" style="background:rgba(${gap<0?'48,110,184':'20,146,122'},${Math.min(.38,Math.abs(gap)/80)})">${signed(gap)}</span>`;
+  })]);
+  const exportLink = download('Hybrid-P159',['allocator','replay','scale','threat','position','frames','G_pct','EXP3_pct'],
+    selected.map(([method,mode,size,rule,position,baseline,exp])=>[method,mode,size,threats[rule],position,2000*(position+1),baseline,exp]));
   const cards = scores.slice(3).map(({name,values,delta})=>`<article class="card"><h3>${name}</h3>
     <div class="ga-score">${signed(delta)} pp</div><p>EXP3 minus G</p>${values.map(bar).join('')}</article>`).join('');
   return `<p role="status">${selected.length} matched settings · ${perThreat} per threat · mean reward relative to Oracle · bar scale 0–140%</p>
@@ -45,6 +60,9 @@ function hybrid({allocator,replay,count,scale}) {
     ${matrix('All five threats · same settings for both selectors',['G','EXP3','EXP3 − G','EXP3 wins'],
       scores.map(({name,values,delta,wins})=>[name,...values.map(percent),`<span class="ga-gap" style="--fill:${Math.min(100,Math.abs(delta)*2)}%;--tone:${delta<0?'#dbe9fa':'#c8ede6'}">${signed(delta)} pp</span>`,wins+' / '+perThreat]))}
     <p class="ga-note">Blue gaps favor G; green gaps favor EXP3. A win requires strictly higher reward. The average gap and the number of wins answer different questions.</p>
+    ${exportLink}
+    ${matrix('Allocator × threat · EXP3 minus G in percentage points',threats,heat,'Allocator')}
+    <p class="ga-note">This matrix keeps all four allocators visible. Replay, capacity and position filters apply to every cell. Darker shading indicates a larger absolute gap.</p>
     <h3>How does the gap evolve with the horizon?</h3><p class="ga-note">G (solid blue) and EXP3 (dashed green) · percent of Oracle by frame count. Each point is a separate setting, not a step in a single training run. The Oracle is a reference, not a hard ceiling.</p>
     <div class="grid2">${horizons(selected,count,3)}${horizons(selected,count,4)}</div>`;
 }
@@ -52,8 +70,10 @@ function hybrid({allocator,replay,count,scale}) {
 function external({threat,replay,count}) {
   const sample = Number(count)*(replay==='all'?120:60)/(threat==='0'?1:5);
   const label = threats[Number(threat)-1] ?? 'All threats';
+  const summary = [];
   const panels = [165,166,167].map((id,index)=>{
     const scores = data.external[id][count][replay].map(row=>row[Number(threat)]);
+    summary.push([id,names[index],replay,count,label,sample,...scores]);
     const ranked = scores.map((score,policy)=>({score,policy})).sort((left,right)=>right.score-left.score);
     return `<article class="card"><p class="eyebrow">P${id} · ${sample} settings</p><h3>${names[index]}</h3>
       <div class="ga-score">${percent(ranked[0].score)}</div><p>${policies[ranked[0].policy]} leads by ${(ranked[0].score-ranked[1].score).toFixed(2)} pp</p>
@@ -65,7 +85,7 @@ function external({threat,replay,count}) {
     return `<span class="ga-gap" style="--tone:${gap<0?'#c8ede6':'#e6dff5'};--fill:${Math.min(100,Math.abs(gap)*2)}%">${signed(gap)} pp</span>`;
   })]);
   return `<p role="status">${label} · ${sample} matched settings per testbed · mean reward relative to Oracle · bar scale 0–140%</p>
-    <div class="grid3">${panels.join('')}</div>${matrix('All threats · informed Pursuit minus EXP3',names,gaps)}
+    <div class="grid3">${panels.join('')}</div>${download("GA-external",["pipeline","testbed","replay","positions_through","threat","settings","G_pct","EXP3_pct","Pursuit_pct","informed_Pursuit_pct"],summary)}${matrix('All threats · informed Pursuit minus EXP3',names,gaps)}
     <p class="ga-note">Positive gaps favor informed Pursuit. The table keeps all five threats visible for the selected replay and positions.</p>`;
 }
 

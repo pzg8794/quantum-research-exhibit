@@ -1,3 +1,13 @@
+.threat-aware-routing .ga-cell{display:block;padding:8px;border-radius:5px;font-weight:650}
+.threat-aware-routing .ga-panel .btn{margin:12px 0;color:#184464;border:1px solid #9db6c8}
+.threat-aware-routing .ga-panel .btn:hover{background:#e9f4f5}
+.threat-aware-routing .ga-panel .card,.threat-aware-routing .ga-panel .grid2,.threat-aware-routing .ga-panel .grid3{min-width:0}
+.threat-aware-routing .ga-panel .grid2,.threat-aware-routing .ga-panel .grid3{margin:14px 0}
+.threat-aware-routing .ga-panel h3{color:#162f48}
+.threat-aware-routing .ga-panel .card p{font-size:14px}
+.threat-aware-routing .roadmap-item{display:flex;gap:12px;margin:12px 0}
+.threat-aware-routing .roadmap-item>b{color:#117e79}
+.threat-aware-routing .section{scroll-margin-top:70px}
 .ga-results{font-variant-numeric:tabular-nums;background:#f5f8fb}
 #cross-testbeds{background:#fff;--section-color:#117e79}
 .ga-panel{padding:clamp(12px,2vw,26px);border-radius:18px;background:white;border:1px solid #d1dfe7;box-shadow:0 8px 28px #172c4609}

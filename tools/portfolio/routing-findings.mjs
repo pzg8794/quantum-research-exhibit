@@ -58,7 +58,7 @@ const replays = [['all','T + Tb'],['T','T'],['Tb','Tb']];
 export function routingFindings() {
   const data = routingData();
   return `<section id="findings" class="section ga-results"><div class="wrap">
-  <div class="section-head"><div><p class="eyebrow"><span class="num">02</span>Primary study · Hybrid P159</p><h2>Which selector loses ground?</h2></div>
+  <div class="section-head"><div><p class="eyebrow section-num" data-num="02">Primary study · Hybrid P159</p><h2>Which selector loses ground?</h2></div>
   <p>With the default allocator and base-horizon replay, EXP3 trails G under Adaptive disruption but leads under OnlineAdaptive disruption. Both use NeuralUCB within each route. Change the settings to see whether the reversal holds.</p></div>
   <div class="ga-panel" id="ga-hybrid"><div class="ga-controls">
   ${select('allocator','Allocator',['Default','Dynamic','Random','ThompsonSampling','All'].map(value=>[value,value]))}
@@ -69,7 +69,7 @@ export function routingFindings() {
   <div class="ga-output"><p>At positions 1–5 across all scales, G scores 89.58% versus 84.40% for EXP3 under Adaptive, and 88.74% versus 92.48% under OnlineAdaptive.</p></div></div>
   <p class="ga-note">The explorer draws from 1,200 matched Hybrid settings. It uses G, EXP3 and the same-setting Oracle only. The historical Hybrid Pursuit rows are not corrected results and are excluded.</p></div></section>
   <section class="section ga-results" id="cross-testbeds"><div class="wrap">
-  <div class="section-head"><div><p class="eyebrow"><span class="num">03</span>External testbeds</p><h2>Does the pattern travel?</h2></div>
+  <div class="section-head"><div><p class="eyebrow section-num" data-num="03">External testbeds</p><h2>Does the pattern travel?</h2></div>
   <p>At ten positions, informed Pursuit leads the four policies on average on all three testbeds. Its margin over the runner-up is smallest on QuARC. Select a threat to see where the ordering changes.</p></div>
   <div id="ga-external" class="ga-panel"><div class="ga-controls">
   ${select('threat','Disruption',['All threats','None','Stochastic','Markov','Adaptive','OnlineAdaptive'].map((title,index)=>[index,title]))}
