@@ -60,12 +60,12 @@ export function routingData() {
   const corrections = JSON.parse(read('ga-matched.json','10bf295d40ff6feb82f58200bfaff0c661b09c701d89674ea4d20e2d2dae564f'));
   const {original,recovered,singles,repairs}=JSON.parse(read('ga-extension.json','825e6ac4283c877d06bedb0ae4799252a23f2c73d3ddf627160baba93c840885'));
   const controls = new Map(hybrid.map(row=>[JSON.stringify(row.slice(0,5)),row.slice(5)]));
-  const traces=JSON.parse(read('ga-control-paths.json','f0a9c3ecb4852cdc5aa06c27b450275b2549719f96ef5f8e032d75814085f10f'));
+  const traces=JSON.parse(read('ga-control-paths.json','0ac2a563d357a237829c3565a8179e31d1116048f12bc3c5ef35f6a5248a1397'));
   const keyOf=row=>JSON.stringify(row.slice(0,5));
   const histories=new Map(traces.controls.map(row=>[keyOf(row),row.slice(5)]));
   const additions=new Map(traces.pairs.map(row=>[keyOf(row),row]));
-  assert.equal(histories.size,896);
-  assert.equal(additions.size,12);
+  assert.equal(histories.size,905);
+  assert.equal(additions.size,21);
   const matched = [...corrections,...original,...recovered,...traces.pairs].map(([allocator,replay,scale,rule,position,pursuit,informed,short,paths])=>{
     const key=[allocator,replay,scale,rule,position];
     const [baseline,exp,epoch,oracle]=controls.get(JSON.stringify(key));
@@ -74,7 +74,7 @@ export function routingData() {
     if(paths)assert(routeData?.length===3 && histories.delete(keyOf(key)));
     return [...key,baseline,exp,pursuit,informed,oracle,short,paths?[...paths,...routeData]:null,epoch];
   });
-  assert.equal(matched.length,964);
+  assert.equal(matched.length,973);
   assert.equal(histories.size,0);
   const partial=singles.filter(row=>{
     const pair=additions.get(keyOf(row));
@@ -94,8 +94,8 @@ export function routingData() {
     return [...key,baseline,exp,standard,informed,oracle/(2000*(position+1)),false,null,epoch];
   });
   const pending=[...controls.keys()].map(key=>JSON.parse(key));
-  assert.deepEqual([partial.length,separate.length,pending.length],[225,3,8]);
-  assert.equal(additions.size,0);
+  assert.deepEqual([partial.length,separate.length,pending.length],[217,3,7]);
+  assert.deepEqual([...additions.keys()],[JSON.stringify(['Dynamic','T',1,0,7])]);
   const grids = JSON.parse(read('corrected-grids.json','bb88db32099577bf7982a1dbdfcd4ea573412b71ce3437fae36a69d197ad2f3c'));
   const rates=JSON.parse(read('ga-paper-rates.json','531d0af47f433043473529153ed9702b15d161ffe087ab8a798c1e3391a99bd7'));
   const papers={};

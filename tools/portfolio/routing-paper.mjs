@@ -142,7 +142,7 @@ function explorer(template) {
       </div>
       <div id="ga-ledger-detail" aria-live="polite"></div>
     </div>
-    <details class="ga-guide"><summary>Which comparisons are available?</summary><p>Positions 1–3, 1–5, 1–8 and 1–10 include 359, 597, 814 and 964 five-model settings. Of these, 319, 529, 746 and 896 have five verified route histories. The original three-position paper subset has 143 matches. These windows overlap. A completed job is not a score: each model needs a verified outcome and its matching Oracle. Each of Chaudhary, QBGP and QuARC has 1,200 settings at ten runs.</p></details>
+    <details class="ga-guide"><summary>Which comparisons are available?</summary><p>Positions 1–3, 1–5, 1–8 and 1–10 include 359, 597, 823 and 973 five-model settings. Of these, 319, 529, 755 and 905 have five verified route histories. The original three-position paper subset has 143 matches. These windows overlap. A completed job is not a score: each model needs a verified outcome and its matching Oracle. Each of Chaudhary, QBGP and QuARC has 1,200 settings at ten runs.</p></details>
     </section>`;
 }
 
@@ -204,14 +204,14 @@ function sources(template) {
   ${[141,142,143].map((id,index)=>`<a href="data/${archive(id)}" download>${["EXP","CMAB","iCMAB"][index]} · P${id}<small>Fixed allocation · native policy records · gzip</small></a>`).join("")}
   <a href="data/ga-matched.json" download>Hybrid · matched scores, part 1 (JSON)<small>620 settings · 552 paired route histories</small></a>
   <a href="data/ga-extension.json" download>Hybrid · matched scores, part 2 (JSON)<small>332 matches · prior single-selector scores · 3 separate repairs</small></a>
-  <a href="data/ga-control-paths.json" download>Hybrid · recovered comparisons (JSON)<small>12 additional matches · 896 sets of G, EXP3 and Epoch path summaries</small></a>
+  <a href="data/ga-control-paths.json" download>Hybrid · recovered comparisons (JSON)<small>21 additional matches · 905 sets of G, EXP3 and Epoch path summaries</small></a>
   <a href="data/ga-paper-rates.json" download>QBGP and QuARC · JSON<small>Per-frame rewards by matched setting, in P165 model order</small></a>
   <a href="data/prepared/objects/ab06f3a5bbe1bd5fd64043454a55a4a34d0454fd65ce585289bcd4de88ebfae7.gz" download>Hybrid · controls (gzip)<small>G, EXP, informed Epoch with NeuralUCB and Oracle; use only verified Pursuit scores from parts 1, 2 and recovered comparisons</small></a>
   <a href="data/corrected-grids.json" download>External testbeds · JSON<small>P165, P166, P167 · corrected reward summaries</small></a>
   <a href="data/ga-replay.json" download>Chaudhary · corrected Pursuit snapshots<small>Both NeuralUCB variants · 100-frame intervals</small></a>
   <a href="data/latest-findings.json" download>Chaudhary recording · JSON<small>Network, G, EXP, informed Epoch and Oracle only</small></a>
   <a href="https://github.com/pzg8794/quantum-research-exhibit/blob/main/GA-EVIDENCE.md">Reproduction guide<small>Source hashes, matching rules and figure calculations</small></a></div>
-  <p class="research-note">These are public, matched subsets of the study. The Hybrid rankings use 964 of 1,200 settings with both validated selectors and the same controls. Single-selector comparisons and the three separate repairs do not enter those rankings. The four windows overlap. No results are extrapolated to a different route count.</p></div></section>`;
+  <p class="research-note">These are public, matched subsets of the study. The Hybrid rankings use 973 of 1,200 settings with both validated selectors and the same controls. Single-selector comparisons and the three separate repairs do not enter those rankings. The four windows overlap. No results are extrapolated to a different route count.</p></div></section>`;
 }
 
 export function buildRoutingPaper(source) {

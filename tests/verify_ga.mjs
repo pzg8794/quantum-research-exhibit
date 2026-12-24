@@ -9,7 +9,7 @@ import {policies,pathOrder,scoresFor,testbedSettings,compareNative,cohortRows,ma
 const data = routingData();
 const {fixedScores,replayMeans,horizonMean}=paperFigures(data.matched);
 const all={allocator:'all',replay:'all',scale:'all',threat:'all'};
-assert.equal(new Set(data.matched.map(row=>JSON.stringify(row.slice(0,5)))).size,964);
+assert.equal(new Set(data.matched.map(row=>JSON.stringify(row.slice(0,5)))).size,973);
 assert.deepEqual(policies,['GNeuralUCB','EXPNeuralUCB','CPursuitNeuralUCB','iCPursuitNeuralUCB','iCEpochGreedyNeuralUCB']);
 const narrow=data.matched.filter(row=>row[10]);
 assert.equal(narrow.length,143);
@@ -18,10 +18,10 @@ assert.equal(commonThreats(narrow,3).length,110);
 const scoresByCut={
   3:['81.36','81.02','81.35','82.41','81.55'],
   5:['82.32','81.48','82.35','81.96','82.19'],
-  8:['71.21','70.76','78.18','77.94','78.90'],
-  10:['66.84','67.30','76.25','75.33','76.85']
+  8:['70.97','70.55','78.10','77.79','78.73'],
+  10:['66.68','67.15','76.20','75.23','76.73']
 };
-for(const [count,settings,paths,common] of [[3,359,319,71],[5,597,529,117],[8,814,746,121],[10,964,896,127]]) {
+for(const [count,settings,paths,common] of [[3,359,319,71],[5,597,529,117],[8,823,755,122],[10,973,905,128]]) {
   const groups=coverage(data,count,all);
   const grid=Object.values(groups).flat();
   const keys=rows=>rows.map(row=>JSON.stringify(row.slice(0,5)));
@@ -79,13 +79,17 @@ for(const [count,settings,paths,common] of [[3,359,319,71],[5,597,529,117],[8,81
     }
   }
 }
-assert.deepEqual(Object.values(coverage(data,10,all)).map(rows=>rows.length),[964,176,49,3,8]);
+assert.deepEqual(Object.values(coverage(data,10,all)).map(rows=>rows.length),[973,175,42,3,7]);
+const recovered = data.matched.filter(row=>row[0]==='Dynamic' && row[1]==='T' && row[2]===1 && row[3]===0 && row[4]===7);
+assert.equal(recovered.length,1);
+assert.deepEqual(recovered[0].slice(7,9).map(value=>value.toFixed(5)),['62.99773','27.82972']);
+assert.equal(recovered[0][11].length,5);
 assert.equal(selectMatched(narrow,3,{...all,allocator:'Default',replay:'Tb'}).length,0);
 assert.equal(selectMatched(data.matched,3,{...all,allocator:'Default',replay:'Tb'}).length,45);
 assert.equal(selectMatched(data.matched,5,{...all,allocator:'Default',replay:'Tb'}).length,75);
-assert.equal(data.matched.filter(row=>row[7]>row[8]).length,496);
-assert.equal(data.matched.filter(row=>row[8]>row[7]).length,468);
-console.log('PASS: 964 five-way settings, 896 five-model path attributions, matched 3/5/8/10 windows and common threats');
+assert.equal(data.matched.filter(row=>row[7]>row[8]).length,502);
+assert.equal(data.matched.filter(row=>row[8]>row[7]).length,471);
+console.log('PASS: 973 five-way settings, 905 five-model path attributions, matched 3/5/8/10 windows and common threats');
 const paper=compareNative(data.native,3);
 assert.deepEqual(Object.fromEntries(paper.map(row=>[row.model,row.means[1].toFixed(2)])),{
   CPursuit:'89.92',CEpsilonGreedy:'87.91',iCEpsilonGreedy:'87.75',GNeuralUCB:'85.78',
