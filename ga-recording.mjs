@@ -1,5 +1,5 @@
 const digest='252364771cb74391c9bb002cea5984f8a40f4b8f08bff2fec37df809932d754c';
-import {policies as names,palette as colors} from './ga-analysis.mjs?v=8';
+import {policies as names,palette as colors} from './ga-analysis.mjs?v=10';
 
 function networkMap(network) {
   const xs=network.nodes.map(node=>node[1]);
@@ -39,8 +39,8 @@ export async function recording(panel,corrected) {
     <h3>Cumulative reward relative to Oracle</h3><div data-curve></div>
     <p class="caption">The highlighted path is the route selected at the displayed frame. Route counts include all decisions up to that point. Curves sample every 100 frames; the vertical marker tracks the slider.</p>`;
   const picks=[...panel.querySelectorAll("[data-pick]")];
-  picks[0].value="3";
-  picks[1].value="2";
+  picks[0].value="4";
+  picks[1].value="1";
   const step=panel.querySelector("[data-step]");
   const slider=panel.querySelector('input');
   const play=panel.querySelector('[data-start]');
@@ -83,7 +83,6 @@ export async function recording(panel,corrected) {
         ${draw(route,colors[index])}
         <div class="ga-counts">${counts.map((value,slot)=>`<div style="border-color:${slot===route?colors[index]:'#dbe5ec'}">R${slot+1}<b>${value}</b></div>`).join('')}</div></div>`;
     }).join('');
-    if(frame===10000) pause();
   }
   function choose(){
     pause();
@@ -102,18 +101,27 @@ export async function recording(panel,corrected) {
     }
     display(Math.max(stride,Math.round(Number(slider.value)/stride)*stride));
   }
-  picks.forEach(select=>select.onchange=choose);
   slider.oninput=()=>{pause();display(Number(slider.value));};
   panel.querySelector('[data-back]').onclick=()=>{pause();display(Math.max(Number(slider.min),Number(slider.value)-Number(slider.step)));};
   panel.querySelector('[data-next]').onclick=()=>{pause();display(Math.min(10000,Number(slider.value)+Number(slider.step)));};
   panel.querySelector('[data-end]').onclick=()=>{pause();display(10000);};
-  play.onclick=()=>{
-    if(timer) return pause();
-    if(slider.value==='10000') display(Number(slider.min));
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let playing=!motion.matches;
+  let visible=false;
+  function sync(){
+    pause();
+    if(!playing||!visible||document.hidden)return;
     play.textContent='Ⅱ Pause';
-    timer=setInterval(()=>display(Math.min(10000,Number(slider.value)+Number(step.value))),450);
-  };
-  document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();});
-  new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)pause();}).observe(panel);
+    timer=setInterval(()=>display(slider.value==='10000'?Number(slider.min):
+      Math.min(10000,Number(slider.value)+Number(step.value))),450);
+  }
+  play.onclick=()=>{playing=!timer;sync();};
+  for(const control of [slider,...panel.querySelectorAll('[data-back],[data-next],[data-end]')]){
+    control.addEventListener(control===slider?'input':'click',()=>{playing=false;});
+  }
+  picks.forEach(select=>select.onchange=()=>{choose();sync();});
+  document.addEventListener('visibilitychange',sync);
+  motion.addEventListener('change',event=>{playing=!event.matches;sync();});
   choose();
+  new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();}).observe(panel);
 }

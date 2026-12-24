@@ -1,14 +1,16 @@
-import {mountCoverage} from './ga-coverage.mjs?v=9';
+import {mountCoverage} from './ga-coverage.mjs?v=10';
 import {createCheckpointCycle,checkpoints} from './checkpoint-cycle.mjs?v=8';
-import {mountShifts} from './ga-explorer.mjs?v=8';
-import {policies,palette,scoresFor,cohortRows,matchedRows,compareNative,representatives,inSuite,paperFigures,selectMatched,commonThreats,routeSummary} from './ga-analysis.mjs?v=8';
-import {mountNetwork,networkPanel} from './ga-network.mjs?v=8';
+import {mountShifts} from './ga-explorer.mjs?v=10';
+import {policies,palette,pathOrder,testbedSettings,scoresFor,cohortRows,matchedRows,compareNative,representatives,inSuite,paperFigures,selectMatched,commonThreats,routeSummary} from './ga-analysis.mjs?v=10';
+import {mountNetwork,networkPanel} from './ga-network.mjs?v=10';
 import {mean,selectRows} from './latest-model.mjs?v=20261210-fast-checkpoints';
-import {recording} from './ga-recording.mjs?v=8';
+import {recording} from './ga-recording.mjs?v=10';
 
 const element = id => document.getElementById(id);
 const study = JSON.parse(element('ga-values').content.textContent);
 const {matched,external,native,chaudhary,replay:correctedReplay} = study;
+const paperRows={165:chaudhary,...study.papers};
+const populations={159:matched,...Object.fromEntries(Object.entries(paperRows).map(([id,rows])=>[id,testbedSettings(rows)]))};
 const networks = {159:'Hybrid',165:'Chaudhary',166:'QBGP',167:'QuARC'};
 const threats = ['None','Stochastic','Markov','Adaptive','OnlineAdaptive'];
 const scales = [1,1.5,2];
@@ -18,18 +20,16 @@ const table = (head,rows) => `<table><thead><tr>${head.map(label=>`<th scope="co
 
 
 const {fixedScores,replayMeans,horizonMean}=paperFigures(matched);
-const full=createCheckpointCycle(checkpoints,3);
-const paired=createCheckpointCycle(checkpoints);
 const query=new URLSearchParams(location.search);
 const requested=Number(query.get('runs'));
 const suite=Number(query.get('suite'));
-if(checkpoints.includes(requested))full.selectCheckpoint(requested);
-if(checkpoints.includes(suite))paired.selectCheckpoint(suite);
+const full=createCheckpointCycle(checkpoints,checkpoints.includes(requested)?requested:3);
+const paired=createCheckpointCycle(checkpoints,checkpoints.includes(suite)?suite:10);
 const controls = ['network','allocator','replay','scale','threat','metric'];
 const lenses=[...element('ga-lenses').querySelectorAll('button')];
 let lens=lenses.find(button=>button.dataset.lens===query.get('lens'))?.dataset.lens??'selectors';
-let reference=Number(query.get('reference')??3);
-if(!policies[reference])reference=3;
+let reference=Number(query.get('reference')??1);
+if(!policies[reference])reference=1;
 let position=Number(query.get('position'));
 if(!Number.isInteger(position)||position<1||position>10)position=1;
 
@@ -77,7 +77,7 @@ function replayFigure() {
 }
 replayFigure();
 
-mountShifts(matched,paired);
+mountShifts(populations,paired);
 
 function profiles(id,count) {
   if(id!=='159') return external[id][count].all.map(row=>row.slice(1));
@@ -85,10 +85,10 @@ function profiles(id,count) {
   return policies.map((name,policy)=>threats.map((rule,index)=>mean(common.filter(row=>row[3]===index).map(row=>scoresFor(row)[policy]))));
 }
 
-const shades={141:'#285b99',142:'#08756b',143:'#76549d',159:'#a65915'};
+const shades={141:'#285b99',142:'#08756b',143:'#76549d',159:'#a65915',165:'#226b79',166:'#5666a1',167:'#994561'};
 const filters=element('ga-native');
 const nativeOptions=()=>Object.fromEntries([...filters.querySelectorAll('select')].map(control=>[control.name,control.value]));
-let picked=query.get('bandit');
+let picked=query.get('bandit')??policies[4];
 function nativeComparison(count) {
   const {mode,size}=nativeOptions();
   return compareNative(native,count,mode,size);
@@ -97,17 +97,20 @@ function nativeComparison(count) {
 function leaders(count) {
   const {mode,size,group}=nativeOptions();
   const stats=nativeComparison(count);
-  const controls=selectMatched(matched,count,{allocator:'Default',threat:'all',replay:mode,scale:size});
-  const support=threats.map((name,rule)=>controls.filter(row=>row[3]===rule));
-  const extra=policies.map((model,index)=>({
-    model,pipeline:'159',count:support[1].length,
-    means:support.map(rows=>mean(rows.map(row=>scoresFor(row)[index])))
-  })).sort((left,right)=>right.means[1]-left.means[1]);
+  const grids={};
+  for(const [id,rows] of Object.entries(populations)){
+    const controls=selectMatched(rows,count,{allocator:'Default',threat:'all',replay:mode,scale:size});
+    const samples=threats.map((name,rule)=>controls.filter(row=>row[3]===rule));
+    grids[id]=policies.map((model,index)=>({
+      model,pipeline:id,count:samples[1].length,counts:samples.map(sample=>sample.length),
+      means:samples.map(sample=>mean(sample.map(row=>scoresFor(row)[index])))
+    })).sort((left,right)=>right.means[1]-left.means[1]);
+  }
   const hybrid=group==='159';
-  const shown=hybrid?extra:stats.filter(row=>group==='native'||row.pipeline===group);
+  const shown=grids[group]??stats.filter(row=>group==='native'||row.pipeline===group);
   for(const card of element('native-families').querySelectorAll('.family')){
     const id=card.dataset.familyPipeline;
-    const winner=stats.find(row=>row.pipeline===id)??extra[0];
+    const winner=stats.find(row=>row.pipeline===id)??grids[id][0];
     card.style.setProperty('--family-ink',shades[id]);
     card.querySelector('button').setAttribute('aria-pressed',group===id);
     card.querySelector('.f-model span').textContent=winner.model;
@@ -118,7 +121,7 @@ function leaders(count) {
   element('ga-rq1-answer').textContent=`${shown.filter(row=>row.means[1]>=85).length} of ${shown.length} reach 85%`;
   const limit=Math.ceil(Math.max(100,...shown.map(row=>row.means[1]))/10)*10;
   const ranking=element('ga-ranking');
-  ranking.innerHTML=shown.map(({model,pipeline,means})=>`<button type="button" data-model="${model}" style="--series:${hybrid?palette[policies.indexOf(model)]:shades[pipeline]};--target:${8500/limit}%">
+  ranking.innerHTML=shown.map(({model,pipeline,means})=>`<button type="button" data-model="${model}" style="--series:${grids[group]?palette[policies.indexOf(model)]:shades[pipeline]};--target:${8500/limit}%">
     <span>${model}</span><span><i style="width:${100*means[1]/limit}%"></i></span><b>${pct(means[1])}</b></button>`).join('');
   function inspect(name) {
     const selected=shown.find(row=>row.model===name)??shown[0];
@@ -126,7 +129,7 @@ function leaders(count) {
     ranking.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',button.dataset.model===picked));
     element('ga-picked').innerHTML=`<p class="ga-model-name">P${selected.pipeline} · ${selected.model}</p>
       <h3>${signed(selected.means[1]-85)} pp vs. target</h3>
-      ${threats.map((label,index)=>`<div><span>${label}${hybrid?` · ${support[index].length}`:""}</span><b>${pct(selected.means[index])}</b></div>`).join('')}
+      ${threats.map((label,index)=>`<div><span>${label}${hybrid?` · ${selected.counts[index]}`:""}</span><b>${pct(selected.means[index])}</b></div>`).join('')}
       ${hybrid?`<p>Counts show the settings available under each rule. Compare the same settings across rules in RQ2.</p>`:`<p>Stochastic vs. no attack: <b>${signed(selected.means[1]-selected.means[0])} pp</b></p>`}
       <a href="#threats">Inspect robustness ↓</a>`;
   }
@@ -138,6 +141,14 @@ function leaders(count) {
 }
 
 element('native-families').onclick=event=>{
+  const target=event.target.closest('a[href^="#"]');
+  if(target){
+    const testbed=target.closest('.family').dataset.familyPipeline;
+    const control=testbed==='159'?element('latest-network'):element('ga-external').querySelector('[name=testbed]');
+    control.value=testbed;
+    control.dispatchEvent(new Event('change',{bubbles:true}));
+    return;
+  }
   const button=event.target.closest('button');
   if(!button)return;
   const group=filters.querySelector('[name=group]');
@@ -146,9 +157,9 @@ element('native-families').onclick=event=>{
   group.dispatchEvent(new Event('change'));
 };
 
-const externalCohort=cohortRows(chaudhary);
+const externalCohorts=Object.fromEntries(Object.entries(paperRows).map(([id,rows])=>[id,cohortRows(rows)]));
 function suiteRows(network,count,filters) {
-  if(network==='165') return selectRows({rows:externalCohort},filters).filter(row=>row.position<=count);
+  if(network!=='159') return selectRows({rows:externalCohorts[network]},filters).filter(row=>row.position<=count);
   return matchedRows(count===3?explorerSample():matched,count,filters,lens==='routes');
 }
 
@@ -165,21 +176,19 @@ const detailPanel=element('ga-detail-map');
 const detailMap=networkPanel(detailPanel,{path:query.get('path'),selector:query.get('selector')});
 function showRoutes(selection,count,scores,format) {
   const summary=routeSummary(selectMatched(explorerSample(),count,selection),count,'all');
-  detailMap(summary);
-  const rows=[0,1,2,3].map(index=>{
-    const [base,informed]=summary.results.map(result=>result.routes[index]);
-    return ['P'+(index+1),base.points.toFixed(2),informed.points.toFixed(2),signed(informed.points-base.points)];
-  });
+  detailMap({...summary,rule:selection.threat==='all'?'All rules':element('latest-threat').selectedOptions[0].textContent});
+  const ordered=policies.map((name,index)=>summary.results[pathOrder.indexOf(index)]);
+  const rows=[0,1,2,3].map(index=>['P'+(index+1),...ordered.map(result=>result.routes[index].points.toFixed(2))]);
   element('ga-path-table').innerHTML=`<h3>Reward by path</h3>
-    <p>Each column adds up to the selector’s mean percentage of Oracle reward, before rounding. The gap is informed minus standard Pursuit.</p>
-    <div class="table-scroll">${table(['Path',policies[2],policies[3],'Gap (pp)'],[
-      ...rows,['Total',...summary.results.map(result=>result.score.toFixed(2)),signed(summary.results[1].score-summary.results[0].score)]
-    ])}</div>
+    <p>For each model, the four paths sum to its mean percentage of Oracle reward before rounding.</p>
+    <div class="table-scroll">${table(['Model','P1','P2','P3','P4','Total'],ordered.map((result,index)=>[
+      '<span style="color:'+palette[index]+'">'+policies[index]+'</span>',...rows.map(row=>row[index+1]),result.score.toFixed(2)
+    ]))}</div>
     <p class="eyebrow">Same settings · all five models</p>
     ${scores.map((value,index)=>`<div class="ga-bar policy-${index}"><b>${policies[index]}</b><span><i style="width:${100*value/Math.max(Number.EPSILON,...scores)}%"></i></span><strong>${format(value)}</strong></div>`).join('')}`;
 }
 
-const renderCoverage=mountCoverage(element('ga-ledger'),study,paired,table);
+const renderCoverage=mountCoverage(element('ga-ledger'),study,()=>plotCycle().pause(),table,populations,networks);
 
 function plotCheckpoint(count){
   const selection=Object.fromEntries(controls.map(key=>[key,element('latest-'+key).value]));
@@ -189,7 +198,8 @@ function plotCheckpoint(count){
   element('ga-lenses').querySelector('[data-lens=routes]').hidden=!hybridView;
   population.parentElement.hidden=!hybridView;
   if(hybridView && count!==3)population.value='all';
-  const showLedger=hybridView && population.value==='all';
+  const showLedger=!hybridView || population.value==='all';
+  element('ga-ledger-link').querySelector('a').textContent='See how all 1,200 '+networks[network]+' settings break down ↓';
   element('ga-ledger-link').hidden=!showLedger;
   renderCoverage(count,selection,showLedger);
   const cuts=checkpoints;
@@ -224,7 +234,7 @@ function plotCheckpoint(count){
     : 'Each checkpoint includes all earlier positions. A horizon is a separate run, not a sample from a learning curve.';
   const routes=lens==='routes';
   element('ga-detail-map').parentElement.hidden=!routes||!selected.length;
-  if(routes)status.textContent='Only settings with paired route histories enter this view and its CSV. Path contributions always use Oracle points. Only the two verified Pursuit models have path details here.';
+  if(routes)status.textContent='Only settings with paired route histories enter this view and its CSV. Path contributions always use Oracle points. All five models have path details here.';
   const header=`<p class="checkpoint-readout"><strong>${networks[network]} · ${count} runs · ${selected.length/policies.length} matched settings per selector</strong> · ${label}</p>`;
   download.hidden=!selected.length;
   if(!selected.length){
@@ -351,7 +361,7 @@ function sensitivity(count) {
     }).join(''):''}
     ${series.map((values,index)=>`<polyline points="${values.map((value,position)=>[x(position),y(value)]).join(' ')}" stroke="${palette[index]}" stroke-width="3" stroke-dasharray="${['none','8 4','2 3','10 4 3 4','12 4'][index]}" fill="none"/>
     ${values.map((value,position)=>`<circle cx="${x(position)}" cy="${y(value)}" r="5" fill="${palette[index]}" stroke="white"><title>${labels[index]} · ${threats[position]} · ${pct(value)}</title></circle>`).join('')}`).join('')}</svg>`;
-  element('ga-deltas').innerHTML=table(['Threat',...labels],threats.map((name,index)=>[id==='159'?`${name} (n=${support[index]})`:name,...series.map(values=>pct(values[index])+(index&&comparable?`<small>${signed(values[index]-values[0])} pp</small>`:''))]));
+  element('ga-deltas').innerHTML=table(['Threat',...labels.map((name,index)=>`<span style="color:${palette[index]}">${name}</span>`)],threats.map((name,index)=>[id==='159'?`${name} (n=${support[index]})`:name,...series.map(values=>pct(values[index])+(index&&comparable?`<small>${signed(values[index]-values[0])} pp</small>`:''))]));
   element('threat-contrast-summary').innerHTML=series.map((values,index)=>{
     if(paper){
       const {model,average,floor,worst:[replay,scale,rule,run]}=paper[index];
@@ -504,7 +514,7 @@ element('ga-reset-study').onclick=()=>{
   filters.querySelectorAll('select').forEach(control=>control.selectedIndex=0);
   element('ga-network').selectedIndex=0;
   supportFilter.selectedIndex=0;
-  picked=policies[3];
+  picked=policies[4];
   mountThreat();
   full.selectCheckpoint(3);
   paired.selectCheckpoint(3);
@@ -514,7 +524,7 @@ element('latest-reset').onclick=()=>{
   controls.forEach(key=>element('latest-'+key).selectedIndex=0);
   population.value='all';
   lens='selectors';
-  reference=3;
+  reference=1;
   mountPlot();
   saveView();
 };

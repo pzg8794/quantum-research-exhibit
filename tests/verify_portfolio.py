@@ -46,7 +46,7 @@ for name in sorted(PAGES):
     assert PAGES <= set(page.links) and 'index.html#evidence' in page.links, name
     assert not PRIVACY.search(file.read_text()), name
     if name == 'threat-aware-routing.html':
-        assert page.scripts == ['ga-study.mjs?v=9']
+        assert page.scripts == ['ga-study.mjs?v=10']
         assert {'problem', 'families', 'threats', 'decisions', 'capacity', 'sources', 'findings', 'ga-hybrid', 'shift-checkpoints', 'ga-controls-study', 'ga-coverage', 'ga-ledger', 'ga-ledger-save', 'ga-ledger-detail', 'ga-sample', 'latest-explorer', 'ga-ranking', 'ga-map', 'map-checkpoints', 'ga-detail-map', 'ga-path-table', 'ga-lenses', 'ga-paper-curves', 'ga-pursuit-bars', 'cross-testbeds', 'ga-external'} <= set(page.ids)
     if name in {'projects.html', 'bioinformatics.html'}:
         assert not page.scripts, name

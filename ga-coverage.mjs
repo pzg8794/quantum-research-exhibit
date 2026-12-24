@@ -1,4 +1,4 @@
-import {policies, scoresFor, selectMatched} from './ga-analysis.mjs?v=8';
+import {palette, policies, scoresFor, selectMatched} from './ga-analysis.mjs?v=10';
 
 const rules = ['None','Stochastic','Markov','Adaptive','OnlineAdaptive'];
 const digits = value => value.toLocaleString('en-US');
@@ -34,12 +34,14 @@ export function ledgerCSV(groups) {
   return rows.map(row=>row.join(',')).join('\r\n');
 }
 
-export function mountCoverage(panel,data,cycle,table){
+export function mountCoverage(panel,data,pause,table,populations,names){
   const buttons=[...panel.querySelectorAll('[data-group]')];
   const save=panel.querySelector('#ga-ledger-save');
   const detail=panel.querySelector('#ga-ledger-detail');
   const strip=panel.querySelector('.ga-ledger-strip');
   let active='full';
+  let network='159';
+  let checkpoint;
   let groups;
   function show(){
     const rows=groups[active];
@@ -60,7 +62,7 @@ export function mountCoverage(panel,data,cycle,table){
         const values=scores.map(row=>row[index]);
         if(values[0]===null)return [];
         const mean=values.reduce((sum,value)=>sum+value,0)/values.length;
-        return [[name,...(individual?values.map(percent):[percent(mean),digits(rows.length)])]];
+        return [[`<span class="ga-key" style="--model:${palette[index]}">${name}</span>`,...(individual?values.map(percent):[percent(mean),digits(rows.length)])]];
       }));
     }
     detail.innerHTML=description+'<div class="table-scroll" tabindex="0" role="region" aria-label="Selected coverage group">'+content+'</div>';
@@ -68,27 +70,33 @@ export function mountCoverage(panel,data,cycle,table){
   panel.querySelector('.ga-ledger-tabs').onclick=event=>{
     const button=event.target.closest('[data-group]');
     if(!button)return;
-    cycle.pause();
+    pause();
     active=button.dataset.group;
     show();
   };
   save.onclick=()=>{
-    cycle.pause();
+    pause();
     const link=document.createElement('a');
-    link.download='Hybrid-P159-coverage-'+cycle.current()+'.csv';
+    link.download=names[network]+'-P'+network+'-coverage-'+checkpoint+'.csv';
     link.href='data:text/csv;charset=utf-8,'+encodeURIComponent(ledgerCSV(groups));
     link.click();
   };
   return (count,filters,visible)=>{
     panel.hidden=!visible;
     if(!visible)return;
-    groups=coverage(data,count,filters);
+    checkpoint=count;
+    network=filters.network;
+    const hybrid=network==='159';
+    panel.querySelector('.eyebrow').textContent=names[network]+' · P'+network;
+    if(!hybrid)active='full';
+    for(const button of buttons)button.hidden=!hybrid && button.dataset.group!=='full';
+    groups=hybrid?coverage(data,count,filters):{full:selectMatched(populations[network],count,filters)};
     const total=Object.values(groups).reduce((size,rows)=>size+rows.length,0);
     const paired=groups.full.filter(row=>row[11]).length;
-    panel.querySelector('#ga-ledger-status').textContent=digits(groups.full.length)+' of '+digits(total)+' settings have all five models through position '+count+'. '+digits(paired)+' also have both route histories. Select a group to inspect its scores or gaps.';
+    panel.querySelector('#ga-ledger-status').textContent=digits(groups.full.length)+' of '+digits(total)+' settings have all five models through position '+count+'.'+(hybrid?' '+digits(paired)+' also have all five route histories. Select a group to inspect its scores or gaps.':' Matched on allocator, replay type, scale, disruption and horizon.');
     strip.innerHTML=buttons.map(button=>{
       const group=button.dataset.group;
-      const size=groups[group].length;
+      const size=groups[group]?.length??0;
       button.querySelector('strong')?.remove();
       button.insertAdjacentHTML('afterbegin','<strong>'+digits(size)+'</strong>');
       return '<span style="flex:'+size+'"></span>';

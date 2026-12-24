@@ -15,18 +15,26 @@ const navigation = [
   ['#decisions','Recorded decisions'],['#sources','Open evidence']
 ];
 
+const testbeds = [[159,'Hybrid'],[165,'Chaudhary'],[166,'QBGP'],[167,'QuARC']];
+const paperOptions = testbeds.slice(1).map(([id,title])=>`<option value="${id}">${title} · P${id}</option>`).join('');
+
+function mapComparison(){
+  return `<div data-part="ga-map-models"></div><p data-part="ga-map-note" class="scenario-caption"></p>`;
+}
+
 function networkPanel(hero) {
   return `<div class="hero-visual hero-scenario ga-opening ga-map" id="${hero?'ga-map':'ga-detail-map'}">
   <div class="ga-map-head"><div><p class="scenario-subtitle">HYBRID · P159</p><h3>Where does reward come from?</h3></div>
     ${hero?'<div class="checkpoint-scale" id="map-checkpoints" role="group" aria-label="Network checkpoints"></div>':''}</div>
   <div class="ga-map-controls">
-    <div class="ga-choice" role="group" aria-label="Route selector"><button type="button" data-selector="0">CPursuitNeuralUCB</button><button type="button" data-selector="1">iCPursuitNeuralUCB</button></div>
-    ${hero?'<select id="map-replay" aria-label="Network replay"><option value="all">T + Tb</option><option>T</option><option>Tb</option></select>':''}
+    <div class="ga-choice" role="group" aria-label="Route selector">${[4,1,3,0,2].map((selector,index)=>`<button type="button" data-selector="${selector}">${['iCEpochGreedy','iCPursuit','EXP3','CPursuit','G'][index]}<small> + NeuralUCB</small></button>`).join('')}</div>
+    ${hero?'<select id="map-disruption" aria-label="Network disruption"><option value="all">All rules</option><option value="0">No attack</option><option value="1">Stochastic</option><option value="2">Markov</option><option value="3" selected>Adaptive</option><option value="4">OnlineAdaptive</option></select><select id="map-replay" aria-label="Network replay"><option value="all">T + Tb</option><option>T</option><option>Tb</option></select>':''}
   </div>
+  <div class="ga-route-label"><strong data-part="ga-model"></strong><span data-part="ga-rule"></span></div>
   <div data-part="ga-topology"></div>
   <div data-part="ga-paths" role="group" aria-label="Choose a route"></div>
   <div class="scenario-summary" data-part="ga-path-summary"></div>
-  <div data-part="ga-map-models"></div><p data-part="ga-map-note" class="scenario-caption"></p></div>`;
+  ${hero?'':mapComparison()}</div>`;
 }
 
 function opening(template) {
@@ -37,6 +45,7 @@ function opening(template) {
     .replace('#evidence','#findings').replace('Explore the findings','Explore Hybrid')
     .replace('Understand the problem','Study design');
   return header+`${networkPanel(true)}
+  <div class="ga-reading" id="map-summary">${mapComparison()}</div>
   <div class="hero-band"><div class="hero-interpretation"><h3>The disruption rule reverses the lead</h3><p>At 6k frames with fixed allocation and T ×2, iCPursuitNeuralUCB trails CPursuitNeuralUCB by <strong>10.04 percentage points</strong> under stochastic disruption but leads by <strong>8.73 points</strong> under Markov bursts. <a href="#ga-example">Compare all five threats →</a></p></div>
   <p class="band-note">The evaluation holds the resource budget fixed and changes the rule that disrupts routes. <a href="#capacity">What happens when memory changes instead? →</a></p></div></div></section>
   <div class="strip"><div class="wrap"><div class="strip-title"><h3>Follow the research questions</h3><span>Matched comparisons · saved observations</span></div>
@@ -65,12 +74,16 @@ function stochastic(template) {
     .replace('Policy performance<br>across eight families','Which policies reach<br>85% of Oracle reward?')
     .replace(/ data-source-sha256="[^"]+"/,'')
     .replace(/Positions 1–10\..*?<\/p>/,'Fixed allocation · 4k, 6k and 8k frames. Each policy faces the same set of replay and scale choices. The 85% line is a study reference, not a deployment requirement.</p>');
-  const cards = [141,142,143,159].map(id=>{
+  const cards = [141,142,143,...testbeds.map(([id])=>id)].map(id=>{
     const marker = 'data-family-pipeline="'+id+'"';
     const card=between(template,marker,'</article>');
     return '<article class="family" '+card
-      .replace(/href="[^"]+" aria-label="Public poster evidence for P159"/,'href="#findings" aria-label="Explore matched P159 settings"')
-      .replace(/href="[^"]+" aria-label="Public poster evidence for P\d+"/,'href="data/'+archive(id)+'" download aria-label="Download P'+id+' records"')
+      .replace(/href="[^"]+" aria-label="[^"]+"/,()=>{
+        if(id===159)return 'href="#findings" aria-label="Explore matched P159 settings"';
+        if(id>=165)return 'href="#cross-testbeds" aria-label="Review corrected P'+id+' testbed results"';
+        return 'href="data/'+archive(id)+'" download aria-label="Download P'+id+' records"';
+      })
+      .replace('<strong>UCB</strong>','<strong>Chaudhary</strong>')
       .replace(/<div class="f-model.*?<div class="f-result">/,'<div class="f-model"><i class="policy-marker"></i><span></span></div><div class="f-result">')
       .replace(/<b class="f-value">.*?<\/b>/,'<b class="f-value"></b>')
       .replace(/<div class="f-n"><b>.*?<\/b>/,'<div class="f-n"><b></b>')+'<button type="button" class="ga-family-pick">Rank P'+id+' models</button></article>';
@@ -78,7 +91,7 @@ function stochastic(template) {
   return header+`<div class="family-group"><b>Stochastic means · highest within each family</b><span>Select a family to explore its ranking</span></div>
   <div id="native-families" class="families">${cards}</div>
   <div class="cohort-controls" id="ga-native">
-  <label>Policies<select name="group"><option value="159">Hybrid · 5 NeuralUCB models</option><option value="native">P141–143 · 13 native policies</option><option value="141">EXP family</option><option value="142">CMAB · contextual</option><option value="143">iCMAB · informed</option></select></label>
+  <label>Policies<select name="group"><option value="159">Hybrid · 5 NeuralUCB models</option>${paperOptions}<option value="native">P141–143 · 13 native policies</option><option value="141">EXP family</option><option value="142">CMAB · contextual</option><option value="143">iCMAB · informed</option></select></label>
   <label>Replay<select name="mode"><option value="all">T + Tb</option><option>T</option><option>Tb</option></select></label>
   <label>Capacity scale<select name="size"><option value="all">All scales</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
   <button id="ga-reset-study" type="button">Reset RQ1–2</button></div>
@@ -86,20 +99,23 @@ function stochastic(template) {
     <div id="ga-ranking"></div></article>
     <aside class="finding"><div><p class="eyebrow">Read the comparison</p><h3 id="ga-rq1-answer"></h3><div id="ga-picked"></div></div>
     <p class="fine">Select a model to compare threats. P142 CPursuit and P143 iCPursuit are standalone policies, not the Hybrid NeuralUCB models.</p></aside></div>
-  <p class="caption">The Hybrid ranking uses matched Stochastic settings. The other family rankings use their own native records. These are separate comparisons, not a pooled leaderboard. Replay and scale selections also apply to the native RQ2 comparison.</p></section>`;
+  <p class="caption">Hybrid and the three paper testbeds each rank five NeuralUCB policies on their own matched Stochastic settings. P141–143 use their native policies. These are separate comparisons, not a pooled leaderboard. Replay and scale selections also apply to the native RQ2 comparison.</p></section>`;
 }
 
 function explorer(template) {
   const controls=between(template,'<div class="cohort-controls" id="cohort-controls"','<div class="evidence-panel" id="latest-panel"')
     .replace(' hidden','').replaceAll(' disabled','')
     .replace('All four allocators','All allocators').replace('Oracle attainment (%)','% of Oracle')
-    .replace('<label>Allocation','<label>Testbed<select id="latest-network"><option value="159">Hybrid · P159</option><option value="165">Chaudhary · P165</option></select></label><label>Allocation');
+    .replace('<label>Allocation',`<label>Testbed<select id="latest-network"><option value="159">Hybrid · P159</option>${paperOptions}</select></label><label>Allocation`);
   const header=between(template,'<section class="section latest-section" id="evidence"','<div class="downloads">')
-    .replace('id="evidence"','id="findings"').replace('P165 · UCB noisy-link testbed','Routing explorer · Hybrid and Chaudhary')
+    .replace('id="evidence"','id="findings"').replace('P165 · UCB noisy-link testbed','Routing explorer · Hybrid and three paper testbeds')
     .replace('Routing utility and route-selection balance','Which selector leads on the same settings?')
     .replace('P165 run checkpoints','Routing explorer checkpoints');
   return header+`<div class="downloads"><a id="ga-export" download="routing.csv">Selection · CSV ↓</a><button id="ga-share" type="button">Copy view link</button></div></div>
     <p>All five models use NeuralUCB within a route. Select a reference model, then compare scores and wins on the same settings. The explorer includes iCEpochGreedyNeuralUCB alongside the four models in the paper’s comparison.</p>
+    <details class="ga-guide"><summary>Which algorithms do these labels identify?</summary>
+    <p>All five models select actions within a route using NeuralUCB. GNeuralUCB chooses routes by simple UCB. EXPNeuralUCB uses EXP3 and is the comparison baseline. iCEpochGreedyNeuralUCB uses informed epoch-greedy selection.</p>
+    <p>CPursuitNeuralUCB uses contextual Pursuit (cmab); iCPursuitNeuralUCB uses informed Pursuit (icmab). These are recorded model classes, not aliases for the standalone CPursuit or iCPursuit policies. The network uses the settings where all five have recorded path histories.</p></details>
     <p id="ga-ledger-link"><a href="#ga-ledger">See how all 1,200 Hybrid settings break down ↓</a></p>
     <div id="latest-explorer">${controls}
     <label class="ga-sample">P159 coverage <select id="ga-sample"><option value="all">All validated matches</option><option value="paper">Paper subset · 143 matches at 3 runs</option></select></label>
@@ -126,7 +142,7 @@ function explorer(template) {
       </div>
       <div id="ga-ledger-detail" aria-live="polite"></div>
     </div>
-    <details class="ga-guide"><summary>Which comparisons are available?</summary><p>Positions 1–3, 1–5, 1–8 and 1–10 include 359, 597, 812 and 952 five-model settings. Of these, 319, 529, 744 and 884 have paired route histories. The original three-position paper subset has 143 matches. These windows overlap. A completed job is not a score: each model needs a verified outcome and its matching Oracle. Chaudhary has 1,200 settings at ten runs.</p></details>
+    <details class="ga-guide"><summary>Which comparisons are available?</summary><p>Positions 1–3, 1–5, 1–8 and 1–10 include 359, 597, 814 and 964 five-model settings. Of these, 319, 529, 746 and 896 have five verified route histories. The original three-position paper subset has 143 matches. These windows overlap. A completed job is not a score: each model needs a verified outcome and its matching Oracle. Each of Chaudhary, QBGP and QuARC has 1,200 settings at ten runs.</p></details>
     </section>`;
 }
 
@@ -138,7 +154,8 @@ function disruption(template) {
     .replace('<div id="mediation-threat-chart">','<label>Comparison <select id="ga-network"><option value="159">Hybrid · five NeuralUCB models</option><option value="native">P141–143 · four paper representatives</option><option value="165">Chaudhary · P165</option><option value="166">QBGP · P166</option><option value="167">QuARC · P167</option></select></label><div id="ga-threat-chart">')
     .replace('<div id="ga-threat-chart">','<label id="ga-support">Coverage <select><option value="all">All matched settings per rule</option><option value="common">Same settings across all rules</option></select></label><div id="ga-rules" role="group" aria-label="Inspect a disruption rule"></div><p id="ga-rule-detail" aria-live="polite"></p><div id="ga-threat-chart">')
     .replace('Within-threat contrast','Robustness under disruption')
-    .replace('mediation-threat-delta','ga-deltas')
+    .replace('<div class="table-scroll" id="mediation-threat-delta"></div>','')
+    .replace('</aside></div></section>', '</aside></div><div class="card ga-threat-table"><h3>Scores by disruption rule</h3><div class="table-scroll" id="ga-deltas" role="region" aria-label="Threat scores and changes" tabindex="0"></div></div></section>')
     .replace(/<p class="caption">.*?<\/p>/,'<p class="caption">The horizontal axis shows threat categories, not time. Changes from no disruption appear only for shared settings. Hollow diamonds mark individual minima in the paper comparison.</p>')
     .replace('Direction of the reward difference','How low does performance fall?')
     .replace(/<p class="fine">.*?<\/p>/,'<p class="fine"><span id="ga-floor-note"></span></p>');
@@ -162,7 +179,7 @@ function capacity(template) {
   <div class="mediation-controls" id="ga-capacity-controls">
     <label>Allocator<select name="method"><option>Default</option><option>Dynamic</option><option>Random</option><option value="ThompsonSampling">Thompson sampling</option></select></label>
     <label>Disruption<select name="rule"><option>None</option><option>Stochastic</option><option>Markov</option><option selected>Adaptive</option><option>OnlineAdaptive</option></select></label>
-    <label>Selector<select name="policy">${policies.map((model,index)=>'<option'+(index===3?' selected':'')+'>'+model+'</option>').join('')}</select></label>
+    <label>Selector<select name="policy">${policies.map((model,index)=>'<option'+(index===4?' selected':'')+'>'+model+'</option>').join('')}</select></label>
     <button type="button" id="ga-cap-export">Download settings · CSV</button>
   </div><div id="ga-capacity"></div>
   <p class="caption">Each column is one horizon, not a repeated trial. The range across horizons describes variation, not uncertainty. Select any cell to compare all six memory configurations at that horizon. Color encodes reward relative to Oracle, not statistical significance.</p></article></section>`;
@@ -186,13 +203,15 @@ function sources(template) {
   <div class="sources-list">
   ${[141,142,143].map((id,index)=>`<a href="data/${archive(id)}" download>${["EXP","CMAB","iCMAB"][index]} · P${id}<small>Fixed allocation · native policy records · gzip</small></a>`).join("")}
   <a href="data/ga-matched.json" download>Hybrid · matched scores, part 1 (JSON)<small>620 settings · 552 paired route histories</small></a>
-  <a href="data/ga-extension.json" download>Hybrid · matched scores, part 2 (JSON)<small>332 more five-model matches · 237 single-selector matches · 3 separate repairs</small></a>
-  <a href="data/prepared/objects/ab06f3a5bbe1bd5fd64043454a55a4a34d0454fd65ce585289bcd4de88ebfae7.gz" download>Hybrid · controls (gzip)<small>G, EXP, informed Epoch with NeuralUCB and Oracle; use only verified Pursuit scores from parts 1 and 2</small></a>
+  <a href="data/ga-extension.json" download>Hybrid · matched scores, part 2 (JSON)<small>332 matches · prior single-selector scores · 3 separate repairs</small></a>
+  <a href="data/ga-control-paths.json" download>Hybrid · recovered comparisons (JSON)<small>12 additional matches · 896 sets of G, EXP3 and Epoch path summaries</small></a>
+  <a href="data/ga-paper-rates.json" download>QBGP and QuARC · JSON<small>Per-frame rewards by matched setting, in P165 model order</small></a>
+  <a href="data/prepared/objects/ab06f3a5bbe1bd5fd64043454a55a4a34d0454fd65ce585289bcd4de88ebfae7.gz" download>Hybrid · controls (gzip)<small>G, EXP, informed Epoch with NeuralUCB and Oracle; use only verified Pursuit scores from parts 1, 2 and recovered comparisons</small></a>
   <a href="data/corrected-grids.json" download>External testbeds · JSON<small>P165, P166, P167 · corrected reward summaries</small></a>
   <a href="data/ga-replay.json" download>Chaudhary · corrected Pursuit snapshots<small>Both NeuralUCB variants · 100-frame intervals</small></a>
   <a href="data/latest-findings.json" download>Chaudhary recording · JSON<small>Network, G, EXP, informed Epoch and Oracle only</small></a>
   <a href="https://github.com/pzg8794/quantum-research-exhibit/blob/main/GA-EVIDENCE.md">Reproduction guide<small>Source hashes, matching rules and figure calculations</small></a></div>
-  <p class="research-note">These are public, matched subsets of the study. The Hybrid rankings use 952 of 1,200 settings with both validated selectors and the same controls. Single-selector comparisons and the three separate repairs do not enter those rankings. The four windows overlap. No results are extrapolated to a different route count.</p></div></section>`;
+  <p class="research-note">These are public, matched subsets of the study. The Hybrid rankings use 964 of 1,200 settings with both validated selectors and the same controls. Single-selector comparisons and the three separate repairs do not enter those rankings. The four windows overlap. No results are extrapolated to a different route count.</p></div></section>`;
 }
 
 export function buildRoutingPaper(source) {
@@ -214,5 +233,5 @@ export function buildRoutingPaper(source) {
   return {...base,name:'threat-aware-routing.html',title:'Threat-Aware Adaptive Quantum-Network Routing',
     description:'Investigate stochastic disruption, adaptive threats and replay capacity on Hybrid, Chaudhary, QBGP and QuARC.',
     kind:'routing-project threat-aware-routing',body,sections:navigation,
-    scripts:['ga-study.mjs?v=9'],styles:['ga-results.css?v=9']};
+    scripts:['ga-study.mjs?v=10'],styles:['ga-results.css?v=10']};
 }

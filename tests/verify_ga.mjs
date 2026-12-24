@@ -4,12 +4,12 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {routingData} from '../tools/portfolio/routing-findings.mjs';
 
-import {policies,compareNative,cohortRows,matchedRows,trajectory,paperFigures,selectMatched,routeSummary,commonThreats} from '../ga-analysis.mjs';
+import {policies,pathOrder,scoresFor,testbedSettings,compareNative,cohortRows,matchedRows,trajectory,paperFigures,selectMatched,routeSummary,commonThreats} from '../ga-analysis.mjs';
 
 const data = routingData();
 const {fixedScores,replayMeans,horizonMean}=paperFigures(data.matched);
 const all={allocator:'all',replay:'all',scale:'all',threat:'all'};
-assert.equal(new Set(data.matched.map(row=>JSON.stringify(row.slice(0,5)))).size,952);
+assert.equal(new Set(data.matched.map(row=>JSON.stringify(row.slice(0,5)))).size,964);
 assert.deepEqual(policies,['GNeuralUCB','EXPNeuralUCB','CPursuitNeuralUCB','iCPursuitNeuralUCB','iCEpochGreedyNeuralUCB']);
 const narrow=data.matched.filter(row=>row[10]);
 assert.equal(narrow.length,143);
@@ -18,10 +18,10 @@ assert.equal(commonThreats(narrow,3).length,110);
 const scoresByCut={
   3:['81.36','81.02','81.35','82.41','81.55'],
   5:['82.32','81.48','82.35','81.96','82.19'],
-  8:['71.25','70.82','78.20','77.95','78.91'],
-  10:['67.06','67.50','76.13','75.31','76.84']
+  8:['71.21','70.76','78.18','77.94','78.90'],
+  10:['66.84','67.30','76.25','75.33','76.85']
 };
-for(const [count,settings,paths,common] of [[3,359,319,71],[5,597,529,117],[8,812,744,120],[10,952,884,121]]) {
+for(const [count,settings,paths,common] of [[3,359,319,71],[5,597,529,117],[8,814,746,121],[10,964,896,127]]) {
   const groups=coverage(data,count,all);
   const grid=Object.values(groups).flat();
   const keys=rows=>rows.map(row=>JSON.stringify(row.slice(0,5)));
@@ -58,11 +58,12 @@ for(const [count,settings,paths,common] of [[3,359,319,71],[5,597,529,117],[8,81
   for(const rule of [0,1,2,3,4])assert.equal(shared.filter(row=>row[3]===rule).length,common);
   for(const row of sample){
     assert(row[4]<=count && row.slice(5,10).every(Number.isFinite));
+    if(row[11])assert.equal(row[11].length,5);
     if(row[11])for(const [index,[shares,points]] of row[11].entries()){
       assert.equal(shares.length,4);
       assert.equal(points.length,4);
       assert(Math.abs(shares.reduce((sum,value)=>sum+value)-100)<1e-7);
-      assert(Math.abs(points.reduce((sum,value)=>sum+value)-row[7+index])<1e-7);
+      assert(Math.abs(points.reduce((sum,value)=>sum+value)-scoresFor(row)[pathOrder[index]])<1e-7);
     }
   }
   const stochastic=selectMatched(sample,count,{...all,threat:'stochastic'});
@@ -78,13 +79,13 @@ for(const [count,settings,paths,common] of [[3,359,319,71],[5,597,529,117],[8,81
     }
   }
 }
-assert.deepEqual(Object.values(coverage(data,10,all)).map(rows=>rows.length),[952,181,56,3,8]);
+assert.deepEqual(Object.values(coverage(data,10,all)).map(rows=>rows.length),[964,176,49,3,8]);
 assert.equal(selectMatched(narrow,3,{...all,allocator:'Default',replay:'Tb'}).length,0);
 assert.equal(selectMatched(data.matched,3,{...all,allocator:'Default',replay:'Tb'}).length,45);
 assert.equal(selectMatched(data.matched,5,{...all,allocator:'Default',replay:'Tb'}).length,75);
-assert.equal(data.matched.filter(row=>row[7]>row[8]).length,490);
-assert.equal(data.matched.filter(row=>row[8]>row[7]).length,462);
-console.log('PASS: 952 five-way settings, 884 paired path attributions, matched 3/5/8/10 windows and common threats');
+assert.equal(data.matched.filter(row=>row[7]>row[8]).length,496);
+assert.equal(data.matched.filter(row=>row[8]>row[7]).length,468);
+console.log('PASS: 964 five-way settings, 896 five-model path attributions, matched 3/5/8/10 windows and common threats');
 const paper=compareNative(data.native,3);
 assert.deepEqual(Object.fromEntries(paper.map(row=>[row.model,row.means[1].toFixed(2)])),{
   CPursuit:'89.92',CEpsilonGreedy:'87.91',iCEpsilonGreedy:'87.75',GNeuralUCB:'85.78',
@@ -100,6 +101,29 @@ assert.deepEqual(fixedScores[1].map((score,index)=>(score-fixedScores[0][index])
 assert.deepEqual(horizonMean.map(score=>score.toFixed(2)),['84.21','84.12','92.35']);
 assert.deepEqual([1,2].map(index=>(horizonMean[index]-horizonMean[index-1]).toFixed(2)),['-0.08','8.23']);
 assert(replayMeans[0][0]>replayMeans[0][1] && replayMeans[1][0]<replayMeans[1][1]);
+for(const [identifier,rows] of Object.entries({165:data.chaudhary,...data.papers})){
+  const sample=testbedSettings(rows);
+  for(const count of [3,5,8,10]){
+    assert.equal(commonThreats(sample,count).length,count*120);
+    assert.equal(commonThreats(sample,count,[3,4]).length,count*48);
+    const selected=selectMatched(sample,count,{...all,allocator:'Default',threat:'stochastic'});
+    assert.equal(selected.length,count*6);
+    for(const [index,model] of policies.entries()){
+      const cases=sample.filter(row=>row[4]<=count);
+      const mean=cases.reduce((total,row)=>total+scoresFor(row)[index],0)/cases.length;
+      assert(Math.abs(mean-data.external[identifier][count].all[index][0])<1e-8,model);
+    }
+  }
+}
+for(const id of [172,173]){
+  for(const cut of [3,5,8,10]){
+    const result=data.scale[id][cut];
+    for(const [rule,means] of result.all.entries()){
+      assert.equal(means.length,3);
+      means.forEach((score,index)=>assert(Math.abs(score-(result.T[rule][index]+result.Tb[rule][index])/2)<1e-9));
+    }
+  }
+}
 const fullGrid=cohortRows(data.chaudhary);
 for(const replay of ['T','Tb','all']){
   for(const scale of ['all','1','1.5','2']) for(const count of [3,5,8,10]){
@@ -200,7 +224,7 @@ for (const replay of ['T','Tb','all']) for (const count of [3,5,8,10]) {
   }
 }
 const shift=shifts(data.matched,10,{...all,from:'3',to:'4'},3);
-assert(shift.includes('143 matched pairs') && shift.includes('-1.29 pp'));
+assert(shift.includes('150 matched pairs') && shift.includes('-1.08 pp'));
 const full = render('#ga-external',{replay:'all',count:10,threat:0});
 for (const score of ['75.62','76.58','42.26','75.64','42.36']) assert(full.includes(score+'%'));
 console.log('PASS: 240 Hybrid selections and 72 cross-testbed selections');

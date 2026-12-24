@@ -68,18 +68,27 @@ export function selectMatched(matched,count,selection) {
     && (selection.threat==='all'||threats[row[3]]===selection.threat));
 }
 
+export const pathOrder = Object.freeze([2,3,0,1,4]);
+
+export function testbedSettings(rows){
+  return rows.map(([allocator,mode,scale,rule,position,oracle,...rates])=>{
+    const scores=rates.map(value=>100*value/oracle);
+    return [allocator,mode,scale,rule,position,...scores.slice(0,4),oracle,false,null,scores[4]];
+  });
+}
+
 export function routeSummary(matched,count,replay) {
   const paired=matched.filter(row=>inSuite(row,count) && row[11] && (replay==='all'||row[1]===replay));
   if(!paired.length) return null;
   const summarize=policy=>({
-    score:mean(paired.map(row=>row[7+policy])),
+    score:mean(paired.map(row=>scoresFor(row)[pathOrder[policy]])),
     routes:[0,1,2,3].map(path=>({
       share:mean(paired.map(row=>row[11][policy][0][path])),
       points:mean(paired.map(row=>row[11][policy][1][path]))
     }))
   });
   const means=policies.map((_,index)=>mean(paired.map(row=>scoresFor(row)[index])));
-  return {count,settings:paired.length,means,results:[summarize(0),summarize(1)]};
+  return {count,settings:paired.length,means,results:pathOrder.map((model,index)=>summarize(index))};
 }
 
 export function paperFigures(matched) {

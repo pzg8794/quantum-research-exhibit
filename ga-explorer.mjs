@@ -1,6 +1,6 @@
 const data = JSON.parse(document.querySelector('#ga-values').content.textContent);
 const threats = ['None','Stochastic','Markov','Adaptive','OnlineAdaptive'];
-import {policies,palette,selectMatched,scoresFor,commonThreats} from './ga-analysis.mjs?v=8';
+import {policies,palette,selectMatched,scoresFor,commonThreats} from './ga-analysis.mjs?v=10';
 const names = ['Chaudhary','QBGP','QuARC'];
 const percent = value => value.toFixed(2)+'%';
 const signed = value => (value>0?'+':'')+value.toFixed(2);
@@ -16,7 +16,7 @@ function download(title,headers,rows) {
 }
 
 function transport(length,label) {
-  return `<div class="ga-transport"><button type="button" data-play>▶ Play</button><input type="range" min="1" max="${length}" value="1" aria-label="${label}"><output></output></div>`;
+  return `<div class="ga-transport"><span>Checkpoint</span><input type="range" min="1" max="${length}" value="1" aria-label="${label}"><output></output></div>`;
 }
 
 export function shifts(matched,count,filters,active){
@@ -43,7 +43,7 @@ export function shifts(matched,count,filters,active){
     return {size:rows.length,gap};
   });
   const range=Math.max(1,...series.map(({gap})=>Math.abs(gap)));
-  const exportLink=download('Hybrid-P159-shifts-'+count,['allocator','replay','scale','position','from','to','model','from_pct','to_pct','change_pp'],
+  const exportLink=download('P'+(filters.network??159)+'-shifts-'+count,['allocator','replay','scale','position','from','to','model','from_pct','to_pct','change_pp'],
     pairs.flatMap(({key,start,end})=>policies.map((model,index)=>[...key.slice(0,3),key[4],...names,model,start[index],end[index],end[index]-start[index]])));
   return `<p role="status"><strong>${pairs.length} matched pairs per model · ${count} runs.</strong> ${headline}</p>
     <div class="ga-shifts">
@@ -59,18 +59,18 @@ export function shifts(matched,count,filters,active){
     <p class="ga-note">Select a model to inspect its change in percentage points. Losses count settings with lower scores. Dashes indicate no pair at that horizon.</p>${exportLink}`;
 }
 
-export function mountShifts(matched,cycle) {
+export function mountShifts(populations,cycle) {
   const panel=document.getElementById('ga-hybrid');
   const controls=[...panel.querySelectorAll('select')];
   const output=panel.querySelector('.ga-output');
-  let active=3;
+  let active=4;
   function render(count){
     const filters=Object.fromEntries(controls.map(control=>[control.name,control.value]));
     for(const control of controls.slice(0,2)){
       const other=control.name==='from'?filters.to:filters.from;
       for(const option of control.options)option.disabled=option.value===other;
     }
-    output.innerHTML=shifts(matched,count,filters,active);
+    output.innerHTML=shifts(populations[filters.network],count,filters,active);
   }
   cycle.mountCheckpoint(document.getElementById('shift-checkpoints'),document.getElementById('ga-controls-study'),render);
   panel.onchange=()=>{cycle.pause();render(cycle.current());};
@@ -81,7 +81,7 @@ export function mountShifts(matched,cycle) {
       [controls[0].value,controls[1].value]=[controls[1].value,controls[0].value];
     }else if(button.hasAttribute('data-reset')){
       for(const control of controls)control.selectedIndex=0;
-      active=3;
+      active=4;
     }else active=Number(button.dataset.shift);
     cycle.pause();
     render(cycle.current());
@@ -89,11 +89,15 @@ export function mountShifts(matched,cycle) {
   };
 }
 
-function external({threat,replay,count,first=3,second=2}) {
+function external({testbed='all',threat,replay,count,first=4,second=1}) {
+  const selected=testbed==='all'?[165,166,167]:[Number(testbed)];
+  const heading=selected.map(id=>names[id-165]);
+  const layout=selected.length===1?'grid3 ga-single':'grid3';
   const sample = Number(count)*(replay==='all'?120:60)/(threat==='0'?1:5);
   const label = threats[Number(threat)-1] ?? 'All threats';
   const summary = [];
-  const panels = [165,166,167].map((id,index)=>{
+  const panels = selected.map(id=>{
+    const index=id-165;
     const scores = data.external[id][count][replay].map(row=>row[Number(threat)]);
     summary.push([id,names[index],replay,count,label,sample,...scores]);
     const ranked = scores.map((score,policy)=>({score,policy})).sort((left,right)=>right.score-left.score);
@@ -101,46 +105,61 @@ function external({threat,replay,count,first=3,second=2}) {
       <div class="ga-score">${percent(ranked[0].score)}</div><p>${policies[ranked[0].policy]} leads by ${(ranked[0].score-ranked[1].score).toFixed(2)} pp</p>
       ${ranked.map(({score,policy})=>bar(score,policy)).join('')}</article>`;
   });
-  const gaps = threats.map((name,index)=>[name,...[165,166,167].map(id=>{
+  const gaps = threats.map((name,index)=>[name,...selected.map(id=>{
     const models = data.external[id][count][replay];
     const gap = models[first][index+1]-models[second][index+1];
     return `<span class="ga-gap" style="--tone:${gap<0?'#c8ede6':'#e6dff5'};--fill:${Math.min(100,Math.abs(gap)*2)}%">${signed(gap)} pp</span>`;
   })]);
   return `<p role="status">${label} · ${sample} matched settings per testbed · mean reward relative to Oracle · bar scale 0–140%</p>
-    <div data-pane="0"><div class="grid3">${panels.join('')}</div></div><div data-pane="2"><p class="ga-note">Cumulative positions · each checkpoint includes the earlier settings. Bars show mean reward relative to Oracle.</p>${transport(4,"Checkpoint")}<div class="grid3" data-race></div></div><div data-pane="1">${download("GA-external",["pipeline","testbed","replay","positions_through","threat","settings",...policies.map(name=>name+'_pct')],summary)}${matrix('All threats · '+policies[first]+' minus '+policies[second],names,gaps)}
+    <div data-pane="0"><div class="${layout}">${panels.join('')}</div></div><div data-pane="2"><p class="ga-note">Cumulative positions · each checkpoint includes the earlier settings. Bars show mean reward relative to Oracle.</p>${transport(4,"Checkpoint")}<div class="${layout}" data-race></div></div><div data-pane="1">${download("GA-external",["pipeline","testbed","replay","positions_through","threat","settings",...policies.map(name=>name+'_pct')],summary)}${matrix('All threats · '+policies[first]+' minus '+policies[second],heading,gaps)}
     <p class="ga-note">Positive gaps favor ${policies[first]}. The table keeps all five threats visible for the selected replay and positions.</p></div>`;
 }
 
 {
   const selector='#ga-external';
+  const scalePanel=document.querySelector('#ga-scale-result');
+  function showScale({count,replay,threat}){
+    const settings=Number(count)*(replay==='all'?120:60)/(threat==='0'?1:5);
+    const header=[0,1,4].map(index=>`<span style="color:${palette[index]}">${policies[index]}</span>`);
+    const rows=['172','173'].map((id,index)=>{
+      const scores=data.scale[id][count][replay][threat];
+      return [[`MEDIUM · P172`,`HIGH · P173`][index],...scores.map(percent),signed(scores[2]-scores[1])+' pp'];
+    });
+    const title=`${threats[Number(threat)-1]??'All threats'} · ${replay==='all'?'T + Tb':replay} · ${count} runs · ${settings} settings each · mean % of Oracle`;
+    scalePanel.innerHTML=matrix(title,[...header,'Epoch − EXP3'],rows,'Hybrid-S');
+  }
   const panel = document.querySelector(selector);
   const controls = [...panel.querySelectorAll('select')];
   let view=0;
   let timer;
+  const motion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  let playing=!motion?.matches;
+  let visible=false;
   const values=()=>Object.fromEntries(controls.map(control=>[control.name,control.value]));
   const output=panel.querySelector('.ga-output');
-  const stop=()=>{
+  const countControl=controls.find(control=>control.name==='count');
+  const cuts=[3,5,8,10];
+  function sync(){
     clearInterval(timer);
-    timer=null;
-    const play=panel.querySelector('[data-play]');
-    if (play) play.textContent='▶ Play';
-  };
-  function seek(position) {
-    const {replay,threat}=values();
-    const slider=panel.querySelector('input[type=range]');
-    slider.value=position;
-    if (view===2) {
-      const checkpoint=[3,5,8,10][position-1];
-      panel.querySelector('output').textContent='1–'+checkpoint;
-      const card=document.createElement('div');
-      card.innerHTML=external({count:checkpoint,replay,threat});
-      panel.querySelector('[data-race]').innerHTML=card.querySelector('.grid3').innerHTML;
-      return;
-    }
+    panel.querySelector('[data-cycle]').textContent=playing?'Pause cycle':'Play cycle';
+    if(!playing||!visible||document.hidden)return;
+    timer=setInterval(()=>{
+      const current=cuts.indexOf(Number(countControl.value));
+      countControl.value=String(cuts[(current+1)%cuts.length]);
+      refresh();
+    },3500);
+  }
+  if(globalThis.IntersectionObserver){
+    new IntersectionObserver(entries=>{
+      visible=entries[0].isIntersecting;
+      sync();
+    }).observe(panel);
+    document.addEventListener('visibilitychange',sync);
+    motion.addEventListener('change',event=>{playing=!event.matches;sync();});
   }
   function refresh() {
-    stop();
     output.innerHTML=external(values());
+    showScale(values());
     panel.querySelectorAll('.ga-tabs button').forEach(button=>button.setAttribute('aria-pressed',Number(button.dataset.view)===view));
     panel.querySelectorAll('[data-pane]').forEach(pane=>{pane.hidden=Number(pane.dataset.pane)!==view;});
     const racing=view===2;
@@ -149,31 +168,38 @@ function external({threat,replay,count,first=3,second=2}) {
       const other=values()[control.name==='first'?'second':'first'];
       for(const option of control.options)option.disabled=option.value===other;
     });
-    const count=controls.find(control=>control.name==='count');
-    count.disabled=racing;
-    if (racing) {
-      panel.querySelector('[role=status]').textContent='Checkpoint race · positions 1–3, 1–5, 1–8 and 1–10 · bar scale 0–140%';
-      panel.querySelector('a[download]').remove();
+    if(racing){
+      const slider=panel.querySelector('input[type=range]');
+      slider.value=cuts.indexOf(Number(countControl.value))+1;
+      panel.querySelector('output').textContent='1–'+countControl.value;
+      panel.querySelector('[data-race]').innerHTML=panel.querySelector('[data-pane="0"] .grid3').innerHTML;
     }
-    if (racing) seek(1);
+    sync();
   }
-  panel.addEventListener('change',event=>{if(event?.target?.type!=='range') refresh();});
+  panel.addEventListener('change',event=>{
+    if(event?.target===countControl)playing=false;
+    if(event?.target?.type!=='range')refresh();
+  });
   panel.addEventListener('input',event=>{
-    if(event.target.type==='range'){stop();seek(Number(event.target.value));}
+    if(event.target.type!=='range')return;
+    playing=false;
+    countControl.value=String(cuts[Number(event.target.value)-1]);
+    sync();
+    const sample=values();
+    showScale(sample);
+    const card=document.createElement('div');
+    card.innerHTML=external(sample);
+    panel.querySelector('[data-race]').innerHTML=card.querySelector('.grid3').innerHTML;
+    panel.querySelector('output').textContent='1–'+countControl.value;
+    panel.querySelector('[role=status]').textContent=card.querySelector('[role=status]').textContent;
   });
   panel.addEventListener('click',event=>{
     const button=event.target.closest('button');
     if(!button) return;
     const action=button.dataset;
-    if('play' in action) {
-      if(timer) return stop();
-      const slider=panel.querySelector('input[type=range]');
-      if(slider.value===slider.max) seek(1);
-      button.textContent='Ⅱ Pause';
-      timer=setInterval(()=>{
-        seek(Number(slider.value)+1);
-        if(slider.value===slider.max) stop();
-      },1700);
+    if('cycle' in action) {
+      playing=!playing;
+      sync();
       return;
     }
     if('view' in action) view=Number(action.view);
