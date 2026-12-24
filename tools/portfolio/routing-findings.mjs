@@ -61,15 +61,15 @@ export function routingData() {
   const {original,recovered,singles,repairs}=JSON.parse(read('ga-extension.json','825e6ac4283c877d06bedb0ae4799252a23f2c73d3ddf627160baba93c840885'));
   const controls = new Map(hybrid.map(row=>[JSON.stringify(row.slice(0,5)),row.slice(5)]));
   const traces=JSON.parse(read('ga-control-paths.json','0ac2a563d357a237829c3565a8179e31d1116048f12bc3c5ef35f6a5248a1397'));
-  const readbacks=JSON.parse(read('ga-readbacks.json','f3a46e0584d2a9a2e7263c1bab95562f800ff1133d4be12a1f716fd373aa129b'));
-  assert.deepEqual([readbacks.pairs.length,readbacks.controls.length,readbacks.singles.length],[218,218,0]);
+  const readbacks=JSON.parse(read('ga-readbacks.json','8a37c5844c67da79b8e16f3a9ad27fd5f7ded3b86a4147f2e11742cd85d2ef2f'));
+  assert.deepEqual([readbacks.pairs.length,readbacks.controls.length,readbacks.singles.length],[224,224,0]);
   traces.pairs.push(...readbacks.pairs);
   traces.controls.push(...readbacks.controls);
   const keyOf=row=>JSON.stringify(row.slice(0,5));
   const histories=new Map(traces.controls.map(row=>[keyOf(row),row.slice(5)]));
   const additions=new Map(traces.pairs.map(row=>[keyOf(row),row]));
-  assert.equal(histories.size,1123);
-  assert.equal(additions.size,239);
+  assert.equal(histories.size,1129);
+  assert.equal(additions.size,245);
   const matched = [...corrections,...original,...recovered,...traces.pairs].map(([allocator,replay,scale,rule,position,pursuit,informed,short,paths])=>{
     const key=[allocator,replay,scale,rule,position];
     const [baseline,exp,epoch,oracle]=controls.get(JSON.stringify(key));
@@ -78,7 +78,7 @@ export function routingData() {
     if(paths)assert(routeData?.length===3 && histories.delete(keyOf(key)));
     return [...key,baseline,exp,pursuit,informed,oracle,short,paths?[...paths,...routeData]:null,epoch];
   });
-  assert.equal(matched.length,1191);
+  assert.equal(matched.length,1197);
   assert.equal(histories.size,0);
   const partial=singles.filter(row=>{
     const pair=additions.get(keyOf(row));
@@ -98,9 +98,9 @@ export function routingData() {
     return [...key,baseline,exp,standard,informed,oracle/(2000*(position+1)),false,null,epoch];
   });
   const pending=[...controls.keys()].map(key=>JSON.parse(key));
-  assert.deepEqual([partial.length,separate.length,pending.length],[6,3,0]);
+  assert.deepEqual([partial.length,separate.length,pending.length],[0,3,0]);
   assert.equal(additions.size,8);
-  assert(partial.every(row=>row[3]===4 && [6,7].includes(row[4]) && row[7]===null && Number.isFinite(row[8])));
+  assert.equal(matched.length+separate.length,1200);
   const grids = JSON.parse(read('corrected-grids.json','bb88db32099577bf7982a1dbdfcd4ea573412b71ce3437fae36a69d197ad2f3c'));
   const rates=JSON.parse(read('ga-paper-rates.json','531d0af47f433043473529153ed9702b15d161ffe087ab8a798c1e3391a99bd7'));
   const papers={};

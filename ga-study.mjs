@@ -1,4 +1,4 @@
-import {mountCoverage} from './ga-coverage.mjs?v=10';
+import {mountCoverage} from './ga-coverage.mjs?v=11';
 import {createCheckpointCycle,checkpoints} from './checkpoint-cycle.mjs?v=8';
 import {mountShifts} from './ga-explorer.mjs?v=10';
 import {policies,palette,pathOrder,testbedSettings,scoresFor,cohortRows,matchedRows,compareNative,representatives,inSuite,paperFigures,selectMatched,commonThreats,routeSummary} from './ga-analysis.mjs?v=10';
@@ -230,7 +230,7 @@ function plotCheckpoint(count){
   const filters=element('ga-lenses');
   filters.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',button.dataset.lens===lens));
   status.textContent=hybridView
-    ? 'Only settings with both verified Pursuit models, three NeuralUCB controls and the same Oracle enter the comparison. Checkpoints overlap.'
+    ? 'Rankings use the historical matches. The coverage table includes all three separately matched repairs at ten positions. Checkpoints overlap.'
     : 'Each checkpoint includes all earlier positions. A horizon is a separate run, not a sample from a learning curve.';
   const routes=lens==='routes';
   element('ga-detail-map').parentElement.hidden=!routes||!selected.length;

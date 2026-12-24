@@ -118,7 +118,7 @@ function explorer(template) {
     <p>CPursuitNeuralUCB uses contextual Pursuit (cmab); iCPursuitNeuralUCB uses informed Pursuit (icmab). These are recorded model classes, not aliases for the standalone CPursuit or iCPursuit policies. The network uses the settings where all five have recorded path histories.</p></details>
     <p id="ga-ledger-link"><a href="#ga-ledger">See how all 1,200 Hybrid settings break down ↓</a></p>
     <div id="latest-explorer">${controls}
-    <label class="ga-sample">P159 coverage <select id="ga-sample"><option value="all">All validated matches</option><option value="paper">Paper subset · 143 matches at 3 runs</option></select></label>
+    <label class="ga-sample">P159 coverage <select id="ga-sample"><option value="all">Historical matches</option><option value="paper">Paper subset · 143 matches at 3 runs</option></select></label>
     <div class="ga-coverage" id="ga-coverage" aria-label="Matched coverage through each checkpoint"></div>
     <div class="evidence-panel" id="latest-panel">
     <div class="evidence-tabs ga-tabs" id="ga-lenses" role="group" aria-label="Explore routing performance">
@@ -142,7 +142,7 @@ function explorer(template) {
       </div>
       <div id="ga-ledger-detail" aria-live="polite"></div>
     </div>
-    <details class="ga-guide"><summary>Which comparisons are available?</summary><p>Positions 1–3, 1–5, 1–8 and 1–10 include 359, 597, 951 and 1,191 five-model settings. Of these, 319, 529, 883 and 1,123 have five verified route histories. The original three-position paper subset has 143 matches. These windows overlap. A completed job is not a score: each model needs a verified outcome and its matching Oracle. Each of Chaudhary, QBGP and QuARC has 1,200 settings at ten runs.</p></details>
+    <details class="ga-guide"><summary>Which comparisons are available?</summary><p>Positions 1–3, 1–5, 1–8 and 1–10 include 359, 597, 957 and 1,197 historical five-model settings. Of these, 319, 529, 889 and 1,129 have five verified route histories. The original three-position paper subset has 143 matches. These windows overlap. The CSV also includes one matched repair through position 3 and three through positions 5, 8 and 10. Each uses its own Oracle. Each of Chaudhary, QBGP and QuARC has 1,200 settings at ten runs.</p></details>
     </section>`;
 }
 
@@ -202,17 +202,18 @@ function sources(template) {
   <li><h3>Recalculate</h3><p>Use the selection CSVs or the data below. The 3, 5, 8 and 10 checkpoints overlap. They must not be added together.</p></li></ol>
   <div class="sources-list">
   ${[141,142,143].map((id,index)=>`<a href="data/${archive(id)}" download>${["EXP","CMAB","iCMAB"][index]} · P${id}<small>Fixed allocation · native policy records · gzip</small></a>`).join("")}
+  <a href="data/ga-p159-coverage.csv" download>Hybrid · all 1,200 settings (CSV)<small>Five policy scores and Oracle reward per frame · 1,197 historical + 3 separate repairs</small></a>
   <a href="data/ga-matched.json" download>Hybrid · matched scores, part 1 (JSON)<small>620 settings · 552 paired route histories</small></a>
   <a href="data/ga-extension.json" download>Hybrid · matched scores, part 2 (JSON)<small>332 matches · prior single-selector scores · 3 separate repairs</small></a>
   <a href="data/ga-control-paths.json" download>Hybrid · recovered comparisons (JSON)<small>21 additional matches · 905 sets of G, EXP3 and Epoch path summaries</small></a>
-  <a href="data/ga-readbacks.json" download>Hybrid · additional matched settings (JSON)<small>218 matches · five route histories per setting</small></a>
+  <a href="data/ga-readbacks.json" download>Hybrid · additional matched settings (JSON)<small>224 matches · five route histories per setting</small></a>
   <a href="data/ga-paper-rates.json" download>QBGP and QuARC · JSON<small>Per-frame rewards by matched setting, in P165 model order</small></a>
   <a href="data/prepared/objects/ab06f3a5bbe1bd5fd64043454a55a4a34d0454fd65ce585289bcd4de88ebfae7.gz" download>Hybrid · controls (gzip)<small>G, EXP, informed Epoch with NeuralUCB and Oracle; use only verified Pursuit scores from the matched and recovered score files</small></a>
   <a href="data/corrected-grids.json" download>External testbeds · JSON<small>P165, P166, P167 · corrected reward summaries</small></a>
   <a href="data/ga-replay.json" download>Chaudhary · corrected Pursuit snapshots<small>Both NeuralUCB variants · 100-frame intervals</small></a>
   <a href="data/latest-findings.json" download>Chaudhary recording · JSON<small>Network, G, EXP, informed Epoch and Oracle only</small></a>
   <a href="https://github.com/pzg8794/quantum-research-exhibit/blob/main/GA-EVIDENCE.md">Reproduction guide<small>Source hashes, matching rules and figure calculations</small></a></div>
-  <p class="research-note">These are public, matched subsets of the study. The Hybrid rankings use 1,191 of 1,200 settings with both validated selectors and the same controls. Six OnlineAdaptive settings have only the informed Pursuit score of the two Pursuit variants. Those settings and three separate matched repairs do not enter the rankings. The four windows overlap. No results are extrapolated to a different route count.</p></div></section>`;
+  <p class="research-note">All 1,200 Hybrid settings have five policy scores and a matching Oracle. Rankings use 1,197 historical settings. Three Dynamic Adaptive repairs (Tb ×2, positions 2, 4 and 5) are available separately in the coverage table and CSV. The four windows overlap. No results are extrapolated to a different route count.</p></div></section>`;
 }
 
 export function buildRoutingPaper(source) {
@@ -234,5 +235,5 @@ export function buildRoutingPaper(source) {
   return {...base,name:'threat-aware-routing.html',title:'Threat-Aware Adaptive Quantum-Network Routing',
     description:'Investigate stochastic disruption, adaptive threats and replay capacity on Hybrid, Chaudhary, QBGP and QuARC.',
     kind:'routing-project threat-aware-routing',body,sections:navigation,
-    scripts:['ga-study.mjs?v=10'],styles:['ga-results.css?v=10']};
+    scripts:['ga-study.mjs?v=11'],styles:['ga-results.css?v=10']};
 }

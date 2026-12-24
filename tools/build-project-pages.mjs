@@ -1,4 +1,6 @@
 import {readFileSync, writeFileSync} from 'node:fs';
+import {routingData} from './portfolio/routing-findings.mjs';
+import {coverage,ledgerCSV} from '../ga-coverage.mjs';
 import {buildHome} from './portfolio/home.mjs';
 import {buildFairness} from './portfolio/fairness.mjs';
 import {buildKernel} from './portfolio/kernel.mjs';
@@ -76,6 +78,14 @@ if (definitions.length !== pages.length || new Set(definitions.map(page => page.
   throw new Error('The portfolio must contain the overview and all four project pages exactly once.');
 }
 const check = process.argv.includes('--check');
+const hybridCSV = new URL('data/ga-p159-coverage.csv', root);
+const all = {allocator:'all',replay:'all',scale:'all',threat:'all'};
+const ledger = ledgerCSV(coverage(routingData(),10,all)).replaceAll('\r\n','\n')+'\n';
+if (check) {
+  if (readFileSync(hybridCSV,'utf8') !== ledger) throw new Error('Hybrid coverage CSV differs from the routing explorer.');
+} else {
+  writeFileSync(hybridCSV,ledger);
+}
 for (const page of [...definitions, buildPublicProgress()]) {
   const target = new URL(page.name, root);
   const body = renderPage(page, production).replace(/[ \t]+$/gm, '');

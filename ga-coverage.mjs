@@ -88,15 +88,20 @@ export function mountCoverage(panel,data,pause,table,populations,names){
     network=filters.network;
     const hybrid=network==='159';
     panel.querySelector('.eyebrow').textContent=names[network]+' · P'+network;
-    if(!hybrid)active='full';
-    for(const button of buttons)button.hidden=!hybrid && button.dataset.group!=='full';
     groups=hybrid?coverage(data,count,filters):{full:selectMatched(populations[network],count,filters)};
     const total=Object.values(groups).reduce((size,rows)=>size+rows.length,0);
     const paired=groups.full.filter(row=>row[11]).length;
-    panel.querySelector('#ga-ledger-status').textContent=digits(groups.full.length)+' of '+digits(total)+' settings have all five models through position '+count+'.'+(hybrid?' '+digits(paired)+' also have all five route histories. Select a group to inspect its scores or gaps.':' Matched on allocator, replay type, scale, disruption and horizon.');
+    const separate=groups.repairs?.length??0;
+    const historical=groups.full.length;
+    const matched=historical+separate;
+    panel.querySelector('#ga-ledger-status').textContent=digits(matched)+' of '+digits(total)+' settings have all five models through position '+count+'. '+(hybrid?
+      digits(historical)+' historical matches enter the rankings; '+digits(paired)+' have all five route histories.'+(separate?' '+digits(separate)+' matched '+(separate===1?'repair uses its':'repairs use their')+' own controls and Oracle.':''):
+      'Matched on allocator, replay type, scale, disruption and horizon.');
+    if(!groups[active]?.length)active=historical||!separate?'full':'repairs';
     strip.innerHTML=buttons.map(button=>{
       const group=button.dataset.group;
       const size=groups[group]?.length??0;
+      button.hidden=!size && (total>0 || group!=='full');
       button.querySelector('strong')?.remove();
       button.insertAdjacentHTML('afterbegin','<strong>'+digits(size)+'</strong>');
       return '<span style="flex:'+size+'"></span>';
