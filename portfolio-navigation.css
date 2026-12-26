@@ -8,3 +8,7 @@
 .project-page.bioinformatics{--accent:#7b6b31;--tint:#f3f0d9}
 @media(max-width:760px){.project-page .mast .wrap{align-items:flex-start;flex-direction:column;gap:7px}.project-page .mast .nav{min-width:0}.project-page .portfolio-sections{gap:7px 14px}}
 @media(prefers-reduced-motion:reduce){html:has(.project-page){scroll-behavior:auto}}
+.archive-list a{display:block;font-size:17px;font-weight:700;line-height:1.3;color:#095a58;text-underline-offset:3px;margin:20px 0 4px}
+.archive-list p{font-size:15px;color:var(--muted)}
+.portfolio-overview .hero-band a,.portfolio-overview .link-band p a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.project-page .mast{position:static}.portfolio-overview .hero h1{font-size:clamp(30px,8vw,42px)}}

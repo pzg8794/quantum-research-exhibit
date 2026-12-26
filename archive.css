@@ -9,3 +9,12 @@ summary{font-weight:700;font-size:21px;color:var(--teal);cursor:pointer}
 .footer nav{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));flex:1}
 .footer .wrap{flex-wrap:wrap}.footer nav a{margin:0;text-decoration:underline}
 @media(max-width:800px){.hero .wrap,.hero-band,.footer .wrap{display:block}.hero-copy,.footer strong{display:block;margin-bottom:24px}.wrap{padding-inline:20px}h1{font-size:36px;overflow-wrap:anywhere}.hero-band{margin-top:24px}}
+.counts{border-collapse:collapse;table-layout:fixed;width:100%;font-size:clamp(14px,2vw,17px);font-variant-numeric:tabular-nums}
+.counts caption{text-align:left;padding-block:12px;color:var(--muted)}
+.counts th,.counts td{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.counts th:first-child{text-align:left}.counts thead{background:var(--navy);color:white}
+.counts tbody tr:nth-child(5){background:var(--tint);color:#085e5a;font-weight:700}
+.study .btn{margin-top:1rem}.study .connections{padding-top:18px;border-top:1px solid var(--line)}
+.study .connections a{color:#095a58;text-underline-offset:3px}
+.hero-band p{font-size:17px}.hero-copy h1{font-size:clamp(36px,4.3vw,64px)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

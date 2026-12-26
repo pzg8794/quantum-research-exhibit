@@ -67,9 +67,28 @@ ${sectionNav}
 const source = readFileSync(new URL('index.html', root), 'utf8');
 const production = [...source.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map(([, href]) => href);
 const home = buildHome();
-home.sections.push(['#research-command-center','Research Infrastructure']);
-home.body += `<section class="section" id="research-command-center"><div class="wrap"><div class="link-band">
-  <div><h2>Research Command Center</h2><p>Inspect timestamped, verified saved-experiment progress. No sign-in or live worker controls.</p></div>
+home.sections.push(['#archive','Project archive'],['#research-command-center','Infrastructure']);
+home.body += `<section class="section" id="archive"><div class="wrap">
+<div class="section-head"><div><p class="eyebrow"><span class="num">04</span>Project archive</p><h2>Computing, access and education</h2></div>
+<p>These earlier projects shaped how I test a system: inspect what it observes, compare the errors it makes and ask who can act on its output.</p></div>
+<div class="grid3 archive-list">
+<article class="card"><h3>Interaction and inclusion</h3>
+<a href="asl.html">ASL gesture recognition</a><p>Master’s project · Kinect, Leap Motion and a gesture-to-text interface</p>
+<a href="https://pzg8794.github.io/Puzzle-Plan-Portfolio-Evidence/cs/">Computer science and inclusion</a><p>Teaching portfolio · distinguishing interface barriers from conceptual difficulties</p>
+<a href="https://pzg8794.github.io/Puzzle-Plan-Portfolio-Evidence/ot3/">Digitally rich teaching</a><p>Classroom investigations and reflections</p></article>
+<article class="card"><h3>Data and health</h3>
+<a href="readmission.html">Hospital readmission</a><p>Classification study · recall and false alarms</p>
+<a href="rna.html">RNA structure prediction</a><p>Algorithms notebook · visualizing pairing rules</p>
+<a href="equitas.html">EQUITAS</a><p>Framework manuscript · participation in diagnostic decisions</p>
+<a href="diagnosis.html">Big Data Medical Diagnosis</a><p>Earlier proposal · feedback in prediction systems</p></article>
+<article class="card"><h3>Software and engineering</h3>
+<a href="smart-meter.html">Smart Meter Home Application</a><p>Undergraduate capstone · embedded C and XBee</p>
+<a href="java-gui.html">Java interface design</a><p>Event handling and model state</p>
+<a href="vacation.html">Best Time to Vacation</a><p>Team project · weather data and city search</p>
+<a href="road-safety.html">Road accident classification</a><p>Retrospective · exposure and risk</p></article>
+</div></div></section>
+<section class="section" id="research-command-center"><div class="wrap"><div class="link-band">
+  <div><h2>Research Command Center</h2><p>Inspect a read-only snapshot of recorded experiments, or follow the <a href="https://pzg8794.github.io/Documentation-Portfolio/quantum-system.html">pipeline guide</a> and <a href="https://pzg8794.github.io/Documentation-Portfolio/quantum-portal.html">dashboard guide</a> from configuration to a saved comparison.</p></div>
   <a class="btn" href="research-command-center.html">Explore saved progress →</a>
 </div></div></section>`;
 const definitions = [home, buildFairness(source), buildKernel(source), ...buildScopePages(source)];
