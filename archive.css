@@ -1,0 +1,11 @@
+figure{margin:0;background:white;padding:1rem;border-radius:var(--radius);align-self:center}
+figure img{display:block;width:100%;max-height:340px;object-fit:contain}
+figcaption{color:var(--muted);font-size:14px;margin-top:1rem}
+.study{max-width:890px;padding-block:44px;font-size:18px}
+.study>*+*,details p{margin-top:20px}
+details{border-block:1px solid var(--line);padding:22px 0}
+summary{font-weight:700;font-size:21px;color:var(--teal);cursor:pointer}
+.hero-visual{align-self:center;padding:32px}.hero-visual p{font-size:17px;line-height:1.6;color:white}
+.footer nav{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));flex:1}
+.footer .wrap{flex-wrap:wrap}.footer nav a{margin:0;text-decoration:underline}
+@media(max-width:800px){.hero .wrap,.hero-band,.footer .wrap{display:block}.hero-copy,.footer strong{display:block;margin-bottom:24px}.wrap{padding-inline:20px}h1{font-size:36px;overflow-wrap:anywhere}.hero-band{margin-top:24px}}

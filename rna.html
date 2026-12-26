@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RNA structure prediction · Piter Garcia</title><meta name="description" content="How much does a predicted fold depend on the pairing rules?">
+<meta property="og:title" content="RNA structure prediction"><meta property="og:description" content="How much does a predicted fold depend on the pairing rules?"><meta property="og:image" content="https://pzg8794.github.io/quantum-research-exhibit/rna-cover.png">
+<link rel="stylesheet" href="portfolio-v1.css"><link rel="stylesheet" href="archive.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="wrap"><a class="brand" href="projects.html"><span class="monogram">PG</span><strong>Piter Garcia</strong></a><a href="#projects">Project index</a></div></header>
+<main id="main"><section class="hero"><div class="wrap"><div class="hero-copy">
+<h1>RNA structure prediction</h1><p class="lead">How much does a predicted fold depend on the pairing rules?</p></div>
+<figure><a href="rna-006.png"><img src="rna-006.png" alt="tRNA-like example in linear and circular layouts."></a><figcaption>tRNA-like example in linear and circular layouts.</figcaption></figure>
+<div class="hero-band"><strong>Project overview</strong><p>I used a Nussinov–Jacobson notebook to compare a simple stem-loop, a tRNA-like example, a wobble-rich example and a sequence with noncanonical pairing.</p></div></div></section>
+<section class="wrap study"><h2>Two views of one fold</h2><p>The linear plot makes nested pairings easy to trace. The circular plot preserves the order of the bases while showing which positions the algorithm connects. Both views represent the same prediction.</p>
+<figure><a href="rna-007.png"><img src="rna-007.png" alt="Wobble-rich example from the same notebook."></a><figcaption>Wobble-rich example from the same notebook.</figcaption></figure><details open><summary>What counts as a pair?</summary><p>The dynamic program can leave either endpoint unpaired, pair the endpoints, or split the interval. Changing admissible pairs changes the choices available during traceback. My extension explored A–C pairing and approximate energy adjustments. These examples do not establish minimum-free-energy accuracy or experimental structure.</p></details>
+<h3>Source</h3><p>RNA Secondary Structure Prediction with the Nussinov–Jacobson Algorithm · Activity 09, notebook and saved outputs</p></section></main>
+<footer class="footer" id="projects"><div class="wrap"><strong>Project index</strong><nav><a href="asl.html">ASL gesture recognition</a><a href="rna.html">RNA structure prediction</a><a href="readmission.html">Hospital readmission</a><a href="equitas.html">The EQUITAS framework</a><a href="diagnosis.html">Big Data Medical Diagnosis</a><a href="vacation.html">Best Time to Vacation</a><a href="smart-meter.html">Smart Meter Home Application</a><a href="java-gui.html">Java interface design</a><a href="road-safety.html">Road accident classification</a><a href="projects.html">Research overview</a></nav></div></footer></body></html>
