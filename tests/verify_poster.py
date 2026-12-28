@@ -65,7 +65,21 @@ def main():
     assert len(data['families']) == len({row['pipeline'] for row in data['families']}) == 8
     for row in data['families']:
         card = re.search(rf'data-family-pipeline="{row["pipeline"]}">(.*?)</article>', page).group(1)
-        assert row['source'] in card and f'{row["percent"]:.2f}%' in card and f'{row["conditions"]:,}' in card
+        # Retain the private source identifier in the historical ledger, not in visitor links.
+        assert f'/quantum-pipeline-{row["pipeline"]}/' in row['source']
+        assert row['source'] not in card
+        assert 'href="data/family-checkpoints.json"' in card
+        assert f'aria-label="Historical checkpoint summary for P{row["pipeline"]}"' in card
+        assert f'{row["percent"]:.2f}%' in card and f'{row["conditions"]:,}' in card
+    assert 'href="catalogue.html#scope"' in page
+    catalogue = (ROOT / 'catalogue.html').read_text()
+    assert 'id="scope"' in catalogue
+    studies = re.findall(r'href="([\w-]+\.html)#(study-[\w-]+)"', catalogue)
+    assert len(studies) == len(set(key for _, key in studies)) == 18
+    for project, key in studies:
+        target = (ROOT / project).read_text()
+        assert target.count(f'id="{key}"') == 1
+        assert f'href="catalogue.html#{key}"' in target
     assert sum(row['model'] in {'iCPursuitNeuralUCB', 'iCEpochGreedyNeuralUCB'} for row in data['families']) == 5
 
     cells = data['tradeoff']['cells']
