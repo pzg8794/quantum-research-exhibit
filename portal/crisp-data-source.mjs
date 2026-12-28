@@ -10,7 +10,7 @@ import {TAEWorkflowMonitor,executionLogProjection,workflowNodes} from './tae-wor
 
 const escapeHTML=value=>String(value).replace(/[&<>"']/g,character=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 export const legacyCrispReferenceURL='https://research-command-center-qkpntto5ya-uc.a.run.app/management.html#crisp';
-export const evaluatorMasterReferenceURL='https://github.com/pzg8794/quantum-pipelines/blob/main/docs/evaluator-recovery/MASTER_EVALUATOR_REFERENCE.md';
+export const evaluatorMasterReferenceURL='../catalogue.html#scope';
 
 export class LegacyReferenceCrispClient extends CrispClient {
   async call(operation,parameters={},body){
@@ -100,5 +100,5 @@ export function crispSourceHTML(source,search=''){
     query.set('pipelineSource',id);
     return `<a href="management.html?${escapeHTML(query.toString())}#crisp"${source.id===id?' aria-current="page"':''}>${label}</a>`;
   };
-  return `<nav class="crisp-toolbar" aria-label="Pipeline source"><strong>Pipeline source</strong>${link('git','GitHub · primary')}${link('drive','Legacy · reference')}<a href="${evaluatorMasterReferenceURL}" target="_blank" rel="noopener noreferrer" title="All discovered evaluator sources, original links and proposed pipeline placements; recommendations do not change assignments">Evaluator master · recovery recommendations</a><small>${source.id==='git'?'Registered GitHub pipelines only. Selected metadata is loaded on demand.':'Old Drive inventory, retained as a read-only reference.'}</small></nav>`;
+  return `<nav class="crisp-toolbar" aria-label="Pipeline source"><strong>Pipeline source</strong>${link('git','GitHub · primary')}${link('drive','Legacy · reference')}<a href="${evaluatorMasterReferenceURL}" target="_blank" rel="noopener noreferrer" title="Public scope and checkpoint sources">Public routing data guide</a><small>${source.id==='git'?'Registered GitHub pipelines only. Selected metadata is loaded on demand.':'Old Drive inventory, retained as a read-only reference.'}</small></nav>`;
 }

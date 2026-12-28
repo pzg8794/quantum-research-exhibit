@@ -1,0 +1,28 @@
+.sc-zone{--sc:#12324b;--act:#006f67;background:#f2f6f5;color:var(--sc);font:16px/1.48 system-ui,sans-serif;text-align:left;padding:clamp(22px,4vw,52px) 5%;border-block:1px solid #d4e1e0}
+.sc-zone *{box-sizing:border-box}
+.sc-shell{max-width:1170px;margin:auto}
+.sc-zone a,.sc-jump a{color:#005d59;font-weight:650;text-decoration:underline;text-underline-offset:.19em}
+.sc-zone :focus-visible,.sc-jump a:focus-visible{outline:3px solid #ba5b0c;outline-offset:4px}
+.sc-zone h1,.sc-zone h2,.sc-zone h3{color:var(--sc);letter-spacing:-.025em;line-height:1.15;margin:0;font-family:Georgia,serif;font-weight:500}
+.sc-zone h1{font-size:clamp(2.3rem,5vw,4.3rem);max-width:21ch}
+.sc-zone h2{font-size:clamp(1.55rem,3vw,2.2rem)}
+.sc-zone h3{font-size:1.48rem}
+.sc-zone p{max-width:70ch;font-size:1rem;line-height:1.55;color:#334e60;margin:12px 0}
+.sc-kicker{display:block;color:var(--act);font:700 .77rem/1.45 system-ui;letter-spacing:.09em;text-transform:uppercase;margin:0 0 12px}
+.sc-grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));margin:20px 0}
+.sc-card{display:flex;flex-direction:column;background:white;padding:22px;border:1px solid #ccdbdb;border-top:4px solid var(--act);border-radius:3px 3px 14px 14px;scroll-margin:110px;min-width:0}
+.sc-card:target{outline:3px solid #ad580e}
+.sc-card figure{margin:18px 0 6px}
+.sc-card figcaption{font:600 .88rem/1.4 system-ui;color:#294658;margin:0 0 10px}
+.sc-pair{display:flex;justify-content:space-between;gap:8px;font: .9rem/1.32 system-ui;font-variant-numeric:tabular-nums}
+.sc-track{display:block;height:9px;background:#edf2f3;margin:5px 0 10px;position:relative}
+.sc-track i{display:block;position:absolute;height:100%;background:var(--act)}
+.sc-track.neg i{background:#a24c15}
+.sc-track.split:after{content:"";position:absolute;left:50%;top:-2px;height:13px;border-left:1px solid #223b50}
+.sc-card a{margin-top:auto;padding-top:12px;font-size:.91rem}
+.sc-nav,.sc-jump{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.sc-nav a,.sc-jump a{padding:10px 0}
+.sc-jump{background:#e5f2ef;padding:0 5%;font:600 .9rem/1.5 system-ui;justify-content:center}
+.sc-block{padding-top:32px;scroll-margin-top:90px}
+@media(max-width:680px){.sc-zone{padding:24px 16px}.sc-card{padding:17px}.sc-jump{gap:0 15px}.sc-nav{gap:0 14px}}
+@media print{.sc-card{break-inside:avoid}.sc-grid{display:block}.sc-track{print-color-adjust:exact}}
