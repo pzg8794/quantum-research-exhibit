@@ -5,38 +5,39 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Research catalogue · 19 studies | Piter Zacari Garcia Bautista</title>
   <meta name="description" content="Explore 19 studies of context-aware intelligent systems, from quantum routing and clinical decisions to fairness, accessibility and RNA benchmarks.">
-  <meta name="theme-color" content="#030b15">
+  <meta name="theme-color" content="#e8f2ef">
   <meta property="og:title" content="Research catalogue | Piter Garcia">
   <meta property="og:image" content="https://pzg8794.github.io/quantum-research-exhibit/catalogue-hand.webp">
-  <link rel="stylesheet" href="catalogue-reader.css">
-  <script src="catalogue-reader.js" defer></script>
+  <link rel="stylesheet" href="portfolio-v1.css">
+  <link rel="stylesheet" href="catalogue-reader.css?v=2">
+  <script src="catalogue-reader.js?v=2" defer></script>
 </head>
 <body>
 <a href="#library" class="skip">Skip to studies</a>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
-  <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
-  <symbol id="list" viewBox="0 0 24 24"><path d="M7 5h15M7 12h15M7 19h15M2 5h.5M2 12h.5M2 19h.5"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5M9 12h6M9 16h4"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="glass" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6"/></symbol>
 </svg>
-<header class="mast shell">
-  <a class="byline" href="projects.html"><span aria-hidden="true">PG</span>Piter Garcia</a>
-  <button class="menu" hidden aria-expanded="false" aria-controls="navigation">Menu <svg aria-hidden="true"><use href="#list"/></svg></button>
-  <nav id="navigation" aria-label="Research">
-    <a href="projects.html">Research portfolio <svg aria-hidden="true"><use href="#out"/></svg></a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="projects.html"><span class="monogram" aria-hidden="true">PG</span><span><strong>Piter Garcia</strong><small>Research portfolio</small></span></a>
+  <nav class="nav" aria-label="Research">
+    <a href="projects.html">Overview</a>
+    <a href="catalogue.html" aria-current="page">Research catalogue</a>
     <a href="index.html#evidence">Quantum experiments <svg aria-hidden="true"><use href="#out"/></svg></a>
     <a href="#scope">Data guide</a>
   </nav>
-</header>
-<main class="shell">
-  <div class="cover">
-    <img src="catalogue-hand.webp" width="2041" height="770" fetchpriority="high" alt="">
-    <div>
-      <h1>Research <em>catalogue</em></h1>
-      <p>I study who gets left out when decisions rely on incomplete information.</p>
+</div></header>
+<main>
+  <div class="hero"><div class="wrap">
+    <div class="hero-copy">
+      <h1>Research <span>catalogue</span></h1>
+      <p class="lead">I study who gets left out when decisions rely on incomplete information.</p>
     </div>
-  </div>
-  <div id="library" tabindex="-1">
+    <img src="catalogue-hand.webp" width="2041" height="770" fetchpriority="high" alt="">
+  </div></div>
+  <div id="library" class="wrap" tabindex="-1">
     <div class="toolbar">
       <nav aria-label="Study areas" class="areas">
         <a href="#library" aria-current="true">All studies <span>19</span></a>
@@ -50,26 +51,26 @@
         <input id="find" aria-label="Search studies" placeholder="Search studies" type="search" autocomplete="off">
       </label>
     </div>
-    <div id="index" hidden>
-      <div class="index-title">
-        <h2 id="count" aria-live="polite">Searchable index</h2>
-        <button id="close-index">Close index</button>
-      </div>
-      <ol></ol>
-      <p id="empty" hidden>No matching studies. <button id="reset">Clear search</button></p>
+    <div class="reader-line">
+      <span id="count" role="status">19 studies</span><span class="scope-note">One-page PDF samples of unpublished manuscripts</span>
+      <button type="button" id="reset" hidden>Clear search</button>
     </div>
+    <p id="empty" hidden>No matching studies. Try a different course, topic or title.</p>
     <div id="reader">
-      <div class="live" role="status"></div>
       <section class="area" id="area-0">
         <h2>Intelligent Decision-Making Under Incomplete Information</h2>
         <article id="study-kernel" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">01 / 19</span><span>CSCI739 · v12</span></div>
+            <div class="meta"><span class="position">01</span><span>CSCI739 · v12</span></div>
             <h3>Quantum Kernel Regression for Path Fidelity: Decision Costs and Limits of Partial Observation</h3>
-            <p>In a three-link simulation with one link observed, the posterior median rejected all 66 qualifying paths at 0.80.</p>
-            <a class="portal" href="quantum-kernel.html#study-kernel" aria-label="Open portal: Quantum Kernel Regression for Path Fidelity: Decision Costs and Limits of Partial Observation">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/kernel.pdf" aria-label="Read sample PDF: Quantum Kernel Regression for Path Fidelity: Decision Costs and Limits of Partial Observation" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="quantum-kernel.html#study-kernel" aria-label="Open portal: Quantum Kernel Regression for Path Fidelity: Decision Costs and Limits of Partial Observation">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-kernel-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-kernel-result">In a three-link simulation with one link observed, the posterior median rejected all 66 qualifying paths at 0.80.</p>
           </div>
-          <figure>
+          <figure id="study-kernel-plot">
             <figcaption>Test paths at a fidelity cutoff of 0.80</figcaption>
             <div class="bars">
               <div class="measure"><span>Evaluated</span><span class="track" aria-hidden="true"><i style="left:0%;width:100%"></i></span><b>240</b></div>
@@ -80,12 +81,16 @@
         </article>
         <article id="study-queue" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">02 / 19</span><span>DSCI633 · v12</span></div>
+            <div class="meta"><span class="position">02</span><span>DSCI633 · v12</span></div>
             <h3>Context-Aware Auditing of Hospital Readmission Prediction: Exclusion, Risk Estimates, and Patient Selection</h3>
-            <p>With the test population fixed, 217 patients appeared on just one of two lists. Random training subsets produced similar turnover. Excluding later returns alone raised mean predicted risk from 11.5% to 19.1%; the observed rate was 11.2%.</p>
-            <a class="portal" href="readmission.html#study-queue" aria-label="Open portal: Context-Aware Auditing of Hospital Readmission Prediction: Exclusion, Risk Estimates, and Patient Selection">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/queue.pdf" aria-label="Read sample PDF: Context-Aware Auditing of Hospital Readmission Prediction: Exclusion, Risk Estimates, and Patient Selection" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="readmission.html#study-queue" aria-label="Open portal: Context-Aware Auditing of Hospital Readmission Prediction: Exclusion, Risk Estimates, and Patient Selection">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-queue-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-queue-result">With the test population fixed, 217 patients appeared on just one of two lists. Random training subsets produced similar turnover. Excluding later returns alone raised mean predicted risk from 11.5% to 19.1%; the observed rate was 11.2%.</p>
           </div>
-          <figure>
+          <figure id="study-queue-plot">
             <figcaption>Early returns found in 1,980 reviews</figcaption>
             <div class="bars">
               <div class="measure"><span>Neither exclusion</span><span class="track" aria-hidden="true"><i style="left:0%;width:100%"></i></span><b>463</b></div>
@@ -95,12 +100,16 @@
         </article>
         <article id="study-allocation" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">03 / 19</span><span>DSCI633 · Paper II · v5 · Unpublished</span></div>
+            <div class="meta"><span class="position">03</span><span>DSCI633 · Paper II · v5</span></div>
             <h3>Context-Aware Allocation of Hospital Readmission Reviews</h3>
-            <p>Both lists used 1,980 slots. The cap reduced the full ranking’s advantage by 4.19 captures per 100 reviews. The capped comparison alone remained uncertain.</p>
-            <a class="portal" href="readmission.html#allocation" aria-label="Open portal: Context-Aware Allocation of Hospital Readmission Reviews">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/allocation.pdf" aria-label="Read sample PDF: Context-Aware Allocation of Hospital Readmission Reviews" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="readmission.html#allocation" aria-label="Open portal: Context-Aware Allocation of Hospital Readmission Reviews">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-allocation-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-allocation-result">Both lists used 1,980 slots. The cap reduced the full ranking’s advantage by 4.19 captures per 100 reviews. The capped comparison alone remained uncertain.</p>
           </div>
-          <figure>
+          <figure id="study-allocation-plot">
             <figcaption>Captured returns at fixed history quotas · logistic ranking minus refit</figcaption>
             <div class="bars signed">
               <div class="measure"><span>Repeat reviews allowed</span><span class="track" aria-hidden="true"><i style="left:50%;width:50%"></i></span><b>+70</b></div>
@@ -110,12 +119,16 @@
         </article>
         <article id="study-screen" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">04 / 19</span><span>DSCI601 · v10</span></div>
+            <div class="meta"><span class="position">04</span><span>DSCI601 · v10</span></div>
             <h3>Equal Review Rates, Unequal Capture: Missing Context in Clinical Screening</h3>
-            <p>With 100 slots for 400 simulated referrals, the selection gap was zero in expectation but the capture gap was 27 points. Randomly masking a feature in two historical cohorts tested information loss, not real clinical disparities.</p>
-            <a class="portal" href="bioinformatics.html#study-screen" aria-label="Open portal: Equal Review Rates, Unequal Capture: Missing Context in Clinical Screening">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/screen.pdf" aria-label="Read sample PDF: Equal Review Rates, Unequal Capture: Missing Context in Clinical Screening" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="bioinformatics.html#study-screen" aria-label="Open portal: Equal Review Rates, Unequal Capture: Missing Context in Clinical Screening">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-screen-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-screen-result">With 100 slots for 400 simulated referrals, the selection gap was zero in expectation but the capture gap was 27 points. Randomly masking a feature in two historical cohorts tested information loss, not real clinical disparities.</p>
           </div>
-          <figure>
+          <figure id="study-screen-plot">
             <figcaption>Capture gap in percentage points</figcaption>
             <div class="bars">
               <div class="measure"><span>Simulated referrals</span><span class="track" aria-hidden="true"><i style="left:0%;width:100%"></i></span><b>27</b></div>
@@ -126,12 +139,16 @@
         </article>
         <article id="study-unknown" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">05 / 19</span><span>BDMD · v11</span></div>
+            <div class="meta"><span class="position">05</span><span>BDMD · v11</span></div>
             <h3>Unknown Is Not Absent: Diagnostic Ranking Under Incomplete Clinical Evidence</h3>
-            <p>Omitting missing findings helped under random masking. With preferential recording, the diabetes estimate spanned −5.81 to +4.94 points. These tests measure agreement with archive labels under simulated recording rules.</p>
-            <a class="portal" href="diagnosis.html#study-unknown" aria-label="Open portal: Unknown Is Not Absent: Diagnostic Ranking Under Incomplete Clinical Evidence">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/unknown.pdf" aria-label="Read sample PDF: Unknown Is Not Absent: Diagnostic Ranking Under Incomplete Clinical Evidence" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="diagnosis.html#study-unknown" aria-label="Open portal: Unknown Is Not Absent: Diagnostic Ranking Under Incomplete Clinical Evidence">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-unknown-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-unknown-result">Omitting missing findings helped under random masking. With preferential recording, the diabetes estimate spanned −5.81 to +4.94 points. These tests measure agreement with archive labels under simulated recording rules.</p>
           </div>
-          <figure>
+          <figure id="study-unknown-plot">
             <figcaption>Gain in top-choice credit, percentage points</figcaption>
             <div class="bars">
               <div class="measure"><span>Dermatology</span><span class="track" aria-hidden="true"><i style="left:0%;width:100%"></i></span><b>26.55</b></div>
@@ -142,12 +159,16 @@
         </article>
         <article id="study-hospitals" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">06 / 19</span><span>EDE498B · v5</span></div>
+            <div class="meta"><span class="position">06</span><span>EDE498B · v5</span></div>
             <h3>Context-Aware Evaluation of Hospital Infection Reporting and Institutional Visibility</h3>
-            <p>Requiring two infection scores widened the nonprofit–proprietary reporting gap in both years. Three of four geographic resampling intervals included zero. The outcome is whether a hospital appears, not how safe it is.</p>
-            <a class="portal" href="bioinformatics.html#study-hospitals" aria-label="Open portal: Context-Aware Evaluation of Hospital Infection Reporting and Institutional Visibility">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/hospitals.pdf" aria-label="Read sample PDF: Context-Aware Evaluation of Hospital Infection Reporting and Institutional Visibility" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="bioinformatics.html#study-hospitals" aria-label="Open portal: Context-Aware Evaluation of Hospital Infection Reporting and Institutional Visibility">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-hospitals-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-hospitals-result">Requiring two infection scores widened the nonprofit–proprietary reporting gap in both years. Three of four geographic resampling intervals included zero. The outcome is whether a hospital appears, not how safe it is.</p>
           </div>
-          <figure>
+          <figure id="study-hospitals-plot">
             <figcaption>Widening in ownership coverage gap, points</figcaption>
             <div class="bars">
               <div class="measure"><span>Smallest increase</span><span class="track" aria-hidden="true"><i style="left:0%;width:46.78899082568807%"></i></span><b>1.02</b></div>
@@ -160,12 +181,16 @@
         <h2>Algorithmic Fairness, Ethics and Accountability</h2>
         <article id="study-alerts" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">07 / 19</span><span>EQUITAS · v11</span></div>
+            <div class="meta"><span class="position">07</span><span>EQUITAS · v11</span></div>
             <h3>Fairness-Aware Monitoring Under Limited Resources and Selective Verification</h3>
-            <p>When misses rose from 10% to 25% at the start, the pooled alarm and affected-group alarms differed by period six. The shared 5% false-alarm budget covers twelve periods. A signal before a later change is not detection of that change.</p>
-            <a class="portal" href="equitas.html#study-alerts" aria-label="Open portal: Fairness-Aware Monitoring Under Limited Resources and Selective Verification">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/alerts.pdf" aria-label="Read sample PDF: Fairness-Aware Monitoring Under Limited Resources and Selective Verification" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="equitas.html#study-alerts" aria-label="Open portal: Fairness-Aware Monitoring Under Limited Resources and Selective Verification">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-alerts-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-alerts-result">When misses rose from 10% to 25% at the start, the pooled alarm and affected-group alarms differed by period six. The shared 5% false-alarm budget covers twelve periods. A signal before a later change is not detection of that change.</p>
           </div>
-          <figure>
+          <figure id="study-alerts-plot">
             <figcaption>Signal by period six, probability (%)</figcaption>
             <div class="bars">
               <div class="measure"><span>Pooled</span><span class="track" aria-hidden="true"><i style="left:0%;width:11.6%"></i></span><b>11.6</b></div>
@@ -176,12 +201,16 @@
         </article>
         <article id="study-rules" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">08 / 19</span><span>IDAI700 Foundations · v8</span></div>
+            <div class="meta"><span class="position">08</span><span>IDAI700 Foundations · v8</span></div>
             <h3>Community Authority and Evidence Requirements in Diagnostic AI Governance</h3>
-            <p>The EQUITAS framework gives affected communities a role in release decisions. Pooling evidence across versions incorrectly cleared 19 of 64 constructed pairs. In 12 of those pairs, neither version qualified.</p>
-            <a class="portal" href="equitas.html#study-rules" aria-label="Open portal: Community Authority and Evidence Requirements in Diagnostic AI Governance">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/rules.pdf" aria-label="Read sample PDF: Community Authority and Evidence Requirements in Diagnostic AI Governance" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="equitas.html#study-rules" aria-label="Open portal: Community Authority and Evidence Requirements in Diagnostic AI Governance">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-rules-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-rules-result">The EQUITAS framework gives affected communities a role in release decisions. Pooling evidence across versions incorrectly cleared 19 of 64 constructed pairs. In 12 of those pairs, neither version qualified.</p>
           </div>
-          <figure>
+          <figure id="study-rules-plot">
             <figcaption>Constructed version pairs</figcaption>
             <div class="bars">
               <div class="measure"><span>Pairs tested</span><span class="track" aria-hidden="true"><i style="left:0%;width:100%"></i></span><b>64</b></div>
@@ -192,12 +221,16 @@
         </article>
         <article id="study-complaints" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">09 / 19</span><span>Diagnostic Justice · v7</span></div>
+            <div class="meta"><span class="position">09</span><span>Diagnostic Justice · v7</span></div>
             <h3>Auditing Hidden Failures and Unresolved Obligations in Diagnostic AI</h3>
-            <p>In a constructed set of 200 decisions, 20 complaints leave 180 nonfilers. With two known unresolved cases and a ceiling of ten, nine hidden cases would breach the limit. Discrete cutoffs can lower clearance as review expands.</p>
-            <a class="portal" href="equitas.html#study-complaints" aria-label="Open portal: Auditing Hidden Failures and Unresolved Obligations in Diagnostic AI">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/complaints.pdf" aria-label="Read sample PDF: Auditing Hidden Failures and Unresolved Obligations in Diagnostic AI" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="equitas.html#study-complaints" aria-label="Open portal: Auditing Hidden Failures and Unresolved Obligations in Diagnostic AI">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-complaints-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-complaints-result">In a constructed set of 200 decisions, 20 complaints leave 180 nonfilers. With two known unresolved cases and a ceiling of ten, nine hidden cases would breach the limit. Discrete cutoffs can lower clearance as review expands.</p>
           </div>
-          <figure>
+          <figure id="study-complaints-plot">
             <figcaption>Probability of clearance with two hidden cases (%)</figcaption>
             <div class="bars">
               <div class="measure"><span>60 reviews</span><span class="track" aria-hidden="true"><i style="left:0%;width:44.3%"></i></span><b>44.3</b></div>
@@ -207,12 +240,16 @@
         </article>
         <article id="study-rounding" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">10 / 19</span><span>AI Audits · v15</span></div>
+            <div class="meta"><span class="position">10</span><span>AI Audits · v15</span></div>
             <h3>Verifying Impact Ratios from Rounded Rates in Algorithmic Hiring Audits</h3>
-            <p>Of 51 published ratios across nine panels, one remained incompatible with the assumed precision. Gains from testing shared reference rates were measured on altered tables, not additional findings of misconduct.</p>
-            <a class="portal" href="equitas.html#study-rounding" aria-label="Open portal: Verifying Impact Ratios from Rounded Rates in Algorithmic Hiring Audits">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/rounding.pdf" aria-label="Read sample PDF: Verifying Impact Ratios from Rounded Rates in Algorithmic Hiring Audits" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="equitas.html#study-rounding" aria-label="Open portal: Verifying Impact Ratios from Rounded Rates in Algorithmic Hiring Audits">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-rounding-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-rounding-result">Of 51 published ratios across nine panels, one remained incompatible with the assumed precision. Gains from testing shared reference rates were measured on altered tables, not additional findings of misconduct.</p>
           </div>
-          <figure>
+          <figure id="study-rounding-plot">
             <figcaption>Flagged comparisons out of 51</figcaption>
             <div class="bars">
               <div class="measure"><span>Direct division</span><span class="track" aria-hidden="true"><i style="left:0%;width:100%"></i></span><b>28</b></div>
@@ -222,12 +259,16 @@
         </article>
         <article id="study-hiring" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">11 / 19</span><span>AI in Hiring · v10</span></div>
+            <div class="meta"><span class="position">11</span><span>AI in Hiring · v10</span></div>
             <h3>Unequal Access to Error Correction in Hiring Under Fixed Interview Capacity</h3>
-            <p>Across 300 paired simulations, reversing access to correction shifted selection under a fixed interview budget. The separate résumé extraction and layout checks measure document handling, not actual job offers.</p>
-            <a class="portal" href="equitas.html#study-hiring" aria-label="Open portal: Unequal Access to Error Correction in Hiring Under Fixed Interview Capacity">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/hiring.pdf" aria-label="Read sample PDF: Unequal Access to Error Correction in Hiring Under Fixed Interview Capacity" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="equitas.html#study-hiring" aria-label="Open portal: Unequal Access to Error Correction in Hiring Under Fixed Interview Capacity">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-hiring-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-hiring-result">Across 300 paired simulations, reversing access to correction shifted selection under a fixed interview budget. The separate résumé extraction and layout checks measure document handling, not actual job offers.</p>
           </div>
-          <figure>
+          <figure id="study-hiring-plot">
             <figcaption>Selection-rate shift, percentage points</figcaption>
             <div class="bars">
               <div class="measure"><span>Omissions</span><span class="track" aria-hidden="true"><i style="left:0%;width:100%"></i></span><b>11.74</b></div>
@@ -237,12 +278,16 @@
         </article>
         <article id="study-face" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">12 / 19</span><span>Facial Recognition · v10</span></div>
+            <div class="meta"><span class="position">12</span><span>Facial Recognition · v10</span></div>
             <h3>Fairness-Aware Evaluation of Regional Error Disparities in Face Verification Systems</h3>
-            <p>March 2025 NIST false non-match rates yielded 175,996 ordered comparisons, including 9,506 close pairs. All 586 December identifiers recur. Neither the subset nor the second release is independent replication.</p>
-            <a class="portal" href="equitas.html#study-face" aria-label="Open portal: Fairness-Aware Evaluation of Regional Error Disparities in Face Verification Systems">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/face.pdf" aria-label="Read sample PDF: Fairness-Aware Evaluation of Regional Error Disparities in Face Verification Systems" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="equitas.html#study-face" aria-label="Open portal: Fairness-Aware Evaluation of Regional Error Disparities in Face Verification Systems">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-face-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-face-result">March 2025 NIST false non-match rates yielded 175,996 ordered comparisons, including 9,506 close pairs. All 586 December identifiers recur. Neither the subset nor the second release is independent replication.</p>
           </div>
-          <figure>
+          <figure id="study-face-plot">
             <figcaption>Lower overall error but higher regional maximum (%)</figcaption>
             <div class="bars">
               <div class="measure"><span>All ordered pairs</span><span class="track" aria-hidden="true"><i style="left:0%;width:2.55%"></i></span><b>2.55</b></div>
@@ -252,12 +297,16 @@
         </article>
         <article id="study-consent" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">13 / 19</span><span>Informed Consent · v10</span></div>
+            <div class="meta"><span class="position">13</span><span>Informed Consent · v10</span></div>
             <h3>The Limits of Text-Based Auditing of Cookie Refusal Options</h3>
-            <p>Of 66 selected dialogs, 28 were unresolved and coded zero, not confirmed easy refusals. Varying the same 91 unknown labels across both rankings moved the estimated advantage from −7.31 to +9.86 points.</p>
-            <a class="portal" href="equitas.html#study-consent" aria-label="Open portal: The Limits of Text-Based Auditing of Cookie Refusal Options">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/consent.pdf" aria-label="Read sample PDF: The Limits of Text-Based Auditing of Cookie Refusal Options" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="equitas.html#study-consent" aria-label="Open portal: The Limits of Text-Based Auditing of Cookie Refusal Options">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-consent-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-consent-result">Of 66 selected dialogs, 28 were unresolved and coded zero, not confirmed easy refusals. Varying the same 91 unknown labels across both rankings moved the estimated advantage from −7.31 to +9.86 points.</p>
           </div>
-          <figure>
+          <figure id="study-consent-plot">
             <figcaption>Edinburgh dialogs selected for review</figcaption>
             <div class="bars">
               <div class="measure"><span>Known multi-click</span><span class="track" aria-hidden="true"><i style="left:0%;width:100%"></i></span><b>38</b></div>
@@ -270,12 +319,16 @@
         <h2>Accessibility, Communication and Inclusive AI</h2>
         <article id="study-sensor" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">14 / 19</span><span>ASL 2015 · v14</span></div>
+            <div class="meta"><span class="position">14</span><span>ASL 2015 · v14</span></div>
             <h3>Tracing Multimodal Sign Recognition from Sensor Input to Model Output</h3>
-            <p>The 2015 archive traces movement from Kinect and Leap Motion capture through feature extraction to the displayed sign. The counts refer to vocabulary entries, not independent signer trials or an isolated sensor effect.</p>
-            <a class="portal" href="asl.html#study-sensor" aria-label="Open portal: Tracing Multimodal Sign Recognition from Sensor Input to Model Output">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/sensor.pdf" aria-label="Read sample PDF: Tracing Multimodal Sign Recognition from Sensor Input to Model Output" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="asl.html#study-sensor" aria-label="Open portal: Tracing Multimodal Sign Recognition from Sensor Input to Model Output">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-sensor-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-sensor-result">The 2015 archive traces movement from Kinect and Leap Motion capture through feature extraction to the displayed sign. The counts refer to vocabulary entries, not independent signer trials or an isolated sensor effect.</p>
           </div>
-          <figure>
+          <figure id="study-sensor-plot">
             <figcaption>Recognized entries out of 28, Feelings inventory</figcaption>
             <div class="bars">
               <div class="measure"><span>Kinect</span><span class="track" aria-hidden="true"><i style="left:0%;width:56.00000000000001%"></i></span><b>14</b></div>
@@ -285,12 +338,16 @@
         </article>
         <article id="study-sign" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">15 / 19</span><span>ASL · v12</span></div>
+            <div class="meta"><span class="position">15</span><span>ASL · v12</span></div>
             <h3>Selective Recognition and the Loss of Correct Predictions Across ASL Benchmarks</h3>
-            <p>In the four-sign ASL Citizen pilot, each pipeline delivered 11 correct answers on 44 clips from 11 held-out signers. Only five clips were correct in both. This does not measure retries, translation or learning.</p>
-            <a class="portal" href="asl.html#study-sign" aria-label="Open portal: Selective Recognition and the Loss of Correct Predictions Across ASL Benchmarks">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/sign.pdf" aria-label="Read sample PDF: Selective Recognition and the Loss of Correct Predictions Across ASL Benchmarks" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="asl.html#study-sign" aria-label="Open portal: Selective Recognition and the Loss of Correct Predictions Across ASL Benchmarks">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-sign-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-sign-result">In the four-sign ASL Citizen pilot, each pipeline delivered 11 correct answers on 44 clips from 11 held-out signers. Only five clips were correct in both. This does not measure retries, translation or learning.</p>
           </div>
-          <figure>
+          <figure id="study-sign-plot">
             <figcaption>Correct clips delivered, 44 held-out clips</figcaption>
             <div class="bars">
               <div class="measure"><span>Pipeline A</span><span class="track" aria-hidden="true"><i style="left:0%;width:100%"></i></span><b>11</b></div>
@@ -301,12 +358,16 @@
         </article>
         <article id="study-empathy" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">16 / 19</span><span>SOPHIE · v11</span></div>
+            <div class="meta"><span class="position">16</span><span>SOPHIE · v11</span></div>
             <h3>Auditing Reference Wording and Context in Automated Empathy Scoring</h3>
-            <p>The 72 comparisons reuse 12 synthetic concerns. In a separate speaker analysis, one connected group held 27 of 50 cases. These tests measure scoring sensitivity, not a person’s empathy or the deployed platform.</p>
-            <a class="portal" href="equitas.html#study-empathy" aria-label="Open portal: Auditing Reference Wording and Context in Automated Empathy Scoring">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/empathy.pdf" aria-label="Read sample PDF: Auditing Reference Wording and Context in Automated Empathy Scoring" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="equitas.html#study-empathy" aria-label="Open portal: Auditing Reference Wording and Context in Automated Empathy Scoring">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-empathy-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-empathy-result">The 72 comparisons reuse 12 synthetic concerns. In a separate speaker analysis, one connected group held 27 of 50 cases. These tests measure scoring sensitivity, not a person’s empathy or the deployed platform.</p>
           </div>
-          <figure>
+          <figure id="study-empathy-plot">
             <figcaption>Acknowledgment preferred, out of 72 comparisons</figcaption>
             <div class="bars">
               <div class="measure"><span>Known negative example</span><span class="track" aria-hidden="true"><i style="left:0%;width:100%"></i></span><b>72</b></div>
@@ -320,12 +381,16 @@
         <h2>Bioinformatics and Evidence-Aware Evaluation</h2>
         <article id="study-trace" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">17 / 19</span><span>RNA · v16</span></div>
+            <div class="meta"><span class="position">17</span><span>RNA · v16</span></div>
             <h3>Traceback Sensitivity in Weighted RNA Matching and Base-Pair Prediction</h3>
-            <p>Two fixed rules resolve ties differently without changing the folding score. On 25 additional inputs, the median F1 change was zero and one aptamer provided 56% of the net gain. Choosing the better result after seeing the reference is not a prediction rule.</p>
-            <a class="portal" href="rna.html#study-trace" aria-label="Open portal: Traceback Sensitivity in Weighted RNA Matching and Base-Pair Prediction">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/trace.pdf" aria-label="Read sample PDF: Traceback Sensitivity in Weighted RNA Matching and Base-Pair Prediction" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="rna.html#study-trace" aria-label="Open portal: Traceback Sensitivity in Weighted RNA Matching and Base-Pair Prediction">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-trace-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-trace-result">Two fixed rules resolve ties differently without changing the folding score. On 25 additional inputs, the median F1 change was zero and one aptamer provided 56% of the net gain. Choosing the better result after seeing the reference is not a prediction rule.</p>
           </div>
-          <figure>
+          <figure id="study-trace-plot">
             <figcaption>Mean F1 difference between traceback rules</figcaption>
             <div class="bars">
               <div class="measure"><span>Initial 18 distinct inputs</span><span class="track" aria-hidden="true"><i style="left:0%;width:100%"></i></span><b>0.0985</b></div>
@@ -335,12 +400,16 @@
         </article>
         <article id="study-folds" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">18 / 19</span><span>ISTE780 · v13</span></div>
+            <div class="meta"><span class="position">18</span><span>ISTE780 · v13</span></div>
             <h3>How Fold Composition Shapes Measured Disparities in RNA Benchmarks</h3>
-            <p>With scores held fixed, the ratio of the lowest to highest input-type mean was 0.190 overall. Averaging within-fold ratios gave 0.308 for the original folds and 0.340 on average after regrouping. This measures differences across RNA input types.</p>
-            <a class="portal" href="rna.html#study-folds" aria-label="Open portal: How Fold Composition Shapes Measured Disparities in RNA Benchmarks">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/folds.pdf" aria-label="Read sample PDF: How Fold Composition Shapes Measured Disparities in RNA Benchmarks" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="rna.html#study-folds" aria-label="Open portal: How Fold Composition Shapes Measured Disparities in RNA Benchmarks">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-folds-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-folds-result">With scores held fixed, the ratio of the lowest to highest input-type mean was 0.190 overall. Averaging within-fold ratios gave 0.308 for the original folds and 0.340 on average after regrouping. This measures differences across RNA input types.</p>
           </div>
-          <figure>
+          <figure id="study-folds-plot">
             <figcaption>Smallest to largest type mean, ratio</figcaption>
             <div class="bars">
               <div class="measure"><span>Pooled</span><span class="track" aria-hidden="true"><i style="left:0%;width:55.88235294117647%"></i></span><b>0.190</b></div>
@@ -351,12 +420,16 @@
         </article>
         <article id="study-weight" class="study" tabindex="-1">
           <div class="copy">
-            <div class="meta"><span class="position">19 / 19</span><span>BIO614 · v10</span></div>
+            <div class="meta"><span class="position">19</span><span>BIO614 · v10</span></div>
             <h3>How Benchmark Weights and Coverage Rules Affect RNA Predictor Rankings</h3>
-            <p>Splitting riboswitches preserved the ranking at fixed total weight. Raising their share from 1/7 to 8/14 reversed it. At 90% coordinate coverage the reversal disappeared. Both rules use ViennaRNA.</p>
-            <a class="portal" href="rna.html#study-weight" aria-label="Open portal: How Benchmark Weights and Coverage Rules Affect RNA Predictor Rankings">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <div class="actions">
+              <a class="btn primary paper" type="application/pdf" href="samples/weight.pdf" aria-label="Read sample PDF: How Benchmark Weights and Coverage Rules Affect RNA Predictor Rankings" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#file"/></svg>Read sample</a>
+              <a class="btn portal" href="rna.html#study-weight" aria-label="Open portal: How Benchmark Weights and Coverage Rules Affect RNA Predictor Rankings">Open portal <svg aria-hidden="true"><use href="#out"/></svg></a>
+              <button type="button" hidden="hidden" class="show" aria-controls="study-weight-result" aria-expanded="false">Findings <svg aria-hidden="true"><use href="#down"/></svg></button>
+            </div>
+            <p id="study-weight-result">Splitting riboswitches preserved the ranking at fixed total weight. Raising their share from 1/7 to 8/14 reversed it. At 90% coordinate coverage the reversal disappeared. Both rules use ViennaRNA.</p>
           </div>
-          <figure>
+          <figure id="study-weight-plot">
             <figcaption>Centroid minus minimum free energy, F1</figcaption>
             <div class="bars signed">
               <div class="measure negative"><span>Seven groups</span><span class="track" aria-hidden="true"><i style="left:0%;width:50%"></i></span><b>−0.00388</b></div>
@@ -367,25 +440,18 @@
         </article>
       </section>
     </div>
-    <nav class="pager" aria-label="Browse studies" hidden>
-      <button id="prev" aria-label="Previous study"><svg aria-hidden="true"><use href="#arrow"/></svg> Previous<span>&nbsp;study</span></button>
-      <button id="browse" aria-controls="index"><svg aria-hidden="true"><use href="#list"/></svg> Browse all 19</button>
-      <a href="#scope">Data guide</a>
-      <span class="status">Unpublished manuscripts</span>
-      <button id="next" aria-label="Next study">Next<span>&nbsp;study</span> <svg aria-hidden="true"><use href="#arrow"/></svg></button>
-    </nav>
   </div>
-  <details id="scope">
+  <details id="scope" class="wrap">
     <summary>Data guide</summary>
     <h2>Context-Aware Intelligent Systems: Fairness, Accessibility, and Decision-Making Under Uncertainty</h2>
     <p>Piter Zacari Garcia Bautista · December 2026</p>
     <p>A hospital drops off a dashboard. A correct sign goes unrecognized. A different grouping changes which RNA predictor wins. These studies ask how decisions change when we change what counts as evidence.</p>
-    <p>These are summaries of unpublished manuscripts, not peer-reviewed publications. Each chart has its own scale; compare values within a chart only. Version labels identify the manuscript edition. Linked project pages may describe earlier stages of the research.</p>
+    <p>Each PDF pairs a short excerpt from the manuscript with a chart and a summary of one result. These are unpublished manuscripts, not peer-reviewed publications. Each chart has its own scale; compare values within a chart only. Version labels identify the manuscript edition. Linked project pages may describe earlier stages of the research.</p>
     <h3>Quantum kernel decision costs</h3>
     <p>In the three-link simulation, the separate quantum-versus-plug-in decision turns on the cost of 39 extra rejections versus 42 avoided false qualifications.</p>
     <h2>Routing data guide</h2><p>Eight policy families each have regular and Spectrum variants. Four allocators × five threats × three capacity scales × two replay modes define 120 design combinations. This is the design, not a count of completed experiments.</p><p>The <a href="data/family-checkpoints.json">historical checkpoint summaries</a> cover all eight families. The <a href="data/corrected-grids.json">corrected grids</a> replace scalar comparisons for P165, P166 and P167, not recorded decisions. P6 is historical. The <a href="data/comparison-catalog.json">comparison inventory</a> lists available exports. None of these files is the private run archive.</p><a href="index.html#families">Inspect family comparisons →</a>
   </details>
-  <noscript><p>These 19 studies are unpublished manuscripts. Use the area links to jump to a section.</p></noscript>
+  <div class="foot wrap"><span>Unpublished manuscripts · Piter Zacari Garcia Bautista</span><a href="#library">Back to studies</a></div>
 </main>
 </body>
 </html>
